@@ -17,12 +17,20 @@ function filterTerm(term, query) {
   return needle === '' || term.toLocaleLowerCase().includes(needle)
 }
 
+/** Coincidencia exacta (sin distinguir mayúsculas) del query con un término. */
+function findExact(searches, query) {
+  const needle = query.trim().toLocaleLowerCase()
+  if (!needle) return null
+  return searches.find((term) => term.toLocaleLowerCase() === needle) ?? null
+}
+
 /**
  * Caja de búsqueda con las búsquedas recientes del usuario como desplegable.
  *
  * Solo hay un tipo de opción (el historial): no hay sugerencias ni opciones
- * fijas. Con coincidencias, Enter elige la opción resaltada (lo resuelve el
- * primitivo de beUI); sin coincidencias, Enter envía el texto escrito.
+ * fijas. Con coincidencia exacta, Enter selecciona esa opción (lo resuelve el
+ * primitivo de beUI); si no, Enter envía el texto escrito aunque haya
+ * coincidencias parciales ("Pop" no debe convertirse en "PopRock").
  *
  * Sin historial el panel igual se abre al escribir, con un texto que invita a
  * buscar. Enfocar o hacer clic no lo abre: solo lo hace el primer carácter.
@@ -59,7 +67,7 @@ export default function RecentSearchesCombobox({
 
   const currentValue = ownValue
   const hasSearches = searches.length > 0
-  const hasMatches = searches.some((term) => filterTerm(term, query))
+  const exactMatch = findExact(searches, query)
 
   // El input del primitivo abre el panel al enfocar o al hacer clic; acá se
   // ignora esa apertura solo cuando el usuario nunca buscó nada. Con historial
@@ -95,15 +103,12 @@ export default function RecentSearchesCombobox({
     onSearch?.(next)
   }
 
-  const handleKeyDown = (event) => {
-    // Con coincidencias el primitivo resuelve el Enter (elige la resaltada).
-    // Sin coincidencias no hay nada que elegir: se envía lo escrito.
-    if (event.key !== 'Enter' || query.trim() === '' || hasMatches) return
+    const handleKeyDown = (event) => {
+    if (event.key !== 'Enter' || query.trim() === '') return
 
     event.preventDefault()
-    submit(query)
+    submit(exactMatch ?? query)
   }
-
   return (
     <Combobox
       className={className}
