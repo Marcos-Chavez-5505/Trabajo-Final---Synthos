@@ -27,7 +27,7 @@ export default function TopBar() {
         <button type="button" className="rounded-full Volume px-2 py-1 Button">→</button>
       </div>
 
-      <div className="relative z-40 flex min-w-0 flex-1 items-center gap-2">
+      <div className="pointer-events-auto relative z-40 flex min-w-0 flex-1 items-center gap-2">
         <div role="search" className="w-full min-w-0 max-w-72">
           <RecentSearchesCombobox
             userId={user?.id}

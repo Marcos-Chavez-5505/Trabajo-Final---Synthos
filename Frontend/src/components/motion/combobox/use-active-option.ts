@@ -2,20 +2,11 @@
 
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
 
-/**
- * Where the keyboard or the pointer last moved to, stamped with the query it
- * was placed under. Which option is *active* is resolved from this during
- * render, never in an effect: a passive effect runs after the commit, so a list
- * would briefly have none of its options active, and a key arriving in that
- * window would move from nowhere onto the row it was already about to
- * highlight.
- */
 type ActiveCursor = { value: string; query: string };
 
 type Options = {
   query: string;
   value: string | undefined;
-  /** The enabled, visible options in list order — all this hook reads of them. */
   enabledItems: readonly { value: string }[];
 };
 
@@ -25,11 +16,6 @@ const isEnabled = (
 ): candidate is string =>
   candidate !== undefined && enabledItems.some((i) => i.value === candidate);
 
-/**
- * The cursor's option, or null once the query or the result set it was placed
- * in has changed. A cursor that outlived either would steal Enter from the row
- * the user is aiming at.
- */
 function liveCursorValue(cursor: ActiveCursor | null, options: Options) {
   if (cursor === null || cursor.query !== options.query) return null;
   return isEnabled(options.enabledItems, cursor.value) ? cursor.value : null;
@@ -37,13 +23,24 @@ function liveCursorValue(cursor: ActiveCursor | null, options: Options) {
 
 /**
  * Where the highlight sits with no live cursor: the selection if it can be
- * selected, otherwise the first option that can.
+ * selected, then the option that matches the query exactly (so typing "Pop"
+ * highlights "Pop" and not the first partial match like "PopRock"), and
+ * otherwise the first option that can be selected.
  */
-function fallbackActive({ value, enabledItems }: Options) {
-  return isEnabled(enabledItems, value) ? value : (enabledItems[0]?.value ?? null);
+function fallbackActive({ value, enabledItems, query }: Options) {
+  if (isEnabled(enabledItems, value)) return value;
+
+  const needle = query.trim().toLocaleLowerCase();
+  if (needle) {
+    const exact = enabledItems.find(
+      (item) => item.value.toLocaleLowerCase() === needle,
+    );
+    if (exact) return exact.value;
+  }
+
+  return enabledItems[0]?.value ?? null;
 }
 
-/** The active option, from a cursor that may or may not still be live. */
 const resolveActive = (cursor: ActiveCursor | null, options: Options) =>
   liveCursorValue(cursor, options) ?? fallbackActive(options);
 
@@ -52,18 +49,13 @@ export function useActiveOption({ open, ...options }: Options & { open: boolean 
   const [cursor, setCursor] = useState<ActiveCursor | null>(null);
 
   const live = liveCursorValue(cursor, options);
-  // Cleared rather than ignored: React re-runs this render with the cursor
-  // gone, so a value that reappears later cannot revive it.
   if (cursor !== null && live === null) setCursor(null);
   const derived = live ?? fallbackActive(options);
 
-  // Nothing is active until the list has been opened once.
   const [opened, setOpened] = useState(open);
   if (open && !opened) setOpened(true);
   const activeValue = opened ? derived : null;
 
-  // Both callbacks keep one identity for the life of the component, and read
-  // the list through a ref to do it.
   const latest = useRef({ open, query, value, enabledItems });
   useLayoutEffect(() => {
     latest.current = { open, query, value, enabledItems };
@@ -78,9 +70,6 @@ export function useActiveOption({ open, ...options }: Options & { open: boolean 
   const moveActive = useCallback(
     (direction: 1 | -1 | "first" | "last") => {
       const options = latest.current;
-      // While closed the list is still filtering by the query it was open
-      // with, so a step taken now would be measured against rows the next
-      // render replaces. Opening is the caller's job; stepping waits for it.
       if (!options.open) return;
       const rows = options.enabledItems;
       const last = rows.length - 1;
@@ -96,7 +85,11 @@ export function useActiveOption({ open, ...options }: Options & { open: boolean 
             ? 0
             : direction === "last"
               ? last
-              : (at + direction + rows.length) % rows.length;
+              : at === -1
+                ? direction === 1
+                  ? 0
+                  : last
+                : (at + direction + rows.length) % rows.length;
         return { value: rows[index].value, query: options.query };
       });
     },
