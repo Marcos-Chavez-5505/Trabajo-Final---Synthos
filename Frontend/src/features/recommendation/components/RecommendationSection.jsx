@@ -60,17 +60,22 @@ export default function RecommendationSection({ emptyMessage }) {
 	// con String() evita el falso negativo que ya cubre `sameSong` en el player.
 	const isCurrent = (songId) => String(currentSong?.id) === String(songId);
 
-	const handlePlay = (song) => {
+	const handlePlay = (rec) => {
+		const song = rec.song;
+
 		// Si ya es la que suena, es toggle: pausar/reanudar sin recargar la cola.
 		if (isCurrent(song.id)) {
 			togglePlay();
 			return;
 		}
 
-		// Canción suelta: cola de uno, sin origen. `null` como source es lo
-		// mismo que usa el catálogo y la búsqueda, así que ninguna acción de
-		// sincronización (removeFromPlaylistQueue, etc.) la va a tocar.
-		playSongs([song], 0, null);
+		// Canción suelta recomendada por alguien: el origen es esa recomendación.
+		// No toca la sincronización de playlists ni favoritos.
+		playSongs([song], 0, {
+			type: "recommendation",
+			id: rec.author?.id ?? null,
+			label: rec.author?.username ?? null,
+		});
 	};
 
 	return (
@@ -118,7 +123,7 @@ export default function RecommendationSection({ emptyMessage }) {
 							</div>
 							<button
 								type="button"
-								onClick={() => handlePlay(rec.song)}
+								onClick={() => handlePlay(rec)}
 								aria-label={
 									isCurrent(rec.song.id) && isPlaying
 										? `Pausar ${rec.song.title}`

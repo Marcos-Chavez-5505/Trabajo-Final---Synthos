@@ -95,7 +95,9 @@ export default function SearchSongs() {
                   artist={song.artist}
                   label={song.genre}
                   coverUrl={song.coverUrl}
-                  onPlay={() => playSongs(results.items, index)}
+                  onPlay={() =>
+                    playSongs(results.items, index, { type: 'search', label: query })
+                  }
                   onAddToQueue={() => addToQueue(song)}
                 />
               </li>

@@ -43,7 +43,12 @@ export default function MoodResults({ mood, songs, onRescan }) {
               artist={song.artist}
               label={song.genre ?? ''}
               coverUrl={song.coverUrl}
-              onPlay={() => playSongs(songs, songs.indexOf(song), { type: 'mood', mood })}
+              onPlay={() =>
+                playSongs(songs, songs.indexOf(song), {
+                  type: 'mood',
+                  label: mood ? MOOD_LABELS[mood] : null,
+                })
+              }
               onAddToQueue={() => addToQueue(song)}
             />
           ))}
