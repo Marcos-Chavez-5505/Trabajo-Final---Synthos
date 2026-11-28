@@ -74,6 +74,9 @@ export const EXPANDED_PLAYER_STYLES = StyleSheet.create({
 	playingFromName: {
 		color: colors.lighter,
 	},
+	playingFromLink: {
+		textDecorationLine: "underline",
+	},
 	// El track del wavy ya trae 8px de margen interno; con 10 + 8 queda en los
 	// 18px laterales de la web.
 	progress: {

@@ -1,7 +1,9 @@
 import { Image, Modal, Pressable, ScrollView, Text, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { usePlayer } from "@synthos/shared";
+import { useNavigation } from "@react-navigation/native";
+import { describeQueueSource, usePlayer } from "@synthos/shared";
 import { colors, spacing } from "../../../theme";
+import { queueSourceTarget } from "../../../lib/queueSourceTarget";
 import { ChevronDownIcon, LibraryIcon } from "../../icons";
 import ActionControls from "../ActionControls/ActionControls";
 import AddToPlaylistPanel from "../AddToPlaylistPanel/AddToPlaylistPanel";
@@ -26,10 +28,20 @@ const clampByHeight = (height, min, pct, max) => Math.min(Math.max(height * pct,
  * el gesto de volver.
  */
 export default function ExpandedPlayer() {
-	const { song, isExpanded, isPlaying, roomMode, seek, collapse } = usePlayer();
+	const { song, isExpanded, isPlaying, roomMode, seek, collapse, queueSource } = usePlayer();
+	const navigation = useNavigation();
 
-	// `usePlayer()` no expone un alias del origen; la web lee `song.source`.
-	const sourceName = song?.source ?? null;
+	const playingFrom = describeQueueSource(queueSource);
+	const playingFromTarget = playingFrom ? queueSourceTarget(queueSource) : null;
+
+	// El Modal no se desmonta al navegar: se cierra primero para no tapar la
+	// pantalla de destino.
+	const openPlayingFrom = () => {
+		if (!playingFromTarget) return;
+
+		collapse();
+		navigation.navigate(playingFromTarget.name, playingFromTarget.params);
+	};
 
 	const insets = useSafeAreaInsets();
 	const { width, height } = useWindowDimensions();
@@ -87,9 +99,22 @@ export default function ExpandedPlayer() {
 							</Text>
 						</View>
 
-						{sourceName ? (
-							<Text style={styles.playingFrom}>
-								Reproduciendo desde: <Text style={styles.playingFromName}>{sourceName}</Text>
+						{playingFrom ? (
+							<Text style={styles.playingFrom} numberOfLines={1}>
+								Reproduciendo desde:{" "}
+								{playingFrom.prefix ? `${playingFrom.prefix} · ` : ""}
+								{playingFromTarget ? (
+									<Text
+										style={[styles.playingFromName, styles.playingFromLink]}
+										onPress={openPlayingFrom}
+										accessibilityRole="link"
+										accessibilityLabel={`Ir a ${playingFrom.name}`}
+									>
+										{playingFrom.name}
+									</Text>
+								) : (
+									<Text style={styles.playingFromName}>{playingFrom.name}</Text>
+								)}
 							</Text>
 						) : null}
 
