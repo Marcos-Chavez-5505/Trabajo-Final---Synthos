@@ -16,7 +16,7 @@ src/
 ├── icons/            # Catálogo generado de íconos (exporta desde .svg a JS)
 ├── services/         # api.js, albumsService.js, authService.js, artistsService.js, notificationsService.js, playlistsService.js, recommendationService.js, roomsService.js, socketService.js, songsService.js, usersService.js
 ├── tokens/           # tokens.js — literales de color/tipografía/elevación
-├── utils/            # mapError.js, formatTime.js, pageRange.js, sidebarMotion.js
+├── utils/            # mapError.js, formatTime.js, pageRange.js, queueSource.js, sidebarMotion.js
 └── index.js          # Punto de entrada — todos los exports principales
 ```
 

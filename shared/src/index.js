@@ -50,6 +50,7 @@ export * from "./utils/mapError.js";
 export * from "./utils/formatTime.js";
 export * from "./utils/genreLabels.js";
 export { default as buildPageRange } from "./utils/pageRange.js";
+export * from "./utils/queueSource.js";
 
 // copy de toasts (datos puros; cada plataforma elige id y cuándo mostrarlos)
 export * from "./toast/catalog.js";
