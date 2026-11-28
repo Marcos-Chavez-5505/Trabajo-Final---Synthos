@@ -956,6 +956,9 @@ export default function PlaylistDetailScreen({ route }) {
 											onPress={() => {
 												setOpenRowId(null);
 												playSongs(playable, 0, {
+													type: playlist.isFavorites ? "favorites" : "playlist",
+													id: playlist.id ?? id,
+													label: playlist.name,
 													playlistId: id,
 													isFavorites: Boolean(playlist.isFavorites),
 												});
@@ -1039,6 +1042,9 @@ export default function PlaylistDetailScreen({ route }) {
 											isFavorite={isFavorite(song.id)}
 											onPlay={() =>
 												playSongs(playable, playIndexFor(index), {
+													type: playlist.isFavorites ? "favorites" : "playlist",
+													id: playlist.id ?? id,
+													label: playlist.name,
 													playlistId: id,
 													isFavorites: Boolean(playlist.isFavorites),
 												})

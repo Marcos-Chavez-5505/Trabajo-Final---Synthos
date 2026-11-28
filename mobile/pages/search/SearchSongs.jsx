@@ -59,7 +59,12 @@ function SearchSongsContent({ query, onChangeTab, retry }) {
 							<SongRow
 								key={song.id}
 								song={song}
-								onPress={() => playSongs(results.items, index)}
+								onPress={() =>
+									playSongs(results.items, index, {
+										type: "search",
+										label: query,
+									})
+								}
 								onAddToQueue={addToQueue}
 							/>
 						))

@@ -153,6 +153,7 @@ export default function RoomDetailScreen({ route }) {
 	const { playback, isBlocked, resume: resumeAudio, sync: syncPlayback } =
 		useRoomPlayback({
 			roomId: id,
+			roomName: room?.name,
 			songs: room?.songs ?? [],
 			isHost,
 			onEnded: isHost ? requestNext : null,
