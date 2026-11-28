@@ -40,7 +40,7 @@ src/
 │   ├── motion/       # combobox, SidebarAnimatedGroup
 │   └── animate-ui/
 ├── hooks/            # solo hooks transversales (useBreakpoint, use-mobile, useBreadcrumbLabel)
-├── lib/              # audioMotor, utils, toastMessages, breadcrumbs
+├── lib/              # audioMotor, utils, toastMessages, breadcrumbs, queueSourceRoute
 │   ├── images/       # prepareImage
 │   └── motion/       # sidebar.js, drag.js
 ├── styles/           # design system (única fuente de verdad)
@@ -55,8 +55,8 @@ src/
 
 - **Un solo PlayerContext global** (en `@synthos/shared`) que maneja la reproducción.
 - Los componentes del player (`features/player/`) **solo presentan** — consumen el mismo estado.
-- Estado: `queue`, `index`, `isPlaying`, `currentTime`, `duration`, `shuffle`, `repeat`.
-- `playSongs(songs, startIndex)`: punto de entrada para reproducir desde cards o playlists.
+- Estado: `queue`, `index`, `isPlaying`, `currentTime`, `duration`, `shuffle`, `repeat`, `queueSource`.
+- `playSongs(songs, startIndex, source)`: punto de entrada para reproducir desde cards o playlists. `source` describe de dónde sale la cola (`{ type, id, label }`); `queueSource` lo expone para la línea "Reproduciendo desde" del `ExpandedPlayer`.
 - El historial de saltos vive solo en el cliente; no sobrevive a un refresh.
 
 ## Servicios vs Componentes
