@@ -11,7 +11,7 @@ import { StatusBar } from "expo-status-bar";
 import { useNavigation } from "@react-navigation/native";
 import * as ImagePicker from "expo-image-picker";
 import { File } from "expo-file-system";
-import { useAuth } from "@synthos/shared";
+import { MAX_BIO, useAuth } from "@synthos/shared";
 import {
 	Avatar,
 	AvatarFallback,
@@ -28,6 +28,9 @@ export default function ProfileEditScreen() {
 	const [bio, setBio] = useState(user?.bio ?? "");
 	const [pendingUri, setPendingUri] = useState(null);
 	const [saving, setSaving] = useState(false);
+
+	// Una bio guardada antes del límite puede superarlo: hay que acortarla para guardar.
+	const bioTooLong = bio.length > MAX_BIO;
 
 	async function pickImage() {
 		const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
@@ -50,6 +53,8 @@ export default function ProfileEditScreen() {
 	}
 
 	async function handleSave() {
+		if (bioTooLong) return;
+
 		setSaving(true);
 		let stage = "profile:save";
 
@@ -112,19 +117,29 @@ export default function ProfileEditScreen() {
 
 					<Text style={styles.label}>Bio</Text>
 					<TextInput
-						style={[styles.input, styles.textarea]}
+						style={[styles.input, styles.textarea, styles.bioInput]}
 						value={bio}
 						onChangeText={setBio}
 						placeholder="Contá algo sobre vos"
 						placeholderTextColor="#b0a4b5"
+						maxLength={MAX_BIO}
 						multiline
 					/>
+					<Text
+						style={[styles.bioCount, bioTooLong && styles.bioCountError]}
+						accessibilityLiveRegion="polite"
+					>
+						{bio.length}/{MAX_BIO}
+					</Text>
 
 					<View style={styles.buttonsRow}>
 						<Pressable
-							style={[styles.buttonPrimary, saving && styles.buttonDisabled]}
+							style={[
+								styles.buttonPrimary,
+								(saving || bioTooLong) && styles.buttonDisabled,
+							]}
 							onPress={handleSave}
-							disabled={saving}
+							disabled={saving || bioTooLong}
 						>
 							{saving ? (
 								<ActivityIndicator color="#fff" />

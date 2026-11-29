@@ -45,6 +45,9 @@ export { default as usePlayerTime } from "./hooks/usePlayerTime.js";
 export { default as useRecommendation } from "./hooks/useRecommendation.jsx";
 export { default as useSongSearch } from "./hooks/useSongsSearch.jsx";
 
+// constants
+export { MAX_BIO } from "./constants/profile.js";
+
 // utils
 export * from "./utils/mapError.js";
 export * from "./utils/formatTime.js";

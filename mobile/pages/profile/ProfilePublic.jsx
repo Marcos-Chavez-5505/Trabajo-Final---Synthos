@@ -134,7 +134,11 @@ function ProfilePublicContent({ route, retry }) {
 						</View>
 					</View>
 
-					<Text style={PROFILE_STYLES.bio}>
+					<Text
+						style={PROFILE_STYLES.bio}
+						numberOfLines={3}
+						ellipsizeMode="tail"
+					>
 						{person.bio || "Sin bio todavía."}
 					</Text>
 

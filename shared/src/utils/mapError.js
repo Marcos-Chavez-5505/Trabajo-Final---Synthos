@@ -19,6 +19,7 @@ const BY_CODE = {
 
 	// Perfil y foto
 	USER_NOT_FOUND: "No encontramos ese usuario.",
+	BIOGRAPHY_TOO_LONG: "La biografía no puede superar los 250 caracteres.",
 	PICTURE_URL_NOT_ALLOWED: "La foto no se manda como texto: se sube como archivo.",
 	PICTURE_URL_INVALID: "La dirección de la foto no es válida.",
 	MISSING_PICTURE: "No se recibió ninguna imagen.",

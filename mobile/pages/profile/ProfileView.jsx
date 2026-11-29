@@ -55,7 +55,11 @@ export default function ProfileScreen() {
 						</View>
 					</View>
 
-					<Text style={PROFILE_STYLES.bio}>
+					<Text
+						style={PROFILE_STYLES.bio}
+						numberOfLines={3}
+						ellipsizeMode="tail"
+					>
 						{user.bio || "Sin bio todavía."}
 					</Text>
 
