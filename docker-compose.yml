@@ -1,0 +1,28 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Backend/Dockerfile
+    env_file:
+      - ./Backend/.env
+    environment:
+      # host.docker.internal resuelve a la PC host desde el contenedor (Docker Desktop en Windows/Mac).
+      # Pisa el DATABASE_URL del .env que apunta a localhost (inválido dentro del contenedor).
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@host.docker.internal:5432/${POSTGRES_DB}
+    ports:
+      - "3000:3000"
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Frontend/Dockerfile
+      args:
+        # VITE_API_URL se reemplaza en build time; el socket se deriva de acá.
+        # En deploy a servidor, cambiar a /api y servir front + backend bajo el mismo origen con nginx (o similar).
+        VITE_API_URL: http://localhost:3000/api
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+    restart: unless-stopped

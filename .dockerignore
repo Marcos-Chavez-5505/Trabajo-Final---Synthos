@@ -1,0 +1,12 @@
+# AJUSTADO: el contexto del image del frontend es la raíz del repo
+# (es un workspace), así que los ignore van acá, no en Frontend/.
+**/node_modules
+**/dist
+**/.expo
+.git
+.gitignore
+**/.env
+**/.env.*
+**/coverage
+**/Dockerfile
+**/README.md
