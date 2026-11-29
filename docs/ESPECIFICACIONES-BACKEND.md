@@ -322,7 +322,8 @@ de `me`/`playlists`/`favorites`/follow son privadas; el resto es público.
 
 El registro **deja la sesión iniciada**: devuelve token igual que `login`. El JWT lleva
 `{ sub, email, username }` y `sub` es el id del usuario. El `user` de register/login trae los mismos
-campos que `GET /api/users/me`.
+campos que `GET /api/users/me`, incluidos `hostRating` y `hostRatingsCount` (un usuario nuevo sin
+calificaciones devuelve `hostRating: 0`, que la UI traduce a "Sin calificaciones").
 
 ---
 
@@ -331,9 +332,9 @@ campos que `GET /api/users/me`.
 | Endpoint | Auth | Request | Response |
 |---|---|---|---|
 | `GET /search` | opcional | query: `query`, `page`, `pageSize` | `{ items, total, page, pageSize, totalPages }`. `items` viene de un `$queryRaw`, así que trae **`picture_url` y `genre_name` en snake_case**; `query` vacío = todos los usuarios. **Con sesión** (Bearer) cada ítem suma la relación en los **dos sentidos**: `isFollowing` (el que busca ya lo sigue) y `followsMe` (esa persona ya lo sigue a él), resueltos con dos `EXISTS` en la misma query (jamás una consulta por resultado) |
-| `GET /me` | `JWT` | — | `user` con `email`, o 404 |
-| `PATCH /me` | `JWT` | body: `username`, `biography`, `pictureUrl` (sólo los presentes) | `user` actualizado. 400 si el username es inválido o ya está usado, si `pictureUrl` es una data URL (base64) o si no es una URL `http(s)` |
-| `POST /me/picture` | `JWT` | `multipart/form-data`, campo `picture`: JPG, PNG o WEBP de hasta 2 MB | `user` actualizado (mismo shape que `PATCH /me`, con `pictureUrl` ya apuntando al CDN). 400 si no llega archivo / el tipo no está permitido / excede 2 MB, 401 sin sesión, 500 si falla la subida |
+| `GET /me` | `JWT` | — | `user` con `email` y la calificación como anfitrión (`hostRating`, `hostRatingsCount`), o 404 |
+| `PATCH /me` | `JWT` | body: `username`, `biography`, `pictureUrl` (sólo los presentes) | `user` actualizado, con `hostRating` y `hostRatingsCount` igual que `GET /me`. 400 si el username es inválido o ya está usado, si `pictureUrl` es una data URL (base64) o si no es una URL `http(s)` |
+| `POST /me/picture` | `JWT` | `multipart/form-data`, campo `picture`: JPG, PNG o WEBP de hasta 2 MB | `user` actualizado (mismo shape que `PATCH /me`, con `pictureUrl` ya apuntando al CDN y `hostRating`/`hostRatingsCount`). 400 si no llega archivo / el tipo no está permitido / excede 2 MB, 401 sin sesión, 500 si falla la subida |
 | `GET /:id` | — | — | `{ id, username, pictureUrl, biography, registrationDate, followers[], following[], followerCount, followingCount }`. 404 si no existe, 400 si el id no es un entero |
 | `GET /:id/followers` | — | — | `{ status, followers: [{ id, username, pictureUrl }] }` — **array completo, sin paginar** |
 | `GET /:id/following` | — | — | `{ status, following: [{ id, username, pictureUrl }] }` — ídem |
@@ -689,9 +690,10 @@ es expulsado. `next` del anfitrión anula la votación en curso.
 
 **Calificación del anfitrión (TS-11):** una por persona y sala, garantizada por la PK
 `[idRoom, idRater, idHost]` (el `P2002` se traduce a `409 HOST_ALREADY_RATED`). Solo quien
-participa califica y el anfitrión no califica a nadie (`403`). `GET /users/:id` y
-`GET /users/me` devuelven además `hostRating` y `hostRatingsCount`, para que el perfil
-muestre el promedio.
+participa califica y el anfitrión no califica a nadie (`403`). `GET /users/:id`, `GET /users/me`,
+`PATCH /users/me`, `POST /users/me/picture` y el `user` de login/register devuelven además
+`hostRating` y `hostRatingsCount`, para que el perfil muestre el promedio sin depender de un
+`GET /users/me` extra.
 
 ### 10.2 Contrato del listado (extendido)
 
