@@ -15,31 +15,37 @@ const SONG_INCLUDE = {
 const VALID_EXPRESSIONS = ["neutral", "happy", "sad", "angry"];
 const RECOMMENDATIONS_LIMIT = 20;
 
+// Filtros del proceso de canciones. `all` es el OR de los cuatro campos y es el
+// default; los otros acotan a uno. El controller valida el enum antes de llegar.
+// El nombre del álbum NO es un filtro: el chip "Álbum" lleva a `type=albums`,
+// que devuelve entidades álbum en vez de canciones.
+const SONG_SEARCH_FILTERS = ["all", "title", "artist", "genre"];
+const DEFAULT_SONG_SEARCH_FILTER = "all";
+
+function buildSongSearchWhere(term, filter = DEFAULT_SONG_SEARCH_FILTER) {
+	if (!term) return {};
+
+	const contains = { contains: term, mode: "insensitive" };
+	const byTitle = { title: contains };
+	const byArtist = { artist: { name: contains } };
+	const byAlbum = { album: { name: contains } };
+	const byGenre = { songGenres: { some: { genre: { name: contains } } } };
+	const criteria = { title: byTitle, artist: byArtist, genre: byGenre };
+
+	return {
+		OR: filter === "all" ? [byTitle, byArtist, byAlbum, byGenre] : [criteria[filter]],
+	};
+}
+
 async function searchSongs(query, pagination = {}) {
 	const term = typeof query === "string" ? query.trim() : "";
-
-	const where = term
-		? {
-				OR: [
-					{ title: { contains: term, mode: "insensitive" } },
-					{ artist: { name: { contains: term, mode: "insensitive" } } },
-					{ album: { name: { contains: term, mode: "insensitive" } } },
-					{
-						songGenres: {
-							some: {
-								genre: { name: { contains: term, mode: "insensitive" } },
-							},
-						},
-					},
-				],
-			}
-		: {};
+	const { filter = DEFAULT_SONG_SEARCH_FILTER, ...pageParams } = pagination;
 
 	return paginatedSearch({
 		delegate: prisma.song,
-		where,
+		where: buildSongSearchWhere(term, filter),
 		include: SONG_INCLUDE,
-		pagination,
+		pagination: pageParams,
 	});
 }
 
@@ -97,6 +103,9 @@ async function getRecommendationsByExpression(expression) {
 }
 
 module.exports = {
+	SONG_SEARCH_FILTERS,
+	DEFAULT_SONG_SEARCH_FILTER,
+	buildSongSearchWhere,
 	getSongs,
 	getSongById,
 	searchSongs,

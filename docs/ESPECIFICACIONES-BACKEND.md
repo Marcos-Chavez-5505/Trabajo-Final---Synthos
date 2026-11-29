@@ -72,13 +72,14 @@ página y pone el número en la URL (`?page=3`) para que el enlace sea compartib
 **Request**
 
 ```
-GET /api/songs/search?query=<texto>&type=<songs|albums>&page=<n>&pageSize=<n>
+GET /api/songs/search?query=<texto>&type=<songs|albums>&page=<n>&pageSize=<n>&filter=<all|title|artist|genre>
 ```
 
 | Param | Tipo | Default | Notas |
 | --- | --- | --- | --- |
 | `query` | string | `''` | Ausente o vacío = catálogo completo, no error |
 | `type` | string | `songs` | `songs` o `albums`. Cualquier otro valor: `400 SEARCH_TYPE_INVALID` |
+| `filter` | string | `all` | Solo con `type=songs`: `all`, `title`, `artist` o `genre`. Cualquier otro valor: `400 SEARCH_FILTER_INVALID`. Con `type=albums` no cambia el resultado, pero el enum se valida igual |
 | `page` | int ≥ 1 | `1` | 1-based |
 | `pageSize` | int ≥ 1 | `10` | El frontend manda `20` (`SEARCH_PAGE_SIZE`); tope duro de `50` |
 
@@ -122,9 +123,22 @@ para no mostrar un "sin resultados" engañoso. `totalPages` nunca es `0`: con ce
 
 **Query vacía es válida.** `?query=` y la ausencia de `query` devuelven el catálogo paginado.
 
-**Filtro por álbum.** Con `type=songs`, el `query` también matchea el nombre del álbum de la canción
-(`album: { name: { contains, insensitive } }`). Eso es lo que resuelve D4 y lo que habilita volver a decir
-"álbumo" en el copy de `/buscar`.
+**Filtros de canciones.** Con `type=songs`, `filter` elige contra qué campo(s) se compara el `query`,
+siempre con `contains` + `mode: "insensitive"`:
+
+| `filter` | Campo(s) | Resultado |
+| --- | --- | --- |
+| `all` | título, artista, álbum y género | `OR` de los cuatro (default y comportamiento anterior) |
+| `title` | `song.title` | canciones por nombre |
+| `artist` | `artist.name` | canciones de un artista |
+| `genre` | `songGenres[].genre.name` | canciones de un género |
+
+En la UI, los parámetros de canciones son Todos/Canción/Artista/Género. "Álbumes" (`type=albums`,
+entidades álbum) y "Personas" (`/api/users/search`) son las dos búsquedas originales, ubicadas en la
+misma fila de píldoras, sin atajos duplicados.
+
+Un `query` vacío sigue devolviendo el catálogo paginado cualquiera sea el filtro. El `filter` no
+cambia la envolvente ni la paginación: solo acota el `where` de Prisma.
 
 **`type` validado.** `songs` (default) y `albums`; cualquier otro valor responde `400 SEARCH_TYPE_INVALID`
 con su `code`. Antes caía en un 500 por una variable sin definir.
@@ -277,6 +291,10 @@ npm run dev
 
 # 2. Contrato: page/total/totalPages consistentes
 curl "http://localhost:3000/api/songs/search?query=rock&page=1&pageSize=10"
+curl "http://localhost:3000/api/songs/search?query=rock&page=1&pageSize=10&filter=artist"
+curl "http://localhost:3000/api/songs/search?query=rock&page=1&pageSize=10&filter=genre"
+curl "http://localhost:3000/api/songs/search?query=rock&filter=otro"
+#    esperado: 400 SEARCH_FILTER_INVALID con `allowed`
 curl "http://localhost:3000/api/songs/search?query=rock&page=999&pageSize=10"
 #    esperado: page corregido a la última con contenido, no una lista vacía
 curl "http://localhost:3000/api/songs/search?page=1&pageSize=10"

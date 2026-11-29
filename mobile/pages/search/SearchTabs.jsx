@@ -1,22 +1,48 @@
-import { Pressable, Text, View } from "react-native";
-import { colors, fontSize, fontWeight, radius } from "../../theme";
-import { SEARCH_TABS_LIST, SEARCH_TABS } from "./constants";
+import { Pressable, ScrollView, Text } from "react-native";
+import { SONG_SEARCH_FILTERS, SONG_SEARCH_FILTER_LABELS } from "@synthos/shared";
+import { colors, fontSize, fontWeight, radius, spacing } from "../../theme";
+import { SEARCH_TABS } from "./constants";
 
-export default function SearchTabs({ active = SEARCH_TABS.SONGS, onChange }) {
+// Una sola fila: los cuatro parámetros de canciones más las dos búsquedas que
+// ya existían (Álbumes y Personas). Sin chips duplicados ni segunda línea.
+const SONG_CHIPS = SONG_SEARCH_FILTERS.map((key) => ({
+	key,
+	label: SONG_SEARCH_FILTER_LABELS[key],
+	tab: SEARCH_TABS.SONGS,
+}));
+
+const RESOURCE_CHIPS = [
+	{ key: SEARCH_TABS.ALBUMS, label: "Álbumes", tab: SEARCH_TABS.ALBUMS },
+	{ key: SEARCH_TABS.PEOPLE, label: "Personas", tab: SEARCH_TABS.PEOPLE },
+];
+
+const CHIPS = [...SONG_CHIPS, ...RESOURCE_CHIPS];
+
+export default function SearchTabs({ tab, filter, onSelect }) {
 	return (
-		<View
-			style={{ flexDirection: "row", gap: 8, marginTop: 16, marginBottom: 16 }}
+		<ScrollView
+			horizontal
+			showsHorizontalScrollIndicator={false}
+			style={{ flexGrow: 0, marginTop: spacing.md }}
+			contentContainerStyle={{ flexDirection: "row", gap: 8, marginBottom: 16 }}
+			accessibilityLabel="Parámetros de búsqueda"
 		>
-			{SEARCH_TABS_LIST.map((tab) => {
-				const isActive = tab.key === active;
+			{CHIPS.map((chip) => {
+				const isActive =
+					chip.tab === SEARCH_TABS.SONGS
+						? tab === SEARCH_TABS.SONGS && chip.key === filter
+						: tab === chip.tab;
+
 				return (
 					<Pressable
-						key={tab.key}
-						onPress={() => onChange?.(tab.key)}
+						key={chip.key}
+						onPress={() => onSelect?.(chip)}
+						accessibilityRole="button"
+						accessibilityState={{ selected: isActive }}
 						style={{
-							paddingHorizontal: 16,
-							paddingVertical: 6,
 							borderRadius: radius.full,
+							paddingHorizontal: spacing.md,
+							paddingVertical: 6,
 							backgroundColor: isActive ? colors.primary : colors.surfaceLight,
 						}}
 					>
@@ -28,11 +54,11 @@ export default function SearchTabs({ active = SEARCH_TABS.SONGS, onChange }) {
 								opacity: isActive ? 1 : 0.7,
 							}}
 						>
-							{tab.label}
+							{chip.label}
 						</Text>
 					</Pressable>
 				);
 			})}
-		</View>
+		</ScrollView>
 	);
 }

@@ -1,4 +1,5 @@
 const songService = require("../services/song.service");
+const { SONG_SEARCH_FILTERS } = songService;
 const albumService = require("../services/album.service");
 const { getId, validateCursor, validateQuery } = require("../utils/validation");
 const { httpError } = require("../utils/errors");
@@ -28,10 +29,19 @@ async function getSongById(req, res, next) {
 
 async function searchSongs(req, res, next) {
 	try {
-		const { query, page, pageSize, type = "songs" } = req.query;
+		const { query, page, pageSize, type = "songs", filter = "all" } = req.query;
+
+		if (!SONG_SEARCH_FILTERS.includes(filter)) {
+			throw httpError(
+				400,
+				"El filtro de búsqueda no es válido.",
+				"SEARCH_FILTER_INVALID",
+				{ allowed: SONG_SEARCH_FILTERS },
+			);
+		}
 
 		if (type === "songs") {
-			return res.json(await songService.searchSongs(query, { page, pageSize }));
+			return res.json(await songService.searchSongs(query, { page, pageSize, filter }));
 		}
 
 		if (type === "albums") {

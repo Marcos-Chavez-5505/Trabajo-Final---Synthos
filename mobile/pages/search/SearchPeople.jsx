@@ -4,8 +4,6 @@ import { useNavigation } from "@react-navigation/native";
 import { useSearchPeople } from "@synthos/shared";
 import { colors } from "../../theme";
 import Pagination from "../../components/ui/Pagination/Pagination";
-import SearchTabs from "./SearchTabs";
-import { SEARCH_TABS } from "./constants";
 import SearchPersonRow from "./SearchPersonRow";
 import { showActionError } from "../../lib/toastMessages";
 
@@ -16,7 +14,7 @@ export default function SearchPeople(props) {
 	return <SearchPeopleContent key={retryKey} {...props} retry={retry} />;
 }
 
-function SearchPeopleContent({ query, onChangeTab, retry }) {
+function SearchPeopleContent({ query, retry }) {
 	const navigation = useNavigation();
 	const [page, setPage] = useState(1);
 	const { isLoading, error, results } = useSearchPeople(query || "", page);
@@ -32,7 +30,6 @@ function SearchPeopleContent({ query, onChangeTab, retry }) {
 
 	return (
 		<View style={{ flex: 1 }}>
-			<SearchTabs active={SEARCH_TABS.PEOPLE} onChange={onChangeTab} />
 			{query ? (
 				<Text
 					style={{ color: colors.textPrimary, opacity: 0.7, marginBottom: 16 }}

@@ -41,6 +41,8 @@ Ejemplos: `roomsService.js` → `searchRooms({query,sort,order})`, `getRoomById(
 /api/recommendations
 ```
 
+**Query params de búsqueda:** en minúsculas o camelCase (`query`, `page`, `pageSize`, `type`, `filter`). Los enums se validan en el controller y se devuelven con un `code` estable (`SEARCH_TYPE_INVALID`, `SEARCH_FILTER_INVALID`), nunca solo con el mensaje en español.
+
 **Estado global:** un Context por dominio transversal (Player, Auth). Estado de feature específica queda local a esa feature (useState/useReducer dentro de `features/x`).
 
 ## Reglas relacionadas
