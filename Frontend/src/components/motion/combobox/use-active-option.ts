@@ -8,6 +8,8 @@ type Options = {
   query: string;
   value: string | undefined;
   enabledItems: readonly { value: string }[];
+  /** Sin cursor, ¿la lista resalta sola la selección/primera coincidencia? */
+  autoActive: boolean;
 };
 
 const isEnabled = (
@@ -42,23 +44,24 @@ function fallbackActive({ value, enabledItems, query }: Options) {
 }
 
 const resolveActive = (cursor: ActiveCursor | null, options: Options) =>
-  liveCursorValue(cursor, options) ?? fallbackActive(options);
+  liveCursorValue(cursor, options) ??
+  (options.autoActive ? fallbackActive(options) : null);
 
 export function useActiveOption({ open, ...options }: Options & { open: boolean }) {
-  const { query, value, enabledItems } = options;
+  const { query, value, enabledItems, autoActive } = options;
   const [cursor, setCursor] = useState<ActiveCursor | null>(null);
 
   const live = liveCursorValue(cursor, options);
   if (cursor !== null && live === null) setCursor(null);
-  const derived = live ?? fallbackActive(options);
+  const derived = resolveActive(cursor, options);
 
   const [opened, setOpened] = useState(open);
   if (open && !opened) setOpened(true);
   const activeValue = opened ? derived : null;
 
-  const latest = useRef({ open, query, value, enabledItems });
+  const latest = useRef({ open, query, value, enabledItems, autoActive });
   useLayoutEffect(() => {
-    latest.current = { open, query, value, enabledItems };
+    latest.current = { open, query, value, enabledItems, autoActive };
   });
 
   const setActiveValue = useCallback((next: string | null) => {
@@ -80,6 +83,11 @@ export function useActiveOption({ open, ...options }: Options & { open: boolean 
       setCursor((current) => {
         const from = resolveActive(current, options);
         const at = rows.findIndex((item) => item.value === from);
+
+        // Sin autoActive, subir por encima del primero quita la selección en
+        // vez de saltar al último elemento.
+        if (!options.autoActive && direction === -1 && at <= 0) return null;
+
         const index =
           direction === "first"
             ? 0
