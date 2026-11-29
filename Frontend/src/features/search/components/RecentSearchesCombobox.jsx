@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import closeIcon from '@synthos/shared/assets/icons/close.svg'
 import useRecentSearches from '@/features/search/hooks/useRecentSearches.js'
 import {
@@ -28,9 +28,10 @@ function findExact(searches, query) {
  * Caja de búsqueda con las búsquedas recientes del usuario como desplegable.
  *
  * Solo hay un tipo de opción (el historial): no hay sugerencias ni opciones
- * fijas. Con coincidencia exacta, Enter selecciona esa opción (lo resuelve el
- * primitivo de beUI); si no, Enter envía el texto escrito aunque haya
- * coincidencias parciales ("Pop" no debe convertirse en "PopRock").
+ * fijas. Las opciones son opcionales: Enter envía el texto escrito aunque haya
+ * coincidencias parciales ("Pop" no debe convertirse en "PopRock"). Una opción
+ * solo reemplaza al texto si el usuario la elige explícitamente (clic o
+ * flechas/Home/End sobre el listado).
  *
  * Sin historial el panel igual se abre al escribir, con un texto que invita a
  * buscar. Enfocar o hacer clic no lo abre: solo lo hace el primer carácter.
@@ -74,6 +75,12 @@ export default function RecentSearchesCombobox({
   // el panel se abre normal; sin historial hace falta escribir (y ahí el panel
   // muestra "Enter para buscar…").
   const queryRef = useRef('')
+  // La opción activa la resuelve el primitivo. Enter la elige solo si existe;
+  // si no, busca el texto escrito.
+  const activeValueRef = useRef(null)
+  const handleActiveValueChange = useCallback((next) => {
+    activeValueRef.current = next
+  }, [])
 
   const handleOpenChange = (next) => {
     if (next && queryRef.current.trim() === '' && !hasSearches) return
@@ -103,12 +110,17 @@ export default function RecentSearchesCombobox({
     onSearch?.(next)
   }
 
-    const handleKeyDown = (event) => {
+  const handleKeyDown = (event) => {
     if (event.key !== 'Enter' || query.trim() === '') return
+
+    // Con una opción activa (teclado o puntero), el primitivo resuelve el
+    // Enter y la elige. Sin opción activa, Enter busca el texto escrito.
+    if (activeValueRef.current !== null) return
 
     event.preventDefault()
     submit(exactMatch ?? query)
   }
+
   return (
     <Combobox
       className={className}
@@ -118,7 +130,9 @@ export default function RecentSearchesCombobox({
       query={query}
       onQueryChange={handleQueryChange}
       onValueChange={submit}
+      onActiveValueChange={handleActiveValueChange}
       filter={filterTerm}
+      autoActive={false}
     >
       <ComboboxTrigger>
         <ComboboxInput

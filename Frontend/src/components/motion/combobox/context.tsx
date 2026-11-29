@@ -10,6 +10,7 @@ import {
   useContext,
   useEffect,
   useId,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -112,6 +113,13 @@ export interface ComboboxProps {
   defaultQuery?: string;
   onQueryChange?: (query: string) => void;
   filter?: ComboboxFilter;
+  /**
+   * Sin cursor de teclado, ¿la lista resalta sola la selección o la primera
+   * coincidencia? Con `false` no hay opción activa hasta que el usuario navega.
+   */
+  autoActive?: boolean;
+  /** Notifica la opción activa (o `null` cuando no hay ninguna). */
+  onActiveValueChange?: (value: string | null) => void;
   disabled?: boolean;
   className?: string;
 }
@@ -128,6 +136,8 @@ export function Combobox({
   defaultQuery = "",
   onQueryChange,
   filter = defaultFilter,
+  autoActive = true,
+  onActiveValueChange,
   disabled = false,
   className,
 }: ComboboxProps) {
@@ -232,7 +242,12 @@ export function Combobox({
     query: listQuery,
     value,
     enabledItems: enabledVisibleItems,
+    autoActive,
   });
+
+  useLayoutEffect(() => {
+    onActiveValueChange?.(activeValue);
+  }, [activeValue, onActiveValueChange]);
 
   const select = useCallback(
     (next: string) => {
