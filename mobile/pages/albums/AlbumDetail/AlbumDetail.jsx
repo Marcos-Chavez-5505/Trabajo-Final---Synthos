@@ -92,7 +92,11 @@ export default function AlbumDetailPage() {
 
 	const handlePlay = () => {
 		if (songs.length === 0) return;
-		playSongs(songs, 0, { albumId: album.id });
+		playSongs(songs, 0, {
+			type: "album",
+			id: album.id,
+			label: album.name,
+		});
 	};
 
 	const header = (
@@ -214,7 +218,13 @@ export default function AlbumDetailPage() {
 				showsVerticalScrollIndicator={false}
 				renderItem={({ item, index }) => (
 					<Pressable
-						onPress={() => playSongs(songs, index, { albumId: album.id })}
+						onPress={() =>
+							playSongs(songs, index, {
+								type: "album",
+								id: album.id,
+								label: album.name,
+							})
+						}
 						style={({ pressed }) => [
 							styles.trackRow,
 							pressed && styles.pressed,

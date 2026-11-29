@@ -46,7 +46,9 @@ function HomeScreenContent({ onRetry }) {
 								artist={song.artist}
 								label={song.genre}
 								coverUrl={song.coverUrl}
-								onPlay={() => playSongs(songs, index)}
+								onPlay={() =>
+									playSongs(songs, index, { type: "home", label: "Novedades" })
+								}
 								onAddToQueue={() => addToQueue(song)}
 							/>
 						))}

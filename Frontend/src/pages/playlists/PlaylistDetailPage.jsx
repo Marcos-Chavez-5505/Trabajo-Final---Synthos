@@ -635,6 +635,9 @@ export default function PlaylistDetailPage() {
           playable.length > 0
             ? () =>
                 playSongs(playable, 0, {
+                  type: playlist.isFavorites ? 'favorites' : 'playlist',
+                  id: playlist.id ?? id,
+                  label: playlist.name,
                   playlistId: id,
                   isFavorites: Boolean(playlist.isFavorites),
                 })
@@ -753,6 +756,9 @@ export default function PlaylistDetailPage() {
                           playable,
                           visibleRows.slice(0, index).filter(({ song }) => song).length,
                           {
+                            type: playlist.isFavorites ? 'favorites' : 'playlist',
+                            id: playlist.id ?? id,
+                            label: playlist.name,
                             playlistId: id,
                             isFavorites: Boolean(playlist.isFavorites),
                           }

@@ -110,6 +110,7 @@ export default function RoomPage() {
 		sync: syncPlayback,
 	} = useRoomPlayback({
 		roomId: id,
+		roomName: room?.name,
 		songs: room?.songs,
 		isHost,
 		onEnded: requestNext,

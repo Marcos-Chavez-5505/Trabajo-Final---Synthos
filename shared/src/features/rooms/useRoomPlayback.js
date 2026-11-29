@@ -62,15 +62,16 @@ export function remotePositionMs(playback) {
  *   `onEnded` (que pide el `next` al backend). Lo que llega de vuelta es el evento
  *   `room:playback` del servidor, igual que para el resto.
  *
- * @param {{roomId: string, songs: object[], isHost: boolean, onEnded?: () => void}} options
+ * @param {{roomId: string, roomName?: string, songs: object[], isHost: boolean, onEnded?: () => void}} options
  *   `songs` es la cola de la playlist fuente de la sala, en el mismo orden que la
- *   que reprodujo el servidor (por `position`).
+ *   que reprodujo el servidor (por `position`). `roomName` alimenta la línea
+ *   "Reproduciendo desde" del reproductor expandido.
  * @returns {{playback: object|null, isBlocked: boolean, resume: () => void, sync: (playback: object) => void}}
  *   `isBlocked` es `true` cuando el servidor dice que suena pero el audio local
  *   está parado: pasa cuando el navegador bloquea el autoplay. `sync` aplica un
  *   estado puntual (el del `GET` inicial); los eventos ya se aplican solos.
  */
-export default function useRoomPlayback({ roomId, songs, isHost, onEnded }) {
+export default function useRoomPlayback({ roomId, roomName, songs, isHost, onEnded }) {
   const {
     playSongs,
     seek,
@@ -156,7 +157,7 @@ export default function useRoomPlayback({ roomId, songs, isHost, onEnded }) {
       playSongs(
         songs,
         index,
-        { roomId },
+        { type: 'room', id: roomId, label: roomName },
         {
           autoplay: nextPlayback.status === 'playing',
           // Solo el anfitrión pide el avance al servidor; para el resto el
@@ -166,7 +167,7 @@ export default function useRoomPlayback({ roomId, songs, isHost, onEnded }) {
         },
       )
     },
-    [playSongs, pause, roomId, isHost, songs],
+    [playSongs, pause, roomId, roomName, isHost, songs],
   )
 
   useEffect(() => {

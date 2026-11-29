@@ -1,4 +1,6 @@
 import { motion, useReducedMotion } from 'motion/react'
+import { describeQueueSource, usePlayer } from '@synthos/shared'
+import { queueSourceRoute } from '@/lib/queueSourceRoute.js'
 import { CoverDisc, PlayingFrom, TrackInfo } from './Parts.jsx'
 
 /**
@@ -32,17 +34,19 @@ export default function ExpandedPlayer({
   coverUrl,
   title,
   artist,
-  sourceName,
   isPlaying,
   progressSlot, // <ProgressBar />
   transportSlot, // anterior / play-pause / siguiente
   actionsSlot, // shuffle / repetir / favorito / añadir a playlist
   upNextSlot, // "A continuación" (cola con prioridad)
 }) {
+  const { queueSource } = usePlayer()
   const reduceMotion = useReducedMotion()
   const point = origin ?? defaultOrigin()
   const from = `circle(0px at ${point.x}px ${point.y}px)`
   const to = `circle(${point.radius}px at ${point.x}px ${point.y}px)`
+  const playingFrom = describeQueueSource(queueSource)
+  const playingFromHref = playingFrom ? queueSourceRoute(queueSource) : null
 
   return (
     <motion.section
@@ -85,7 +89,12 @@ export default function ExpandedPlayer({
           spinning={isPlaying && open}
         />
         <TrackInfo title={title} artist={artist} />
-        <PlayingFrom name={sourceName} />
+        <PlayingFrom
+          prefix={playingFrom?.prefix}
+          name={playingFrom?.name}
+          href={playingFromHref}
+          onNavigate={onClose}
+        />
         <div className="px-[18px] pt-[clamp(12px,3vh,28px)]">{progressSlot}</div>
         <div className="mt-[clamp(12px,4vh,40px)] flex justify-center gap-2">{transportSlot}</div>
         <div className="my-[clamp(12px,4vh,32px)] flex justify-center">{actionsSlot}</div>

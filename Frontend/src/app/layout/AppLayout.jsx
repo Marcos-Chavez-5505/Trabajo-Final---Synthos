@@ -29,7 +29,6 @@ export default function AppLayout({ children }) {
       coverUrl={song?.coverUrl ?? ''}
       title={song?.title ?? 'Nada reproduciendo'}
       artist={song?.artist ?? '—'}
-      sourceName={song?.source}
       isPlaying={isPlaying}
       progressSlot={
         <ProgressBar currentTime={currentTime} duration={duration} onSeek={seek} />

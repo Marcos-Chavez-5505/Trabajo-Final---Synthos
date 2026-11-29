@@ -130,7 +130,7 @@ Los contextos globales viven en `shared/src/context/` y se consumen desde `@synt
   no el provider (que está fuera del Router).
 - **`PlayerProvider`** (`shared/src/context/PlayerContext.jsx` + `playerContext.js`): un único motor de
   audio inyectado por la app web (`lib/audioMotor.js`) con `queue`, `index`, `song`, `isPlaying`,
-  `currentTime`, `duration`, `shuffle`, `repeat`, y los controles
+  `currentTime`, `duration`, `shuffle`, `repeat`, `queueSource`, y los controles
   `play/pause/next/previous/seek/playSongs`.
 - **`NotificationsProvider`** (`shared/src/context/NotificationsContext.jsx`): contador y estado de
   notificaciones.

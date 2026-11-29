@@ -115,7 +115,13 @@ export default function AlbumDetailPage() {
 
           <button
             type="button"
-            onClick={() => playSongs(album.songs, 0)}
+            onClick={() =>
+              playSongs(album.songs, 0, {
+                type: 'album',
+                id: album.id,
+                label: album.name,
+              })
+            }
             disabled={album.songs.length === 0}
             className="mt-4 rounded px-4 py-2 Fucsia Button hover:brightness-110 disabled:opacity-50 disabled:hover:brightness-100"
           >
@@ -137,7 +143,13 @@ export default function AlbumDetailPage() {
                 artist={song.artist ?? album.artistName ?? 'Artista desconocido'}
                 label={song.genre}
                 coverUrl={song.coverUrl}
-                onPlay={() => playSongs(album.songs, index)}
+                onPlay={() =>
+                  playSongs(album.songs, index, {
+                    type: 'album',
+                    id: album.id,
+                    label: album.name,
+                  })
+                }
                 onAddToQueue={() => addToQueue(song)}
               />
             </li>

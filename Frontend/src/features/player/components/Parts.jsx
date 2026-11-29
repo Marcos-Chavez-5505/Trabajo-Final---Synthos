@@ -1,5 +1,7 @@
 // Piezas visuales del reproductor expandido. Solo presentación.
 
+import { Link } from 'react-router-dom'
+
 export function CoverDisc({ src, alt, spinning }) {
   return (
     <div className="[--disc:min(420px,calc(100vw_-_32px))] mx-auto h-[calc(var(--disc)/2_+_8px)] w-[var(--disc)] overflow-hidden">
@@ -32,10 +34,32 @@ export function TrackInfo({ title, artist }) {
   )
 }
 
-export function PlayingFrom({ label = 'Reproduciendo desde:', name }) {
+/**
+ * Línea "Reproduciendo desde: {prefijo} · {nombre}". Sin nombre no se muestra:
+ * las colas sin origen (o con origen pero sin label) quedan sin línea.
+ *
+ * El nombre va como enlace cuando `href` existe; al navegar se llama
+ * `onNavigate` para cerrar el overlay. Si el destino no es navegable, queda
+ * como texto plano.
+ */
+export function PlayingFrom({ prefix, name, href, onNavigate }) {
+  if (!name) return null
+
   return (
-    <p className="text-muted-foreground mt-auto pt-[clamp(12px,4vh,40px)] text-center text-[var(--ds-size-medium)] leading-[var(--ds-lh-medium)]">
-      <span>{label}</span> <strong className="font-normal text-foreground">{name}</strong>
+    <p className="text-muted-foreground mt-auto max-w-full truncate pt-[clamp(12px,4vh,40px)] text-center text-[var(--ds-size-medium)] leading-[var(--ds-lh-medium)]">
+      <span>Reproduciendo desde: </span>
+      {prefix ? <span>{`${prefix} · `}</span> : null}
+      {href ? (
+        <Link
+          to={href}
+          onClick={onNavigate}
+          className="font-normal text-foreground underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
+        >
+          {name}
+        </Link>
+      ) : (
+        <strong className="font-normal text-foreground">{name}</strong>
+      )}
     </p>
   )
 }

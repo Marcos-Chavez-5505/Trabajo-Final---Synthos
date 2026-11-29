@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { PlayerContext } from './playerContext.js'
 import { PlayerTimeContext } from './playerTimeContext.js'
 import useAuth from '../hooks/useAuth.js'
+import { makeQueueSource } from '../utils/queueSource.js'
 // El motor de audio se inyecta por prop (web: createHtmlAudioMotor). shared/
 // no importa nada de las apps (regla permanente).
 
@@ -48,6 +49,7 @@ export default function PlayerProvider({ children, motor: injectedMotor }) {
   const [shuffle, setShuffle] = useState(false)
   const [repeat, setRepeat] = useState('off')
   const [roomMode, setRoomMode] = useState(false)
+  const [queueSource, setQueueSource] = useState(null)
   const [isExpanded, setIsExpanded] = useState(false)
   const [expandedOrigin, setExpandedOrigin] = useState(null)
   const [playPulse, setPlayPulse] = useState(0)
@@ -230,10 +232,14 @@ export default function PlayerProvider({ children, motor: injectedMotor }) {
     if (!songs?.length) return
 
     const { autoplay = true, onEnded = null, startPosition = 0 } = options
+    // Normaliza las formas viejas ({ playlistId }, { roomId }, { albumId }) y
+    // las nuevas, y conserva playlistId/isFavorites para la sincronización.
+    const nextSource = makeQueueSource(source)
 
     setQueue(songs)
     historyRef.current = []
-    queueSourceRef.current = source
+    queueSourceRef.current = nextSource
+    setQueueSource(nextSource)
     pendingSkipRef.current = null
     onEndedRef.current = onEnded
     pendingSeekRef.current = startPosition
@@ -245,7 +251,9 @@ export default function PlayerProvider({ children, motor: injectedMotor }) {
     if (!songToQueue?.id || roomMode) return false
 
     if (!song) {
-      playSongs([{ ...songToQueue, queued: true }], 0)
+      // No había cola: la que se arma acá es "Tu cola". Con una canción ya
+      // sonando, encolar no cambia el origen.
+      playSongs([{ ...songToQueue, queued: true }], 0, { type: 'queue' })
       return true
     }
 
@@ -279,6 +287,9 @@ export default function PlayerProvider({ children, motor: injectedMotor }) {
 
   const exitRoomMode = useCallback(() => {
     onEndedRef.current = null
+    // Al salir de la sala la cola deja de tener ese origen.
+    queueSourceRef.current = null
+    setQueueSource(null)
     setRoomMode(false)
     setPlayBlocked(false)
   }, [])
@@ -336,6 +347,7 @@ export default function PlayerProvider({ children, motor: injectedMotor }) {
     setIsExpanded(false)
     historyRef.current = []
     queueSourceRef.current = null
+    setQueueSource(null)
     pendingSkipRef.current = null
 
     return true
@@ -353,6 +365,7 @@ export default function PlayerProvider({ children, motor: injectedMotor }) {
     setIsMuted(false)
     historyRef.current = []
     queueSourceRef.current = null
+    setQueueSource(null)
     pendingSkipRef.current = null
     pendingSeekRef.current = null
     onEndedRef.current = null
@@ -445,6 +458,7 @@ export default function PlayerProvider({ children, motor: injectedMotor }) {
     shuffle,
     repeat,
     roomMode,
+    queueSource,
     playBlocked,
     isMuted,
     isIdle,
@@ -483,6 +497,7 @@ export default function PlayerProvider({ children, motor: injectedMotor }) {
     shuffle,
     repeat,
     roomMode,
+    queueSource,
     playBlocked,
     isMuted,
     isIdle,
