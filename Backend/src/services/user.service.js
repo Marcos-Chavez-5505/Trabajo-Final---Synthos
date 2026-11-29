@@ -219,7 +219,7 @@ async function updateUser(id, { username, biography, pictureUrl }) {
 		select: ME_USER_SELECT,
 	});
 
-	return user;
+	return { ...user, ...(await getHostRatingSummary(id)) };
 }
 
 async function updateUserPicture(id, file) {
@@ -228,11 +228,13 @@ async function updateUserPicture(id, file) {
 		mimetype: file.mimetype,
 	});
 
-	return prisma.user.update({
+	const user = await prisma.user.update({
 		where: { id },
 		data: { pictureUrl: url },
 		select: ME_USER_SELECT,
 	});
+
+	return { ...user, ...(await getHostRatingSummary(id)) };
 }
 
 module.exports = {
@@ -240,6 +242,7 @@ module.exports = {
 	searchUsers,
 	getUserById,
 	getMe,
+	getHostRatingSummary,
 	updateUser,
 	updateUserPicture,
 };
