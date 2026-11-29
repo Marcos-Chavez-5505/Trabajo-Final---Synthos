@@ -5,6 +5,8 @@ const { isBase64DataUrl, uploadAvatar } = require("./image.service");
 
 const DEFAULT_PAGE_SIZE = 10;
 const MAX_PAGE_SIZE = 50;
+// Debe coincidir con MAX_BIO de shared/src/constants/profile.js.
+const MAX_BIO_LENGTH = 250;
 
 const PUBLIC_USER_SELECT = {
 	id: true,
@@ -184,6 +186,14 @@ async function updateUser(id, { username, biography, pictureUrl }) {
 	}
 
 	if (biography !== undefined) {
+		if (biography !== null && String(biography).length > MAX_BIO_LENGTH) {
+			throw httpError(
+				400,
+				`La biografía no puede superar los ${MAX_BIO_LENGTH} caracteres.`,
+				"BIOGRAPHY_TOO_LONG",
+			);
+		}
+
 		data.biography = biography === null ? null : String(biography);
 	}
 

@@ -66,6 +66,20 @@ export const PROFILE_EDIT_STYLES = StyleSheet.create({
 		minHeight: 80,
 		textAlignVertical: "top",
 	},
+	bioInput: {
+		marginBottom: 0,
+	},
+	bioCount: {
+		alignSelf: "flex-end",
+		color: colors.textMuted,
+		fontSize: fontSize.tiny,
+		lineHeight: lineHeight.tiny,
+		marginTop: spacing.xs,
+		marginBottom: spacing.lg,
+	},
+	bioCountError: {
+		color: colors.red,
+	},
 	error: {
 		color: colors.red,
 		backgroundColor: colors.dangerBg,
