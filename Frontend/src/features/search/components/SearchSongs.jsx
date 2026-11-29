@@ -1,9 +1,14 @@
 import { useEffect, useMemo } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { usePlayer, buildPageRange, useSearchSongs } from '@synthos/shared'
+import {
+  usePlayer,
+  buildPageRange,
+  useSearchSongs,
+  SONG_SEARCH_FILTERS,
+  DEFAULT_SONG_SEARCH_FILTER,
+} from '@synthos/shared'
 import MiniMediaCard from '@/components/cards/MiniMediaCard.jsx'
 import { toastMessages } from '@/lib/toastMessages.js'
-import SearchTabs from './SearchTabs.jsx'
 import {
   Pagination,
   PaginationContent,
@@ -20,8 +25,12 @@ export default function SearchSongs() {
 
   const query = searchParams.get('q') ?? ''
   const page = Math.max(Number(searchParams.get('page')) || 1, 1)
+  const requestedFilter = searchParams.get('filtro')
+  const filtro = SONG_SEARCH_FILTERS.includes(requestedFilter)
+    ? requestedFilter
+    : DEFAULT_SONG_SEARCH_FILTER
 
-  const { isLoading, error, results } = useSearchSongs(query, page)
+  const { isLoading, error, results } = useSearchSongs(query, page, filtro)
 
   useEffect(() => {
     if (error) toastMessages.searchSongsError(error)
@@ -32,15 +41,19 @@ export default function SearchSongs() {
   // URL en vez de mostrar un "sin resultados" engañoso.
   useEffect(() => {
     if (results.total > 0 && results.page !== page) {
-      setSearchParams({ q: query, page: String(results.page) }, { replace: true })
+      setSearchParams(
+        { tipo: 'canciones', q: query, filtro, page: String(results.page) },
+        { replace: true }
+      )
     }
-  }, [results, page, query, setSearchParams])
+  }, [results, page, query, filtro, setSearchParams])
 
   const pageHref = (target) => {
     const params = new URLSearchParams()
 
     params.set('tipo', 'canciones')
     if (query) params.set('q', query)
+    params.set('filtro', filtro)
     if (target > 1) params.set('page', String(target))
 
     return `?${params.toString()}`
@@ -56,12 +69,6 @@ export default function SearchSongs() {
 
   return (
     <section className="px-6 py-4">
-      <SearchTabs
-        tipo="canciones"
-        title="Buscar canciones"
-        subtitle="Buscá por título, artista, género o álbum."
-      />
-
       {isLoading ? (
         <p className="text-muted-foreground TextRegluar">Buscando…</p>
       ) : error ? (

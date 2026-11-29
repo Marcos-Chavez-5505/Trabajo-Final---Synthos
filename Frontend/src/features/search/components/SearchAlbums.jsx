@@ -3,7 +3,6 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { buildPageRange, useSearchAlbums, ALBUM_TYPE_LABELS } from '@synthos/shared'
 import MiniMediaCard from '@/components/cards/MiniMediaCard.jsx'
 import { toastMessages } from '@/lib/toastMessages.js'
-import SearchTabs from './SearchTabs.jsx'
 import {
   Pagination,
   PaginationContent,
@@ -20,6 +19,7 @@ export default function SearchAlbums() {
 
   const query = searchParams.get('q') ?? ''
   const page = Math.max(Number(searchParams.get('page')) || 1, 1)
+  const filtro = searchParams.get('filtro')
 
   const { isLoading, error, results } = useSearchAlbums(query, page)
 
@@ -29,15 +29,18 @@ export default function SearchAlbums() {
 
   useEffect(() => {
     if (results.total > 0 && results.page !== page) {
-      setSearchParams({ tipo: 'albumes', q: query, page: String(results.page) }, { replace: true })
+      const corrected = { tipo: 'albumes', q: query, page: String(results.page) }
+      if (filtro) corrected.filtro = filtro
+      setSearchParams(corrected, { replace: true })
     }
-  }, [results, page, query, setSearchParams])
+  }, [results, page, query, filtro, setSearchParams])
 
   const pageHref = (target) => {
     const params = new URLSearchParams()
 
     params.set('tipo', 'albumes')
     if (query) params.set('q', query)
+    if (filtro) params.set('filtro', filtro)
     if (target > 1) params.set('page', String(target))
 
     return `?${params.toString()}`
@@ -53,12 +56,6 @@ export default function SearchAlbums() {
 
   return (
     <section className="px-6 py-4">
-      <SearchTabs
-        tipo="albumes"
-        title="Buscar álbumes"
-        subtitle="Buscá por nombre del disco o del artista."
-      />
-
       {isLoading ? (
         <p className="text-muted-foreground TextRegluar">Buscando…</p>
       ) : error ? (

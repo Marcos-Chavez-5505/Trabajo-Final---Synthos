@@ -3,7 +3,6 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { buildPageRange, useSearchPeople } from '@synthos/shared'
 import { toastMessages } from '@/lib/toastMessages.js'
 import SearchPersonRow from './SearchPersonRow.jsx'
-import SearchTabs from './SearchTabs.jsx'
 import {
   Pagination,
   PaginationContent,
@@ -19,6 +18,7 @@ export default function SearchPeople() {
 
   const query = searchParams.get('q') ?? ''
   const page = Math.max(Number(searchParams.get('page')) || 1, 1)
+  const filtro = searchParams.get('filtro')
 
   const { isLoading, error, results } = useSearchPeople(query, page)
 
@@ -28,18 +28,18 @@ export default function SearchPeople() {
 
   useEffect(() => {
     if (results.total > 0 && results.page !== page) {
-      setSearchParams(
-        { tipo: 'personas', q: query, page: String(results.page) },
-        { replace: true }
-      )
+      const corrected = { tipo: 'personas', q: query, page: String(results.page) }
+      if (filtro) corrected.filtro = filtro
+      setSearchParams(corrected, { replace: true })
     }
-  }, [results, page, query, setSearchParams])
+  }, [results, page, query, filtro, setSearchParams])
 
   const pageHref = (target) => {
     const params = new URLSearchParams()
 
     params.set('tipo', 'personas')
     if (query) params.set('q', query)
+    if (filtro) params.set('filtro', filtro)
     if (target > 1) params.set('page', String(target))
 
     return `?${params.toString()}`
@@ -55,12 +55,6 @@ export default function SearchPeople() {
 
   return (
     <section className="px-6 py-4">
-      <SearchTabs
-        tipo="personas"
-        title="Buscar personas"
-        subtitle="Buscá por nombre de usuario."
-      />
-
       {isLoading ? (
         <p className="text-muted-foreground TextRegluar">Buscando…</p>
       ) : error ? (

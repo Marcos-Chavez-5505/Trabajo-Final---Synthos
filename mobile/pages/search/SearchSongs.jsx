@@ -4,21 +4,29 @@ import { usePlayer, useSearchSongs } from "@synthos/shared";
 import { colors } from "../../theme";
 import SongRow from "../../components/cards/SongRow/SongRow";
 import Pagination from "../../components/ui/Pagination/Pagination";
-import SearchTabs from "./SearchTabs";
-import { SEARCH_TABS } from "./constants";
 import { showActionError } from "../../lib/toastMessages";
 
-export default function SearchSongs(props) {
+export default function SearchSongs({ query, filter }) {
 	const [retryKey, setRetryKey] = useState(0);
 	const retry = useCallback(() => setRetryKey((value) => value + 1), []);
 
-	return <SearchSongsContent key={retryKey} {...props} retry={retry} />;
+	// La key incluye query y filtro para reiniciar la página al cambiar cualquiera
+	// de los dos y cancelar el request anterior; el `requestKey` del hook ya los
+	// considera.
+	return (
+		<SearchSongsContent
+			key={`${retryKey}-${filter}-${query ?? ""}`}
+			query={query}
+			filter={filter}
+			retry={retry}
+		/>
+	);
 }
 
-function SearchSongsContent({ query, onChangeTab, retry }) {
+function SearchSongsContent({ query, filter, retry }) {
 	const { playSongs, addToQueue } = usePlayer();
 	const [page, setPage] = useState(1);
-	const { isLoading, error, results } = useSearchSongs(query || "", page);
+	const { isLoading, error, results } = useSearchSongs(query || "", page, filter);
 
 	useEffect(() => {
 		if (error) showActionError(error, "search:songs", { retry });
@@ -31,7 +39,6 @@ function SearchSongsContent({ query, onChangeTab, retry }) {
 
 	return (
 		<View style={{ flex: 1 }}>
-			<SearchTabs active={SEARCH_TABS.SONGS} onChange={onChangeTab} />
 			{query ? (
 				<Text
 					style={{ color: colors.textPrimary, opacity: 0.7, marginBottom: 16 }}

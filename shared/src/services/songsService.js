@@ -16,6 +16,17 @@ const SONGS_PATH = "/songs";
 // la query, que es lo que el endpoint espera.
 export const SEARCH_PAGE_SIZE = 20;
 
+// Filtros del proceso de canciones. Deben coincidir con `SONG_SEARCH_FILTERS`
+// del backend (`Backend/src/services/song.service.js`).
+export const SONG_SEARCH_FILTERS = ["all", "title", "artist", "genre"];
+export const DEFAULT_SONG_SEARCH_FILTER = "all";
+export const SONG_SEARCH_FILTER_LABELS = {
+	all: "Todos",
+	title: "Canción",
+	artist: "Artista",
+	genre: "Género",
+};
+
 /**
  * Convierte una canción del backend a la forma que usa la app.
  *
@@ -94,19 +105,20 @@ export async function getSongById(id, { signal } = {}) {
  * @param {string} query Texto a buscar. Vacío devuelve el catálogo paginado.
  * @param {number} [page] Página 1-based.
  * @param {number} [pageSize]
- * @param {AbortSignal} [signal]
+ * @param {{signal?: AbortSignal, filter?: string}} [options] `filter` es uno de
+ *   `SONG_SEARCH_FILTERS`; `all` mantiene la búsqueda por los cuatro campos.
  * @returns {Promise<{items: object[], total: number, page: number, pageSize: number, totalPages: number}>}
  */
 export async function searchSongs(
 	query,
 	page = 1,
 	pageSize = SEARCH_PAGE_SIZE,
-	{ signal } = {},
+	{ signal, filter = DEFAULT_SONG_SEARCH_FILTER } = {},
 ) {
 	const term = String(query ?? "").trim();
 
 	const data = await get(`${SONGS_PATH}/search`, {
-		params: { query: term, page, pageSize },
+		params: { query: term, page, pageSize, filter },
 		signal,
 	});
 

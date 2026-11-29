@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { Pressable, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { DEFAULT_SONG_SEARCH_FILTER } from "@synthos/shared";
 import { colors, fontSize, fontWeight, spacing, radius } from "../../theme";
 import TopBar from "../../components/layout/TopBar/TopBar";
+import SearchTabs from "./SearchTabs";
 import SearchSongs from "./SearchSongs";
 import SearchAlbums from "./SearchAlbums";
 import SearchPeople from "./SearchPeople";
@@ -12,9 +14,18 @@ export default function SearchScreen() {
 	const [text, setText] = useState("");
 	const [query, setQuery] = useState("");
 	const [tab, setTab] = useState(SEARCH_TABS.SONGS);
+	const [songFilter, setSongFilter] = useState(DEFAULT_SONG_SEARCH_FILTER);
 
 	const submit = () => {
 		setQuery(text.trim());
+	};
+
+	// Los cuatro parámetros de canciones cambian el filtro; "Álbumes" y
+	// "Personas" son las búsquedas que ya existían, no atajos nuevos.
+	const selectChip = (chip) => {
+		if (chip.tab !== SEARCH_TABS.SONGS) return setTab(chip.tab);
+		setTab(SEARCH_TABS.SONGS);
+		setSongFilter(chip.key);
 	};
 
 	return (
@@ -40,13 +51,13 @@ export default function SearchScreen() {
 					</Pressable>
 				</View>
 
-				{tab === SEARCH_TABS.SONGS && <SearchSongs query={query} onChangeTab={setTab} />}
-				{tab === SEARCH_TABS.ALBUMS && (
-					<SearchAlbums key={query} query={query} onChangeTab={setTab} />
+				<SearchTabs tab={tab} filter={songFilter} onSelect={selectChip} />
+
+				{tab === SEARCH_TABS.SONGS && (
+					<SearchSongs query={query} filter={songFilter} />
 				)}
-				{tab === SEARCH_TABS.PEOPLE && (
-					<SearchPeople key={query} query={query} onChangeTab={setTab} />
-				)}
+				{tab === SEARCH_TABS.ALBUMS && <SearchAlbums key={query} query={query} />}
+				{tab === SEARCH_TABS.PEOPLE && <SearchPeople key={query} query={query} />}
 			</View>
 		</SafeAreaView>
 	);
