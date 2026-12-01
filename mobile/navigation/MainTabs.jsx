@@ -2,7 +2,6 @@ import { View } from "react-native";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import BottomTabBar from "./BottomTabBar";
 import HomeScreen from "../pages/home/Home";
-import ExpandedPlayer from "../components/player/ExpandedPlayer/ExpandedPlayer";
 import {
 	HeadphonesIcon,
 	HomeIcon,
@@ -49,8 +48,6 @@ export default function MainTabs() {
 					options={{ tabBarLabel: "Playlists", tabBarIcon: PlaylistIcon }}
 				/>
 			</Tab.Navigator>
-
-			<ExpandedPlayer />
 		</View>
 	);
 }

@@ -28,4 +28,29 @@ export const FOLLOW_STATS_STYLES = StyleSheet.create({
 	pressed: {
 		opacity: 0.7,
 	},
+	inlineRow: {
+		flexDirection: "row",
+		alignItems: "center",
+		flexWrap: "wrap",
+		gap: spacing.xs,
+		marginTop: spacing.lg,
+	},
+	inlineStat: {
+		flexDirection: "row",
+		alignItems: "center",
+		gap: spacing.xs,
+	},
+	inlineValue: {
+		...text.regular,
+		color: colors.fucsia,
+		fontWeight: fontWeight.medium,
+	},
+	inlineLabel: {
+		...text.regular,
+		color: colors.textMuted,
+	},
+	inlineSeparator: {
+		...text.regular,
+		color: colors.textMuted,
+	},
 });

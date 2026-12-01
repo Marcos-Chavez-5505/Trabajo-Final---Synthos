@@ -1131,12 +1131,12 @@ export default function PlaylistDetailScreen({ route }) {
 function EmptyPlaylist({ isFavorites }) {
 	return (
 		<View style={styles.emptyState}>
-			<MusicNoteIcon size={40} color={colors.textMuted} />
+			<MusicNoteIcon size={40} color={colors.textPrimary} />
 			<Text style={styles.emptyTitle}>Esta playlist está vacía</Text>
 			<Text style={styles.mutedMessage}>
 				{isFavorites
-					? "Marcá una canción como favorita y va a aparecer acá."
-					: "Agregá canciones desde el reproductor o la búsqueda."}
+					? "Marca una canción como favorita y va a aparecer aquí"
+					: "Agrega canciones desde el reproductor o la búsqueda"}
 			</Text>
 		</View>
 	);

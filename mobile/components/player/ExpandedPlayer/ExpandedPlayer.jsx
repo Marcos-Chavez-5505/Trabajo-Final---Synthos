@@ -1,6 +1,5 @@
 import { Image, Modal, Pressable, ScrollView, Text, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useNavigation } from "@react-navigation/native";
 import { describeQueueSource, usePlayer } from "@synthos/shared";
 import { colors, spacing } from "../../../theme";
 import { queueSourceTarget } from "../../../lib/queueSourceTarget";
@@ -26,10 +25,15 @@ const clampByHeight = (height, min, pct, max) => Math.min(Math.max(height * pct,
  *
  * `isExpanded` lo abre el mini reproductor y lo cierra el botón de minimizar o
  * el gesto de volver.
+ *
+ * Recibe el ref de `NavigationContainer` porque ahora se monta en el nivel
+ * raíz, fuera de un navigator: `useNavigation()` no tendría contexto.
+ *
+ * @param {object} props
+ * @param {React.RefObject} props.navigationRef
  */
-export default function ExpandedPlayer() {
+export default function ExpandedPlayer({ navigationRef }) {
 	const { song, isExpanded, isPlaying, roomMode, seek, collapse, queueSource } = usePlayer();
-	const navigation = useNavigation();
 
 	const playingFrom = describeQueueSource(queueSource);
 	const playingFromTarget = playingFrom ? queueSourceTarget(queueSource) : null;
@@ -40,7 +44,10 @@ export default function ExpandedPlayer() {
 		if (!playingFromTarget) return;
 
 		collapse();
-		navigation.navigate(playingFromTarget.name, playingFromTarget.params);
+		navigationRef?.current?.navigate(
+			playingFromTarget.name,
+			playingFromTarget.params,
+		);
 	};
 
 	const insets = useSafeAreaInsets();

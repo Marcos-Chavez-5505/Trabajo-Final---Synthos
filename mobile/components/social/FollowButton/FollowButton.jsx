@@ -7,6 +7,9 @@ import { FOLLOW_BUTTON_STYLES as styles } from "./FollowButton.styles";
  * Es presentacional: el estado y la mutación viven en `useFollow` (perfil) o
  * en la fila de búsqueda. Devuelve `null` cuando no corresponde mostrarlo
  * (sin sesión o el perfil es el propio).
+ *
+ * `variant="pill"` usa la forma de los botones del rediseño (alto 40, radio
+ * full). El default conserva el botón compacto que usa el resto de la app.
  */
 export default function FollowButton({
 	canFollow,
@@ -15,6 +18,7 @@ export default function FollowButton({
 	pending = false,
 	loading = false,
 	compact = false,
+	variant = "default",
 	style,
 }) {
 	if (!canFollow) return null;
@@ -28,6 +32,7 @@ export default function FollowButton({
 			style={({ pressed }) => [
 				styles.button,
 				compact && styles.compactButton,
+				variant === "pill" && styles.pillButton,
 				isFollowing && styles.followingButton,
 				pressed && styles.pressed,
 				disabled && styles.disabled,

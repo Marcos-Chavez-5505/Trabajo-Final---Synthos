@@ -1,118 +1,72 @@
 import { StyleSheet } from "react-native";
-import { colors, spacing, fontSize, lineHeight, fontWeight, radius } from "../../theme";
+import {
+	colors,
+	radius,
+	sizes,
+	spacing,
+	text,
+} from "../../theme";
 
 export const PROFILE_EDIT_STYLES = StyleSheet.create({
-	container: {
-		flex: 1,
-		backgroundColor: colors.surface,
-		paddingTop: 60,
-		paddingHorizontal: spacing.lg,
+	content: {
+		gap: spacing.md,
 	},
-	card: {
-		backgroundColor: colors.surfaceLight,
-		borderRadius: radius.card,
-		padding: spacing.lg,
-	},
-	title: {
-		color: colors.textPrimary,
-		fontSize: fontSize.header4,
-		lineHeight: lineHeight.header4,
-		fontWeight: fontWeight.bold,
-		marginBottom: spacing.lg,
-	},
-	avatarRow: {
+	photoRow: {
 		flexDirection: "row",
 		alignItems: "center",
+		flexWrap: "wrap",
 		gap: spacing.lg,
-		marginBottom: spacing.md,
 	},
-	avatarButtons: {
+	photoActions: {
 		flex: 1,
+		minWidth: 0,
 		gap: spacing.sm,
 	},
-	smallButton: {
-		backgroundColor: colors.volume,
-		paddingVertical: spacing.sm,
-		paddingHorizontal: spacing.md,
-		borderRadius: 8,
-		alignItems: "center",
-	},
-	smallButtonText: {
-		color: colors.textPrimary,
-		fontSize: fontSize.regular,
-		fontWeight: fontWeight.medium,
-	},
 	hint: {
+		...text.tiny,
 		color: colors.textMuted,
-		fontSize: fontSize.tiny,
-		lineHeight: lineHeight.tiny,
-		marginBottom: spacing.lg,
+	},
+	field: {
+		gap: spacing.xs,
 	},
 	label: {
-		color: colors.textPrimary,
-		fontSize: fontSize.regular,
-		marginBottom: spacing.xs,
+		...text.medium,
+		color: colors.textMuted,
 	},
 	input: {
-		backgroundColor: colors.volume,
-		color: colors.textPrimary,
-		paddingHorizontal: spacing.md,
-		paddingVertical: spacing.md,
-		borderRadius: 8,
-		fontSize: fontSize.regular,
-		marginBottom: spacing.lg,
-	},
-	textarea: {
-		minHeight: 80,
-		textAlignVertical: "top",
-	},
-	bioInput: {
-		marginBottom: 0,
-	},
-	bioCount: {
-		alignSelf: "flex-end",
-		color: colors.textMuted,
-		fontSize: fontSize.tiny,
-		lineHeight: lineHeight.tiny,
-		marginTop: spacing.xs,
-		marginBottom: spacing.lg,
-	},
-	bioCountError: {
-		color: colors.red,
-	},
-	error: {
-		color: colors.red,
-		backgroundColor: colors.dangerBg,
+		minHeight: sizes.buttonHeight,
 		paddingHorizontal: spacing.md,
 		paddingVertical: spacing.sm,
-		borderRadius: 8,
-		fontSize: fontSize.medium,
-		marginBottom: spacing.md,
+		borderRadius: radius.md,
+		backgroundColor: colors.volume,
+		...text.regular,
+		color: colors.textPrimary,
+	},
+	textarea: {
+		minHeight: spacing.xxl * 3,
+		paddingTop: spacing.sm,
+		textAlignVertical: "top",
+	},
+	email: {
+		...text.medium,
+		color: colors.textMuted,
+		paddingHorizontal: spacing.xs,
+	},
+	counter: {
+		...text.tiny,
+		color: colors.textMuted,
+		textAlign: "right",
+	},
+	counterAccent: {
+		color: colors.fucsia,
+	},
+	counterError: {
+		color: colors.red,
 	},
 	buttonsRow: {
 		flexDirection: "row",
+		justifyContent: "flex-end",
 		gap: spacing.sm,
-	},
-	buttonPrimary: {
-		flex: 1,
-		backgroundColor: colors.fucsia,
-		paddingVertical: spacing.md,
-		borderRadius: 8,
-		alignItems: "center",
-	},
-	buttonSecondary: {
-		flex: 1,
-		backgroundColor: colors.volume,
-		paddingVertical: spacing.md,
-		borderRadius: 8,
-		alignItems: "center",
-	},
-	buttonText: {
-		color: colors.textPrimary,
-		fontSize: fontSize.regular,
-		fontWeight: fontWeight.medium,
-	},
-	buttonDisabled: {
-		opacity: 0.5,
+		marginTop: spacing.sm,
 	},
 });
