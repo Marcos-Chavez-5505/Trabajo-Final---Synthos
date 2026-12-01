@@ -5,6 +5,11 @@
 # ============================================================
 FROM node:22-bookworm-slim AS builder
 WORKDIR /app
+# AJUSTADO: Prisma necesita openssl para detectar libssl en migrate/seed
+# (los servicios "tools" usan esta etapa). El runtime final no lo necesita.
+RUN apt-get update -y \
+    && apt-get install -y --no-install-recommends openssl \
+    && rm -rf /var/lib/apt/lists/*
 COPY package.json package-lock.json ./
 COPY Backend/package.json ./Backend/
 COPY shared/package.json ./shared/
@@ -28,7 +33,10 @@ FROM node:22-bookworm-slim AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./
 COPY Backend/package.json ./Backend/
-RUN npm ci --omit=dev --workspace=./Backend && npm cache clean --force
+# AJUSTADO: --ignore-scripts evita que @prisma/engines descargue binarios en
+# esta etapa (el runtime no los usa y la descarga es frágil). Los scripts
+# nativos que sí hacen falta se reponen más abajo desde el builder.
+RUN npm ci --omit=dev --ignore-scripts --workspace=./Backend && npm cache clean --force
 
 # AJUSTADO: el @prisma/client sin generar arrastra prisma/typescript/react-dom.
 # Se reemplaza por el cliente generado y se podan esos árboles en esta misma
@@ -62,6 +70,11 @@ RUN npm prune --omit=dev --workspace=./Backend && npm cache clean --force \
     && find node_modules/@prisma/client/runtime -type f -name '*sqlite*' -delete \
     && find node_modules/@prisma/client/runtime -type f -name '*sqlserver*' -delete \
     && find node_modules/@prisma/client/runtime -type f -name '*cockroachdb*' -delete
+
+# AJUSTADO: deps instala con --ignore-scripts; bcrypt es el único nativo que se
+# usa en runtime, así que se copia el binario ya compilado en el builder.
+COPY --from=builder /app/node_modules/bcrypt ./node_modules/bcrypt
+
 COPY --from=builder /app/node_modules/.prisma ./node_modules/.prisma
 
 # ============================================================

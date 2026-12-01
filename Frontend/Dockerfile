@@ -37,7 +37,7 @@ RUN npm run build --workspace=./Frontend
 FROM node:22-alpine
 WORKDIR /app
 
-RUN npm i -g serve && npm cache clean --force
+RUN npm i -g serve@14.2.8 && npm cache clean --force
 
 COPY --from=builder /app/Frontend/dist ./dist
 

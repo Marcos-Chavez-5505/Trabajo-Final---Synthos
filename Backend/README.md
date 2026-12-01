@@ -45,17 +45,42 @@ documentadas con sus defaults en `.env.example`.
 
 ## Docker
 
-El backend incluye `docker-compose.yml` para levantar la base de datos y el servidor juntos:
+El compose de la raíz levanta **backend + frontend** (no la base) y usa el Postgres
+del host en `5432`. Para migrar y sembrar hay servicios de un solo uso con perfil
+`tools` que reutilizan la etapa `builder` (que sí tiene el CLI de Prisma).
+
+Desde la raíz:
 
 ```bash
-docker-compose up -d
+npm run docker:build
+npm run docker:up
+npm run docker:migrate   # base nueva o migraciones pendientes
+npm run docker:seed      # idempotente
+npm run docker:down
 ```
+
+Detalle, variables y troubleshooting: `docs/DOCKER.md`.
+
+`Backend/docker-compose.yml` sigue existiendo para levantar un Postgres + pgAdmin
+locales; es un flujo separado del compose de la raíz.
+
+En un clon limpio, primero creá `Backend/.env` desde `Backend/.env.example` y levantá
+la base; después migrá y sembrá:
+
+```bash
+cp Backend/.env.example Backend/.env   # completar POSTGRES_* y JWT_SECRET
+cd Backend && docker compose up -d db && cd ..
+npm run docker:migrate && npm run docker:seed
+```
+
+Ese Postgres (`SYNTHOS_POSTGRES`) queda fuera del compose de la raíz: `npm run docker:down`
+no lo baja. Paso a paso completo en `docs/DOCKER.md`.
 
 ## Base de datos y migraciones
 
-El proyecto usa Prisma **7.10** con migraciones versionadas en `prisma/migrations/`. La `shadow database`
-se declara en `datasource.shadowDatabaseUrl` de `prisma.config.ts`; esta versión ya no acepta
-`--shadow-database-url` ni `--to-schema-datamodel` en `prisma migrate diff`.
+El proyecto usa Prisma **7.10** con migraciones versionadas en `prisma/migrations/`.
+La configuración (schema, migrations y seed) vive en `prisma.config.ts`. Esta versión
+ya no acepta `--shadow-database-url` ni `--to-schema-datamodel` en `prisma migrate diff`.
 
 **Base nueva** (solo migraciones, sin datos):
 
@@ -66,6 +91,9 @@ npx prisma generate
 npx prisma migrate deploy
 npx prisma db seed
 ```
+
+> Desde la raíz, el mismo flujo contra el Postgres del host es
+> `npm run docker:migrate` + `npm run docker:seed` (ver `docs/DOCKER.md`).
 
 **Base existente que ya tiene `room_kicked`** (creada a mano o con `db push`). La migración
 `20261120095925_add_room_kicked` no es idempotente: hay que marcarla como aplicada antes de seguir.
@@ -105,6 +133,6 @@ Sala sincronizada requiere backend Node persistente (estado en memoria). Handsha
 
 ## Notas
 
-- El backend conserva su `package-lock.json` (fuera de workspaces).
+- El backend es un workspace de la raíz: no tiene lockfile propio. El único lockfile es el de la raíz.
 - La sincronizacion de salas exige un **backend Node persistente**; el estado de reproduccion y votos vive en memoria del proceso.
 - Si se despliega en Vercel u otro serverless, hay que migrar la sincronizacion a polling o a un servicio externo tipo Ably/Pusher.

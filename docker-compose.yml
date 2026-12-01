@@ -1,3 +1,11 @@
+# Compose de runtime local: backend + frontend.
+# No incluye Postgres: usa el que corre en el host (puerto 5432).
+#
+# Las variables ${POSTGRES_*} se resuelven desde el shell o desde un .env
+# junto a este archivo; NO desde Backend/.env. Por eso los comandos usan
+# `--env-file Backend/.env` (o los scripts `npm run docker:*`).
+# Ver docs/DOCKER.md.
+
 services:
   backend:
     build:
@@ -6,11 +14,20 @@ services:
     env_file:
       - ./Backend/.env
     environment:
-      # host.docker.internal resuelve a la PC host desde el contenedor (Docker Desktop en Windows/Mac).
-      # Pisa el DATABASE_URL del .env que apunta a localhost (inválido dentro del contenedor).
-      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@host.docker.internal:5432/${POSTGRES_DB}
+      # host.docker.internal resuelve a la PC host desde el contenedor
+      # (Docker Desktop en Windows/Mac; en Linux lo agrega extra_hosts).
+      # Pisa el DATABASE_URL de Backend/.env, que apunta a localhost.
+      DATABASE_URL: "postgresql://${POSTGRES_USER:?falta POSTGRES_USER}:${POSTGRES_PASSWORD:?falta POSTGRES_PASSWORD}@host.docker.internal:5432/${POSTGRES_DB:?falta POSTGRES_DB}"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     ports:
       - "3000:3000"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
     restart: unless-stopped
 
   frontend:
@@ -19,10 +36,45 @@ services:
       dockerfile: Frontend/Dockerfile
       args:
         # VITE_API_URL se reemplaza en build time; el socket se deriva de acá.
+        # Para mobile o túnel: VITE_API_URL=http://<IP_O_HOST>:3000/api npm run docker:build
         # En deploy a servidor, cambiar a /api y servir front + backend bajo el mismo origen con nginx (o similar).
-        VITE_API_URL: http://localhost:3000/api
+        VITE_API_URL: "${VITE_API_URL:-http://localhost:3000/api}"
     ports:
       - "5173:5173"
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy
     restart: unless-stopped
+
+  # Herramientas de base de datos. No arrancan con `up` (perfil "tools").
+  # Reutilizan la etapa builder, que sí tiene el CLI de Prisma y prisma.config.ts.
+  # Uso: npm run docker:migrate / npm run docker:seed
+  migrate:
+    profiles: ["tools"]
+    build:
+      context: .
+      dockerfile: Backend/Dockerfile
+      target: builder
+    working_dir: /app/Backend
+    env_file:
+      - ./Backend/.env
+    environment:
+      DATABASE_URL: "postgresql://${POSTGRES_USER:?falta POSTGRES_USER}:${POSTGRES_PASSWORD:?falta POSTGRES_PASSWORD}@host.docker.internal:5432/${POSTGRES_DB:?falta POSTGRES_DB}"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    command: npx prisma migrate deploy
+
+  seed:
+    profiles: ["tools"]
+    build:
+      context: .
+      dockerfile: Backend/Dockerfile
+      target: builder
+    working_dir: /app/Backend
+    env_file:
+      - ./Backend/.env
+    environment:
+      DATABASE_URL: "postgresql://${POSTGRES_USER:?falta POSTGRES_USER}:${POSTGRES_PASSWORD:?falta POSTGRES_PASSWORD}@host.docker.internal:5432/${POSTGRES_DB:?falta POSTGRES_DB}"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    command: npx prisma db seed
