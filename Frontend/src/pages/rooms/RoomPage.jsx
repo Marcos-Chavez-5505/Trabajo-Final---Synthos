@@ -75,9 +75,6 @@ export default function RoomPage() {
 	const [ratedAtLoad, setRatedAtLoad] = useState(false);
 	const [ratingValue, setRatingValue] = useState(0);
 	const [pending, setPending] = useState("");
-	// `confirm` conserva el contenido mientras el diálogo se desvanece y
-	// `confirmOpen` controla la visibilidad. Si se limpiaran juntos, durante la
-	// animación de cierre se vería el fallback "Confirmar acción".
 	const [confirm, setConfirm] = useState(null);
 	const [confirmOpen, setConfirmOpen] = useState(false);
 	const [forcedExit, setForcedExit] = useState(null);
@@ -103,6 +100,17 @@ export default function RoomPage() {
 		}
 	}, [id]);
 
+	// Refresca la sala (y con ella room.songs) sin tocar `loading` para que la
+	// pantalla no parpadee. Se usa cuando la playlist fuente cambia desde otra
+	// pantalla (agregar, quitar o reordenar canciones).
+	const refreshRoom = useCallback(() => {
+		getRoomById(id)
+			.then((found) => {
+				if (found) setRoom(found);
+			})
+			.catch(() => {});
+	}, [id]);
+
 	const {
 		playback,
 		isBlocked,
@@ -122,9 +130,6 @@ export default function RoomPage() {
 		navigate("/salas", { replace: true });
 	}
 
-	// Pérdida de acceso (inactividad, kick, 403 de la API o `join-room` al
-	// reconectar): un solo aviso, sin modal y sin volver a entrar. `replace`
-	// deja el listado en lugar de la sala en el historial.
 	const { reportError } = useRoomAccessGuard(id, {
 		onLost: (reason) => {
 			toastMessages.roomAccessLost(reason);
@@ -155,8 +160,6 @@ export default function RoomPage() {
 			.catch((cause) => {
 				if (!active) return;
 
-				// La pérdida de acceso ya muestra su toast y redirige: no se
-				// suma el error genérico ni la pantalla de "volver".
 				if (reportError(cause)) return;
 
 				toastMessages.roomLoadError(cause);
@@ -257,6 +260,15 @@ export default function RoomPage() {
 			});
 		});
 
+		const offPlaylistUpdated = subscribeToRoomEvent(
+			"room:playlist-updated",
+			(payload) => {
+				if (!active) return;
+				if (Number(payload?.roomId) !== Number(id)) return;
+				refreshRoom();
+			},
+		);
+
 		return () => {
 			active = false;
 			leaveRoomChannel(id);
@@ -266,8 +278,9 @@ export default function RoomPage() {
 			offOnline();
 			offRating();
 			offClosed();
+			offPlaylistUpdated();
 		};
-	}, [id, loaded, navigate, viewerId, syncPlayback, reportError]);
+	}, [id, loaded, navigate, viewerId, syncPlayback, reportError, refreshRoom]);
 
 	const effectivePlayback = playback ?? PLAYBACK_FALLBACK;
 	const playing = effectivePlayback.status === "playing";
@@ -283,7 +296,6 @@ export default function RoomPage() {
 			try {
 				await action();
 			} catch (cause) {
-				// Si el 403 es pérdida de acceso, el guard ya avisó y redirigió.
 				if (!reportError(cause)) onError(cause);
 			} finally {
 				setPending("");

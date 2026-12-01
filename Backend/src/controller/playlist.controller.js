@@ -4,6 +4,7 @@ const roomGenres = require("../services/roomGenres.service");
 const { httpError } = require("../utils/errors");
 const { parseSongIds } = require("../utils/reorder");
 const reorderEventService = require("../services/reorderEvent.service");
+const { notifyRoomsUsingPlaylist } = require("../realtime/playlistSync");
 
 function isFavoritesPlaylist(playlist) {
 	return playlist.type === "favorites";
@@ -43,7 +44,6 @@ async function createPlaylist(req, res, next) {
 			);
 		}
 
-		// Toda playlist nace personal; se vuelve colaborativa al invitar.
 		const playlist = await playlistService.createPlaylist(userId, {
 			name: name.trim(),
 			description,
@@ -152,6 +152,14 @@ async function updatePlaylist(req, res, next) {
 			addSongs,
 			removeSongs,
 		});
+
+		if (
+			(Array.isArray(addSongs) && addSongs.length > 0) ||
+			(Array.isArray(removeSongs) && removeSongs.length > 0)
+		) {
+			roomGenres.invalidateByPlaylist(id);
+			await notifyRoomsUsingPlaylist(req.app.get("io"), id);
+		}
 
 		return res.status(200).json({ status: "success", playlist });
 	} catch (error) {
@@ -265,8 +273,9 @@ async function addSong(req, res, next) {
 			);
 		}
 
-		// Los géneros de las salas que usan esta playlist quedan obsoletos.
 		roomGenres.invalidateByPlaylist(id);
+
+		await notifyRoomsUsingPlaylist(req.app.get("io"), id);
 
 		return res.status(201).json({
 			status: "success",
@@ -333,8 +342,9 @@ async function removeSong(req, res, next) {
 			);
 		}
 
-		// Los géneros de las salas que usan esta playlist quedan obsoletos.
 		roomGenres.invalidateByPlaylist(id);
+
+		await notifyRoomsUsingPlaylist(req.app.get("io"), id);
 
 		return res.status(200).json({
 			status: "success",
@@ -396,6 +406,8 @@ async function updatePlaylistSongsOrder(req, res, next) {
 		}
 
 		const result = await playlistService.updatePlaylistSongsOrder(id, songIds);
+
+		await notifyRoomsUsingPlaylist(req.app.get("io"), id);
 
 		res.status(200).json({
 			status: "success",
@@ -484,8 +496,6 @@ async function createInvitation(req, res, next) {
 		return res.status(201).json({
 			status: "success",
 			invitation: invitation.invitation,
-			// `true` cuando la invitación convirtió una playlist personal en
-			// colaborativa, para que el frontend la recargue.
 			converted: invitation.converted,
 		});
 	} catch (error) {
