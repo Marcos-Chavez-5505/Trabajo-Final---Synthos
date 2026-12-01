@@ -1,5 +1,9 @@
-import { useMemo } from "react";
-import { NavigationContainer, DarkTheme } from "@react-navigation/native";
+import { useCallback, useMemo, useState } from "react";
+import {
+	NavigationContainer,
+	DarkTheme,
+	useNavigationContainerRef,
+} from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { ActivityIndicator, View } from "react-native";
 import {
@@ -21,12 +25,14 @@ import Landing from "./pages/landing/Landing";
 import Login from "./pages/login/Login";
 import Register from "./pages/register/Register";
 import MainTabs from "./navigation/MainTabs";
+import RootPlayer from "./navigation/RootPlayer";
+import RootBottomNav from "./navigation/RootBottomNav";
+import ExpandedPlayer from "./components/player/ExpandedPlayer/ExpandedPlayer";
 import ProfileScreen from "./pages/profile/ProfileView";
 import ProfilePublicScreen from "./pages/profile/ProfilePublic";
 import FollowListScreen from "./pages/social/FollowList";
 import { initApi } from "./config/api";
 import { createAudioMotor } from "./lib/audioMotor";
-import ProfileEditScreen from "./pages/profile/ProfileEdit";
 import CreateRoomScreen from "./pages/rooms/CreateRoom";
 import RoomDetailScreen from "./pages/rooms/RoomDetail";
 import MoodScreen from "./pages/mood/Mood";
@@ -35,6 +41,15 @@ import { colors } from "./theme";
 initApi();
 
 const Stack = createNativeStackNavigator();
+
+// En estas rutas raíz el mini-player no se duplica: Main ya lo tiene dentro de
+// su BottomTabBar, y las pantallas de auth no muestran reproducción.
+const ROOT_PLAYER_HIDDEN_ROUTES = new Set([
+	"Main",
+	"Landing",
+	"Login",
+	"Register",
+]);
 
 // El native stack pinta el fondo de cada escena con `colors.background` del
 // tema de NavigationContainer. Sin esto usa el tema claro y se ve un flash
@@ -65,6 +80,18 @@ function handleToastShow(item) {
 
 function RootNavigator() {
 	const { user, loading } = useAuth();
+	const navigationRef = useNavigationContainerRef();
+	const [rootRouteName, setRootRouteName] = useState(null);
+
+	const syncRootRoute = useCallback(
+		(state) => {
+			const rootState = state ?? navigationRef.getRootState();
+			if (!rootState) return;
+
+			setRootRouteName(rootState.routes[rootState.index]?.name ?? null);
+		},
+		[navigationRef],
+	);
 
 	if (loading) {
 		return (
@@ -81,24 +108,46 @@ function RootNavigator() {
 		);
 	}
 
+	const showRootPlayer =
+		rootRouteName !== null &&
+		!ROOT_PLAYER_HIDDEN_ROUTES.has(rootRouteName);
+	const showRootNav =
+		rootRouteName === "Profile" || rootRouteName === "ProfilePublic";
+
+	const openRootTab = (key) => {
+		navigationRef.current?.navigate("Main", { screen: key });
+	};
+
 	return (
-		<NavigationContainer theme={navigationTheme}>
-			<Stack.Navigator
-				initialRouteName={user ? "Main" : "Landing"}
-				screenOptions={{ headerShown: false }}
-			>
-				<Stack.Screen name="Landing" component={Landing} />
-				<Stack.Screen name="Login" component={Login} />
-				<Stack.Screen name="Register" component={Register} />
-				<Stack.Screen name="Main" component={MainTabs} />
-				<Stack.Screen name="Profile" component={ProfileScreen} />
-				<Stack.Screen name="ProfilePublic" component={ProfilePublicScreen} />
-				<Stack.Screen name="FollowList" component={FollowListScreen} />
-				<Stack.Screen name="ProfileEdit" component={ProfileEditScreen} />
-				<Stack.Screen name="CreateRoom" component={CreateRoomScreen} />
-				<Stack.Screen name="RoomDetail" component={RoomDetailScreen} />
-				<Stack.Screen name="Mood" component={MoodScreen} />
-			</Stack.Navigator>
+		<NavigationContainer
+			ref={navigationRef}
+			theme={navigationTheme}
+			onReady={syncRootRoute}
+			onStateChange={syncRootRoute}
+		>
+			<View style={{ flex: 1 }}>
+				<Stack.Navigator
+					initialRouteName={user ? "Main" : "Landing"}
+					screenOptions={{ headerShown: false }}
+				>
+					<Stack.Screen name="Landing" component={Landing} />
+					<Stack.Screen name="Login" component={Login} />
+					<Stack.Screen name="Register" component={Register} />
+					<Stack.Screen name="Main" component={MainTabs} />
+					<Stack.Screen name="Profile" component={ProfileScreen} />
+					<Stack.Screen name="ProfilePublic" component={ProfilePublicScreen} />
+					<Stack.Screen name="FollowList" component={FollowListScreen} />
+					<Stack.Screen name="CreateRoom" component={CreateRoomScreen} />
+					<Stack.Screen name="RoomDetail" component={RoomDetailScreen} />
+					<Stack.Screen name="Mood" component={MoodScreen} />
+				</Stack.Navigator>
+
+				{showRootPlayer ? (
+					<RootPlayer includeSafeArea={!showRootNav} />
+				) : null}
+				{showRootNav ? <RootBottomNav onSelect={openRootTab} /> : null}
+				<ExpandedPlayer navigationRef={navigationRef} />
+			</View>
 		</NavigationContainer>
 	);
 }

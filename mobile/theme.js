@@ -126,12 +126,14 @@ export const radius = {
 	md: num("--ds-radius-md"),
 	lg: num("--ds-radius-lg"),
 	xl: num("--ds-radius-xl"),
+	"2xl": num("--ds-radius-2xl"),
 	full: num("--ds-radius-full"),
 };
 
 export const borderWidth = {
 	sm: num("--ds-border-width-sm"),
 	md: num("--ds-border-width-md"),
+	lg: num("--ds-border-width-lg"),
 };
 
 export const opacity = {

@@ -103,6 +103,14 @@ const CATALOG = {
 		success: "Foto actualizada",
 	},
 
+	// Recomendaciones
+	"recommendations:load": { title: TOAST_TITLES.recommendationsLoad },
+	"recommendation:send": {
+		title: TOAST_TITLES.recSong,
+		success: "Recomendación enviada",
+	},
+	"song:search": { title: TOAST_TITLES.songSearch },
+
 	// Entradas nuevas de la auditoría de errores inline
 	"albums:load": { title: TOAST_TITLES.albumsLoad },
 	"artists:load": { title: TOAST_TITLES.artistsLoad },

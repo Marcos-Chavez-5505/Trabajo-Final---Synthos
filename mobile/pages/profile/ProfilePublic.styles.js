@@ -1,50 +1,54 @@
 import { StyleSheet } from "react-native";
-import {
-	colors,
-	spacing,
-	fontSize,
-	lineHeight,
-	radius,
-	text,
-} from "../../theme";
+import { colors, spacing, text } from "../../theme";
+
+// Espacio fijo para el mini-player del stack raíz (esté activo o no) más aire
+// respecto de la base de la pantalla.
+const SCROLL_BOTTOM_PADDING = spacing.xxl * 3 + spacing.xl;
 
 export const PROFILE_PUBLIC_STYLES = StyleSheet.create({
 	scroll: {
-		paddingBottom: spacing.xxl,
+		paddingBottom: SCROLL_BOTTOM_PADDING,
 	},
-	backButton: {
-		alignSelf: "flex-start",
-		marginBottom: spacing.md,
+	actionsSection: {
+		marginTop: spacing.xxl,
 	},
-	backButtonText: {
-		color: colors.textMuted,
-		fontSize: fontSize.medium,
-		lineHeight: lineHeight.medium,
-	},
-	selfLabel: {
-		...text.medium,
-		color: colors.textMuted,
-		marginTop: spacing.xs,
-	},
-	rating: {
-		...text.medium,
-		color: colors.textMuted,
-		marginTop: spacing.md,
+	actionsRow: {
+		flexDirection: "row",
+		flexWrap: "wrap",
+		alignItems: "flex-start",
+		gap: spacing.md,
 	},
 	followButton: {
-		marginTop: spacing.lg,
+		width: spacing.xxl * 4,
+	},
+	recommendColumn: {
+		flexGrow: 1,
+		flexShrink: 1,
+		minWidth: spacing.xxl * 5 + spacing.xl,
+		alignItems: "center",
+	},
+	recommendButton: {
+		alignSelf: "stretch",
+		paddingHorizontal: spacing.lg,
+	},
+	noticeSlot: {
+		minHeight: spacing.xxl,
+		alignSelf: "stretch",
+		alignItems: "center",
+		justifyContent: "center",
+		marginTop: spacing.xs,
+		paddingHorizontal: spacing.xs,
+	},
+	notice: {
+		...text.tiny,
+		color: colors.textMuted,
+		textAlign: "center",
+	},
+	noticeSuccess: {
+		color: colors.fucsia,
 	},
 	message: {
 		...text.regular,
 		color: colors.textMuted,
-	},
-	error: {
-		...text.medium,
-		color: colors.red,
-		backgroundColor: colors.dangerBg,
-		borderRadius: radius.card,
-		paddingHorizontal: spacing.md,
-		paddingVertical: spacing.sm,
-		marginTop: spacing.md,
 	},
 });

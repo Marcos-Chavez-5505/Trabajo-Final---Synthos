@@ -1,21 +1,19 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
 	ActivityIndicator,
-	Pressable,
 	ScrollView,
 	Text,
 	View,
 } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { useNavigation } from "@react-navigation/native";
-import { useAuth, useFollow, useProfilePublic } from "@synthos/shared";
-import {
-	Avatar,
-	AvatarFallback,
-	AvatarImage,
-} from "../../components/ui/Avatar/Avatar";
+import { useAuth, useFollow, useProfilePublic, RecommendationProvider } from "@synthos/shared";
 import FollowButton from "../../components/social/FollowButton/FollowButton";
-import FollowStats from "../../components/social/FollowStats/FollowStats";
+import ProfileHeader from "../../components/profile/ProfileHeader/ProfileHeader";
+import RecommendationSection from "../../components/recommendation/RecommendationSection/RecommendationSection";
+import RecommendSongSheet from "../../components/recommendation/RecommendSongSheet/RecommendSongSheet";
+import Button from "../../components/ui/Button";
+import BackButton from "../../components/ui/BackButton";
 import { PROFILE_STYLES } from "./ProfileView.styles";
 import { PROFILE_PUBLIC_STYLES as styles } from "./ProfilePublic.styles";
 import { colors } from "../../theme";
@@ -37,6 +35,10 @@ export default function ProfilePublicScreen(props) {
 function ProfilePublicContent({ route, retry }) {
 	const navigation = useNavigation();
 	const { user } = useAuth();
+	const scrollRef = useRef(null);
+	const [recommendOpen, setRecommendOpen] = useState(false);
+	const [recommendSession, setRecommendSession] = useState(0);
+	const [recToast, setRecToast] = useState(null);
 	const userId = route.params?.userId;
 	const { isCurrent, person, hasError } = useProfilePublic(userId);
 	const follow = useFollow(person?.id ?? null);
@@ -60,22 +62,35 @@ function ProfilePublicContent({ route, retry }) {
 	};
 
 	const isSelf =
-		Boolean(person) && String(person.id) === String(user?.id ?? "");
+		Boolean(user?.id) && String(userId) === String(user.id);
+
+	// El perfil propio no se muestra acá: `/perfil` es la pantalla con edición.
+	useEffect(() => {
+		if (isSelf) navigation.replace("Profile");
+	}, [isSelf, navigation]);
+
+	const openAuthor = (author) => {
+		if (!author?.id) return;
+
+		if (String(author.id) === String(user?.id ?? "")) {
+			navigation.navigate("Profile");
+			return;
+		}
+
+		navigation.navigate("ProfilePublic", { userId: author.id });
+	};
 
 	if (!userId) {
 		return (
 			<View style={PROFILE_STYLES.container}>
 				<Text style={styles.message}>No encontramos esa persona.</Text>
-				<Pressable
-					onPress={() => navigation.goBack()}
-					style={styles.backButton}
-				>
-					<Text style={styles.backButtonText}>← Volver</Text>
-				</Pressable>
+				<BackButton onPress={() => navigation.goBack()} />
 				<StatusBar style="light" />
 			</View>
 		);
 	}
+
+	if (isSelf) return null;
 
 	if (!isCurrent) {
 		return (
@@ -92,99 +107,109 @@ function ProfilePublicContent({ route, retry }) {
 				<Text style={styles.message}>
 					No hay un perfil para mostrar.
 				</Text>
-				<Pressable
-					onPress={() => navigation.goBack()}
-					style={styles.backButton}
-				>
-					<Text style={styles.backButtonText}>← Volver</Text>
-				</Pressable>
+				<BackButton onPress={() => navigation.goBack()} />
 				<StatusBar style="light" />
 			</View>
 		);
 	}
 
-	const hostRatingsCount = Number(person.hostRatingsCount ?? 0);
+	const handleRecommendSong = () => {
+		setRecToast(null);
+		setRecommendSession((value) => value + 1);
+		setRecommendOpen(true);
+	};
+
+	const handleRecommendSent = () => {
+		setRecToast("¡Recomendación enviada!");
+	};
+
+	const recommendDisabled = follow.loading || !follow.isMutual;
+	const recommendLabel = follow.loading
+		? "Cargando…"
+		: "Recomendar canción";
 
 	return (
-		<View style={PROFILE_STYLES.container}>
-			<ScrollView
-				showsVerticalScrollIndicator={false}
-				contentContainerStyle={styles.scroll}
-			>
-				<Pressable
-					onPress={() => navigation.goBack()}
-					style={styles.backButton}
+		<RecommendationProvider userId={person.id}>
+			<View style={PROFILE_STYLES.container}>
+				<ScrollView
+					ref={scrollRef}
+					showsVerticalScrollIndicator={false}
+					contentContainerStyle={styles.scroll}
 				>
-					<Text style={styles.backButtonText}>← Volver</Text>
-				</Pressable>
+					<BackButton onPress={() => navigation.goBack()} />
 
-				<View style={PROFILE_STYLES.card}>
-					<View style={PROFILE_STYLES.header}>
-						<Avatar size={96}>
-							<AvatarImage uri={person.avatarUrl} name={person.username} />
-							<AvatarFallback name={person.username} />
-						</Avatar>
-						<View style={PROFILE_STYLES.headerText}>
-							<Text style={PROFILE_STYLES.username} numberOfLines={1}>
-								{person.username}
-							</Text>
-							{isSelf ? (
-								<Text style={styles.selfLabel}>Este es tu perfil</Text>
-							) : null}
-						</View>
-					</View>
-
-					<Text
-						style={PROFILE_STYLES.bio}
-						numberOfLines={3}
-						ellipsizeMode="tail"
-					>
-						{person.bio || "Sin bio todavía."}
-					</Text>
-
-					<FollowStats
+					<ProfileHeader
+						profile={person}
 						followerCount={follow.followerCount}
 						followingCount={follow.followingCount}
-						onSelect={(relation) =>
+						onSelectRelation={(relation) =>
 							navigation.navigate("FollowList", {
 								userId: person.id,
 								relation,
 							})
 						}
+					>
+						<View style={styles.actionsSection}>
+							<View style={styles.actionsRow}>
+								<FollowButton
+									variant="pill"
+									canFollow={follow.canFollow}
+									isFollowing={follow.isFollowing}
+									onToggle={handleToggle}
+									pending={follow.pending}
+									loading={follow.loading}
+									style={styles.followButton}
+								/>
+
+								<View style={styles.recommendColumn}>
+									<Button
+										variant="secondary"
+										onPress={handleRecommendSong}
+										disabled={recommendDisabled}
+										style={styles.recommendButton}
+									>
+										{recommendLabel}
+									</Button>
+
+									<View style={styles.noticeSlot}>
+										{recToast ? (
+											<Text
+												style={[styles.notice, styles.noticeSuccess]}
+												numberOfLines={2}
+											>
+												{recToast}
+											</Text>
+										) : !follow.loading && !follow.isMutual ? (
+											<Text style={styles.notice} numberOfLines={2}>
+												Necesitás seguirse mutuamente para recomendarle una
+												canción.
+											</Text>
+										) : null}
+									</View>
+								</View>
+							</View>
+						</View>
+					</ProfileHeader>
+
+					<Text style={PROFILE_STYLES.recommendationsTitle}>
+						Recomendaciones
+					</Text>
+					<RecommendationSection
+						emptyMessage="Todavía no hay recomendaciones de esta persona."
+						onOpenAuthor={openAuthor}
+						scrollViewRef={scrollRef}
 					/>
+				</ScrollView>
 
-					{person.hostRating != null ? (
-						<Text style={styles.rating}>
-							Anfitrión: {Number(person.hostRating).toFixed(2)} / 5
-							{hostRatingsCount > 0
-								? ` · ${hostRatingsCount} ${
-										hostRatingsCount === 1 ? "calificación" : "calificaciones"
-									}`
-								: ""}
-						</Text>
-					) : null}
+				<StatusBar style="light" />
+			</View>
 
-					{isSelf ? (
-						<Pressable
-							style={PROFILE_STYLES.editButton}
-							onPress={() => navigation.navigate("ProfileEdit")}
-						>
-							<Text style={PROFILE_STYLES.editButtonText}>Editar perfil</Text>
-						</Pressable>
-					) : (
-						<FollowButton
-							canFollow={follow.canFollow}
-							isFollowing={follow.isFollowing}
-							onToggle={handleToggle}
-							pending={follow.pending}
-							loading={follow.loading}
-							style={styles.followButton}
-						/>
-					)}
-				</View>
-			</ScrollView>
-
-			<StatusBar style="light" />
-		</View>
+			<RecommendSongSheet
+				open={recommendOpen}
+				onClose={() => setRecommendOpen(false)}
+				onSent={handleRecommendSent}
+				session={recommendSession}
+			/>
+		</RecommendationProvider>
 	);
 }

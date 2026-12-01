@@ -3,6 +3,7 @@ import {
 	colors,
 	spacing,
 	radius,
+	sizes,
 	fontWeight,
 	text,
 } from "../../../theme";
@@ -18,6 +19,15 @@ export const FOLLOW_BUTTON_STYLES = StyleSheet.create({
 	compactButton: {
 		paddingVertical: spacing.xs,
 		paddingHorizontal: spacing.sm,
+	},
+	pillButton: {
+		height: sizes.buttonHeight,
+		minHeight: sizes.buttonHeight,
+		paddingVertical: 0,
+		paddingHorizontal: spacing.lg,
+		borderRadius: radius.full,
+		alignItems: "center",
+		justifyContent: "center",
 	},
 	followingButton: {
 		backgroundColor: colors.volume,
