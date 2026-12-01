@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { resolvePlaylistCoverUrl } from '@synthos/shared'
 import fullHeartIcon from '@synthos/shared/assets/icons/full_heart.svg'
-import headphonesIcon from '@synthos/shared/assets/icons/headphones.svg'
+import playlistIcon from '@synthos/shared/assets/icons/playlist.svg'
 import userIcon from '@synthos/shared/assets/icons/user.svg'
 import userGroupIcon from '@synthos/shared/assets/icons/user_group.svg'
 
@@ -31,7 +31,7 @@ export default function PlaylistTile({ playlist }) {
           ) : (
             <div className="Light flex h-full w-full items-center justify-center">
               <img
-                src={headphonesIcon}
+                src={playlistIcon}
                 alt=""
                 aria-hidden="true"
                 className="h-10 w-10 opacity-70"

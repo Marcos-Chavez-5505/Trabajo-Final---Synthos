@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, Navigate, useParams } from "react-router-dom";
 import { toastMessages } from "@/lib/toastMessages.js";
 import Avatar from "@/components/ui/Avatar.jsx";
 import RecommendationsSection from '@/features/recommendation/components/RecommendationSection.jsx';
 import RecommendSongModal from '@/features/recommendation/components/RecommendSongModal.jsx';
+import ProfileBio from '@/features/profile/components/ProfileBio.jsx';
 import { useAuth, useFollow, useProfilePublic } from '@synthos/shared';
 import FollowButton from '@/features/social/components/FollowButton.jsx';
 import FollowStats from '@/features/social/components/FollowStats.jsx';
@@ -26,6 +27,9 @@ function PublicProfileContent({ onRetry }) {
   const { id } = useParams();
   const { user: currentUser } = useAuth();
   const { isCurrent, person, hasError } = useProfilePublic(id);
+  // El perfil propio no se muestra acá: `/perfil` es la pantalla con edición.
+  // Se resuelve con el id de la ruta, sin esperar a `GET /users/:id`.
+  const isSelf = Boolean(currentUser) && String(id) === String(currentUser.id);
 
   useBreadcrumbLabel(
     '/profile/:id',
@@ -60,6 +64,11 @@ function PublicProfileContent({ onRetry }) {
       </div>
     );
   }
+
+  // Las recomendaciones, la búsqueda y las listas enlazan a `/profile/:id`. Si
+  // el id es el de la sesión, se vuelve al perfil propio (con edición) en vez
+  // de mostrar la vista de lectura de uno mismo.
+  if (isSelf) return <Navigate to="/perfil" replace />;
 
   if (!isCurrent) {
     return (
@@ -110,62 +119,64 @@ function PublicProfileContent({ onRetry }) {
     );
   }
 
-  const isSelf = currentUser?.id === person.id;
-
   return (
     <RecommendationProvider userId={person.id}>
-      <div className="px-6 py-4 md:px-10">
-        <div className="mx-auto flex max-w-6xl flex-col gap-6 md:flex-row md:items-start">
-          <section className="SurfaceLight CardRadius w-full p-6 md:max-w-md md:shrink-0">
-            <div className="flex items-center gap-4">
+      <div className="px-6 py-8 md:px-10">
+        <div className="mx-auto max-w-5xl">
+          {/* Cabecera: foto, nombre, seguidores, calificación y bio */}
+          <header className="relative flex flex-col gap-6 pr-10 md:flex-row md:items-center md:gap-8">
+            <div className="shrink-0 self-start rounded-full border-6 border-(--ds-surface-light) md:self-auto">
               <Avatar
                 src={person.avatarUrl}
                 name={person.username}
-                className="h-24 w-24"
+                className="size-40"
               />
-              <div className="min-w-0">
-                <h2 className="Header3 truncate">{person.username}</h2>
-                {isSelf && (
-                  <Link
-                    to="/perfil"
-                    className="text-accent TextMedium mt-0.5 inline-block"
-                  >
-                    Es tu perfil — editar
-                  </Link>
-                )}
-              </div>
             </div>
 
-            <p className="TextRegluar mt-4">
-              {person.bio || "Sin bio todavía."}
-            </p>
+            <div className="min-w-0 flex-1">
+              <h1 className="truncate text-(length:--ds-size-header2) leading-(--ds-lh-header2) font-bold md:text-(length:--ds-size-header1) md:leading-(--ds-lh-header1)">
+                {person.username}
+              </h1>
 
-            <FollowStats
-              basePath={`/profile/${person.id}`}
-              followerCount={follow.followerCount}
-              followingCount={follow.followingCount}
-            />
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-x-8 gap-y-2">
+                <FollowStats
+                  basePath={`/profile/${person.id}`}
+                  followerCount={follow.followerCount}
+                  followingCount={follow.followingCount}
+                />
 
-            <HostRatingBadge
-              hostRating={person.hostRating}
-              hostRatingsCount={person.hostRatingsCount}
-              alwaysShow
-            />
+                <ProfileBio bio={person.bio} className="md:max-w-xs" />
+              </div>
 
-            <FollowButton
-              canFollow={follow.canFollow}
-              isFollowing={follow.isFollowing}
-              onToggle={follow.toggle}
-              pending={follow.pending}
-            />
+              <HostRatingBadge
+                hostRating={person.hostRating}
+                hostRatingsCount={person.hostRatingsCount}
+                alwaysShow
+              />
+            </div>
 
-            {!isSelf && (
-              <div className="mt-4">
+          </header>
+
+          {!isSelf && (
+            // Fila propia bajo la cabecera. pb-7 reserva el espacio del aviso: aparezca o no, nada se mueve.
+            <div className="mt-8 flex items-center gap-3 pb-7">
+              {/* Ancho y alto fijos: "Seguir" / "Siguiendo" no empujan al botón vecino */}
+              <div className="h-10 w-32 shrink-0 empty:hidden [&>*]:m-0! [&>*]:h-full! [&>*]:w-full! [&_button]:m-0! [&_button]:flex! [&_button]:h-10! [&_button]:w-full! [&_button]:cursor-pointer [&_button]:items-center! [&_button]:justify-center! [&_button]:rounded-full! [&_button]:px-0! [&_button]:py-0!">
+                <FollowButton
+                  canFollow={follow.canFollow}
+                  isFollowing={follow.isFollowing}
+                  onToggle={follow.toggle}
+                  pending={follow.pending}
+                />
+              </div>
+
+              {/* Recomendar: el aviso va debajo, en una línea y centrado respecto al botón */}
+              <div className="relative shrink-0">
                 {follow.loading ? (
                   <button
                     type="button"
                     disabled
-                    className="TextRegluar Volume rounded px-4 py-2 opacity-50"
+                    className="Volume Button h-10 rounded-full px-6 opacity-50"
                   >
                     Cargando…
                   </button>
@@ -176,62 +187,59 @@ function PublicProfileContent({ onRetry }) {
                       setRecToast(null);
                       setRecOpen(true);
                     }}
-                    className="TextRegluar Volume rounded px-4 py-2"
+                    className="Volume Button h-10 cursor-pointer rounded-full px-6 hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                   >
                     Recomendar canción
                   </button>
                 ) : (
-                  <>
-                    <button
-                      type="button"
-                      disabled
-                      title="Solo podés recomendar a personas con follow mutuo"
-                      className="TextRegluar Volume rounded px-4 py-2 opacity-50"
-                    >
-                      Recomendar canción
-                    </button>
-                    <p className="TextTiny text-muted-foreground mt-2">
+                  <button
+                    type="button"
+                    disabled
+                    title="Solo podés recomendar a personas con follow mutuo"
+                    className="Volume Button h-10 cursor-not-allowed rounded-full px-6 opacity-50"
+                  >
+                    Recomendar canción
+                  </button>
+                )}
+
+                {recToast ? (
+                  <p className="TextTiny absolute top-full left-1/2 mt-2 -translate-x-1/2 whitespace-nowrap text-accent">
+                    {recToast}
+                  </p>
+                ) : (
+                  !follow.loading &&
+                  !follow.isMutual && (
+                    <p className="TextTiny absolute top-full left-1/2 mt-2 -translate-x-1/2 whitespace-nowrap text-muted-foreground">
                       Necesitás seguirse mutuamente para recomendarle una
                       canción.
                     </p>
-                  </>
-                )}
-
-                {recToast && (
-                  <p className="TextTiny text-accent mt-2">{recToast}</p>
+                  )
                 )}
               </div>
-            )}
-
-            <Link
-              to="/buscar?tipo=personas"
-              className="TextRegluar Volume mt-6 inline-block rounded px-4 py-2"
-            >
-              Volver a buscar
-            </Link>
-          </section>
-
-          <section className="w-full md:min-w-0 md:flex-1">
-            <h3 className="Header3 mb-3">Recomendaciones</h3>
-            <div className="md:max-h-[calc(100vh-8rem)] md:overflow-y-auto md:pr-2">
-              <RecommendationsSection
-                emptyMessage={
-                  isSelf
-                    ? "Todavía no te recomendaron ninguna canción."
-                    : "Todavía no hay recomendaciones de esta persona."
-                }
-              />
             </div>
+          )}
+
+          <hr className={`${isSelf ? "mt-10" : "mt-3"} border-t border-(--ds-wall)`} />
+
+          {/* Recomendaciones */}
+          <section className="mx-auto mt-10 max-w-176">
+            <h2 className="Header3">Recomendaciones</h2>
+            <RecommendationsSection
+              emptyMessage={
+                isSelf
+                  ? "Todavía no te recomendaron ninguna canción."
+                  : "Todavía no hay recomendaciones de esta persona."
+              }
+            />
           </section>
         </div>
-
-        {recOpen && (
-          <RecommendSongModal
-            onClose={() => setRecOpen(false)}
-            onSent={() => setRecToast("¡Recomendación enviada!")}
-          />
-        )}
       </div>
+
+      <RecommendSongModal
+        open={recOpen}
+        onOpenChange={setRecOpen}
+        onSent={() => setRecToast("¡Recomendación enviada!")}
+      />
     </RecommendationProvider>
   );
 }

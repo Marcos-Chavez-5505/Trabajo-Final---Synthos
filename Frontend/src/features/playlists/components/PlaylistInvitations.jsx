@@ -96,9 +96,9 @@ export default function PlaylistInvitations() {
           aria-hidden="true"
           className="mx-auto h-10 w-10 invert opacity-50"
         />
-        <p className="text-foreground Header4 mt-4">No tenés invitaciones</p>
+        <p className="text-foreground Header4 mt-4">No tienes invitaciones</p>
         <p className="text-muted-foreground TextRegluar mt-1">
-          Cuando alguien te invite a una playlist colaborativa, aparece acá para
+          Cuando alguien te invite a una playlist colaborativa, aparece aquí para
           aceptarla.
         </p>
         <button
@@ -117,7 +117,7 @@ export default function PlaylistInvitations() {
       {invitations.map((invitation) => (
         <li
           key={invitation.playlistId}
-          className="SurfaceLight CardRadius Elevation1 flex flex-wrap items-center gap-4 p-4"
+          className="SurfaceLight CardRadius flex flex-wrap items-center gap-4 p-4"
         >
           <div className="Light CardRadius flex h-14 w-14 shrink-0 items-center justify-center">
             <img

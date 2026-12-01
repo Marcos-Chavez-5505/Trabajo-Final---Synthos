@@ -9,7 +9,6 @@ import albumIcon from '@synthos/shared/assets/icons/album.svg'
 import houseIcon from '@synthos/shared/assets/icons/house.svg'
 import listMusicIcon from '@synthos/shared/assets/icons/list_music.svg'
 import microphoneIcon from '@synthos/shared/assets/icons/microphone.svg'
-import userIcon from '@synthos/shared/assets/icons/user.svg'
 import roomIcon from '@synthos/shared/assets/icons/headphones.svg'
 import logoSynthos from '@synthos/shared/assets/brand/logo_synthos.svg'
 import {
@@ -30,7 +29,6 @@ import {
 const NAV_ITEMS = [
   { label: 'Home', to: '/home', src: houseIcon },
   { label: 'Salas', to: '/salas', src: roomIcon },
-  { label: 'Perfil', to: '/perfil', src: userIcon },
 ]
 
 const COLECCION_ITEMS = [

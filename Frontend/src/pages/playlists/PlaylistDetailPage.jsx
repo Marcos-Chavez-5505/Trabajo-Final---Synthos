@@ -855,13 +855,13 @@ function EmptyPlaylist({ isFavorites }) {
         src={musicNoteIcon}
         alt=""
         aria-hidden="true"
-        className="mx-auto h-10 w-10 invert opacity-50"
+        className="mx-auto h-10 w-10 opacity-70"
       />
       <p className="text-foreground Header4 mt-4">Esta playlist está vacía</p>
       <p className="text-muted-foreground TextRegluar mt-1">
         {isFavorites
-          ? 'Marcá una canción como favorita y va a aparecer acá.'
-          : 'Agregá canciones desde el reproductor o la búsqueda.'}
+          ? 'Marca una canción como favorita y va a aparecer aquí'
+          : 'Agrega canciones desde el reproductor o la búsqueda'}
       </p>
     </div>
   )
