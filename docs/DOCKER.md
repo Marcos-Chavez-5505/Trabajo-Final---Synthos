@@ -164,6 +164,16 @@ VITE_API_URL=http://192.168.1.50:3000/api npm run docker:build
 
 ## Mobile (no dockerizado)
 
+### Por qué no está dockerizado
+
+- **El runtime es el teléfono, no un servidor.** Docker empaqueta procesos Linux; una app Expo/React Native se compila a APK/IPA y corre en Android/iOS. No existe un `docker run` de un APK.
+- **El desarrollo depende del dispositivo y de la red local.** `expo start` levanta Metro y el teléfono se conecta por LAN o túnel; dentro de un contenedor, el teléfono no llega al `localhost` del contenedor. Cámara, sensores, notificaciones y almacenamiento seguro viven en el teléfono.
+- **El build nativo ya tiene su camino.** `mobile/` usa Expo SDK 58, tiene `android/` y `eas.json`; el build y firmado oficial es EAS Build (nube) o `npx expo run:android` con Android Studio. Meter JDK + Android SDK + Gradle en una imagen pesa varios GB y no permite correr el emulador con aceleración en Docker Desktop (Windows/Mac).
+- **La reproducibilidad ya está cubierta** por el lockfile de la raíz, las versiones pinneadas de Expo y `npx expo install`; un contenedor no agrega nada.
+- **El compose ni siquiera copia `mobile/`**: solo usa `mobile/package.json` para resolver el workspace en `npm ci`. Nada de la app termina en las imágenes.
+
+Si en algún momento se quiere containerizar *algo* de mobile, lo razonable sería el build del APK en CI (Linux + JDK + Android SDK) o el servidor de Metro con `--tunnel`; ninguno reemplaza al dispositivo ni al emulador. Para este proyecto, EAS + host es más simple.
+
 La app Expo se sigue corriendo en el host:
 
 ```bash
