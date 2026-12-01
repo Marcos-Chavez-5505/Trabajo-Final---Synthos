@@ -107,9 +107,11 @@ function buildUrl(path, params) {
 /**
  * Ejecuta un request contra la API.
  *
- * Un 401 con token adjunto significa "la sesión ya no vale": se limpia el token
- * y se avisa al handler una sola vez. Sin token (ej. login con credenciales
- * malas) el 401 es un error normal de la operación y no cierra nada.
+ * Un 401 sólo cierra la sesión si la request salió con el token que sigue
+ * vigente: una respuesta vieja (p. ej. un request que salió antes de hidratar la
+ * sesión, sin `Authorization`) no puede tirar abajo la sesión que ya se
+ * restauró. Sin token (ej. login con credenciales malas) el 401 es un error
+ * normal de la operación y no cierra nada.
  *
  * @param {string} method
  * @param {string} path Ruta relativa a `/api` (ej. `/songs/search`).
@@ -125,19 +127,23 @@ async function request(method, path, { body, params, signal, keepalive } = {}) {
   const hasBody = body !== undefined
   const isFormData = typeof FormData !== 'undefined' && body instanceof FormData
 
+  // Token con el que sale esta request. Se guarda para compararlo cuando vuelve
+  // el 401: la sesión sólo se cierra si ese token sigue siendo el vigente.
+  const token = authToken
+
   const response = await fetch(buildUrl(path, params), {
     method,
     headers: {
       Accept: 'application/json',
       ...(hasBody && !isFormData ? { 'Content-Type': 'application/json' } : {}),
-      ...(authToken ? { Authorization: `Bearer ${authToken}` } : {}),
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
     },
     body: hasBody ? (isFormData ? body : JSON.stringify(body)) : undefined,
     signal,
     keepalive: !!keepalive,
   })
 
-  if (response.status === 401 && authToken) {
+  if (response.status === 401 && token && token === authToken) {
     const handler = unauthorizedHandler
 
     authToken = null

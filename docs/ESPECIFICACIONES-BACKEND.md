@@ -359,7 +359,7 @@ calificaciones devuelve `hostRating: 0`, que la UI traduce a "Sin calificaciones
 | `POST /:id/follow` | `JWT` | — | 200 `{ status, message }` (idempotente). 400 si el id es inválido o te seguís a vos mismo; 404 si el usuario no existe |
 | `DELETE /:id/follow` | `JWT` | — | 200 `{ status, message }`. 404 si no lo seguías |
 | `GET /:id/follow-status` | `JWT` | — | `{ status, viewerFollows, targetFollows, isMutual }`. 400 id inválido, 404 usuario inexistente. **Lo consume `useFollow`**: con un request resuelve los dos sentidos y la mutua |
-| `GET /:id/recommendations` | `JWT` | — | `{ status, recommendations[] }` de más reciente a más antigua, con texto, fecha, canción y emisor. Ver §7.2 |
+| `GET /:id/recommendations` | `JWT` | query: `page`, `pageSize` (default 10, máximo 50) | `{ status, recommendations[], page, pageSize, total, totalPages }` de más reciente a más antigua (desempate por `id`), con texto, fecha, canción y emisor. Ver §7.2 |
 | `POST /:id/recommendations` | `JWT` | body: `songId`, `text` | 201 `{ status, recommendation }`. 400 si falta o viene vacío el texto o la canción, 404 si el usuario o la canción no existen, **403 si no hay follow mutuo**. Ver §7.2 |
 
 No existe un endpoint `isFollowing` directo para un perfil: el Frontend lo deriva de la lista de
@@ -380,8 +380,15 @@ receptor, creada en la misma transacción. No hay campo nuevo en el esquema.
 | Alguien que le recomendó | Solo las que él le envió (se filtra por `idAuthor`) |
 | Cualquier otro | Lista vacía |
 
-Orden `date: "desc"` en la consulta y también en el cliente (`useRecommendation`). La respuesta trae autor y
-canción en el mismo `include`: no hay llamadas extra.
+Orden `date: "desc"` con desempate `id: "desc"` para que las páginas sean estables: varias recomendaciones con
+la misma fecha no se repiten ni se saltean al cambiar de página. El cliente confía en ese orden
+(`useRecommendation` no reordena). La respuesta trae autor y canción en el mismo `include`: no hay llamadas extra.
+
+**Paginación:** `GET /users/:id/recommendations?page=1&pageSize=10`. `page` arranca en 1; `pageSize` usa el
+mismo criterio que `GET /users/search` (default 10, máximo 50). La respuesta conserva el arreglo
+`recommendations` y suma `page`, `pageSize`, `total` y `totalPages`; `totalPages` es mínimo 1. Una página
+fuera de rango devuelve `recommendations: []` con 200, no un error. La consulta usa `count` y `take`/`skip`
+de Prisma.
 
 **Regla de envío (`POST /users/:id/recommendations`):** solo con **seguimiento mutuo**. Si seguís a la otra persona
 pero ella no te sigue, responde `403`. Es lo que habilita el formulario: la UI lo renderiza solo cuando

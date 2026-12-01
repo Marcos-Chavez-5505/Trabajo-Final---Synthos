@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import useAuth from '../../hooks/useAuth.js'
 import {
   listMyRooms,
   notifyRoomsChanged,
@@ -23,6 +24,9 @@ import { subscribeToRoomEvent } from '../../services/socketService.js'
  * ruta.
  */
 export default function useMyRooms() {
+  const { user, loading: authLoading } = useAuth()
+  const userId = user?.id ?? null
+
   const [version, setVersion] = useState(0)
   const [rooms, setRooms] = useState([])
   const [loading, setLoading] = useState(true)
@@ -56,7 +60,16 @@ export default function useMyRooms() {
     }
   }, [])
 
+  // `/rooms/mine` exige sesión. Sin usuario no se pide: el Sidebar monta antes
+  // de que `AuthProvider` hidrate el token, y un request sin `Authorization`
+  // sólo devuelve 401 (ver `api.js`).
   useEffect(() => {
+    if (!userId) {
+      setRooms([])
+      setLoading(false)
+      return undefined
+    }
+
     let active = true
 
     setLoading(true)
@@ -80,7 +93,7 @@ export default function useMyRooms() {
     return () => {
       active = false
     }
-  }, [version])
+  }, [userId, version])
 
-  return { rooms, loading, currentRoom: rooms[0] ?? null }
+  return { rooms, loading: authLoading || loading, currentRoom: rooms[0] ?? null }
 }

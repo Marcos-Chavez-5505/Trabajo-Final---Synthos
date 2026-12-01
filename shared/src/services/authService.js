@@ -84,6 +84,11 @@ export async function getCurrentUser() {
     const raw = await get('/users/me')
     const user = toUser(raw)
 
+    // Mientras corría `/users/me`, una respuesta 401 de un request anterior pudo
+    // haber limpiado el token en memoria. Se reafirma antes de guardar: la
+    // sesión validada es la que queda vigente.
+    setAuthToken(session.token)
+
     await writeSession({ token: session.token, user })
 
     return user

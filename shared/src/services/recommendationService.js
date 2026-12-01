@@ -25,16 +25,28 @@ function toRecommendation(raw) {
 	};
 }
 /**
- * Recomendaciones visibles en el perfil de `userId`.
+ * Recomendaciones visibles en el perfil de `userId`, paginadas.
  *
  * La visibilidad ya la resuelve el backend (B1): dueño ve todas, emisor ve
  * solo las suyas en perfil ajeno. El frontend no filtra.
  *
- * @returns {Promise<object[]>}
+ * @returns {Promise<{ items: object[], page: number, pageSize: number, total: number, totalPages: number }>}
  */
-export async function getUserRecommendations(userId, { signal } = {}) {
-	const data = await get(`/users/${userId}/recommendations`, { signal });
-	const list = data?.recommendations ?? [];
+export async function getUserRecommendations(
+	userId,
+	{ page, pageSize, signal } = {},
+) {
+	const data = await get(`/users/${userId}/recommendations`, {
+		params: { page, pageSize },
+		signal,
+	});
+	const items = (data?.recommendations ?? []).map(toRecommendation);
 
-	return list.map(toRecommendation);
+	return {
+		items,
+		page: Number(data?.page) || page || 1,
+		pageSize: Number(data?.pageSize) || pageSize || 10,
+		total: Number.isFinite(Number(data?.total)) ? Number(data.total) : items.length,
+		totalPages: Number(data?.totalPages) || 1,
+	};
 }

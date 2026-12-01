@@ -115,15 +115,17 @@ async function getRecommendations(req, res, next) {
 			throw httpError(404, "El usuario no existe.", "USER_NOT_FOUND");
 		}
 
-		const recommendations =
-			await recommendationService.getRecommendationsForProfile(
-				profileId,
-				viewerId,
-			);
+		const { page, pageSize } = req.query;
+
+		const result = await recommendationService.getRecommendationsForProfile(
+			profileId,
+			viewerId,
+			{ page, pageSize },
+		);
 
 		return res.status(200).json({
 			status: "success",
-			recommendations,
+			...result,
 		});
 	} catch (error) {
 		next(error);
