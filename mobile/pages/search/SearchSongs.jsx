@@ -6,25 +6,15 @@ import SongRow from "../../components/cards/SongRow/SongRow";
 import Pagination from "../../components/ui/Pagination/Pagination";
 import { showActionError } from "../../lib/toastMessages";
 
-export default function SearchSongs({ query, filter }) {
+export default function SearchSongs(props) {
 	const [retryKey, setRetryKey] = useState(0);
 	const retry = useCallback(() => setRetryKey((value) => value + 1), []);
 
-	// La key incluye query y filtro para reiniciar la página al cambiar cualquiera
-	// de los dos y cancelar el request anterior; el `requestKey` del hook ya los
-	// considera.
-	return (
-		<SearchSongsContent
-			key={`${retryKey}-${filter}-${query ?? ""}`}
-			query={query}
-			filter={filter}
-			retry={retry}
-		/>
-	);
+	return <SearchSongsContent key={retryKey} {...props} retry={retry} />;
 }
 
 function SearchSongsContent({ query, filter, retry }) {
-	const { playSongs, addToQueue } = usePlayer();
+	const { playSongs, addToQueue, roomMode } = usePlayer();
 	const [page, setPage] = useState(1);
 	const { isLoading, error, results } = useSearchSongs(query || "", page, filter);
 
@@ -66,13 +56,9 @@ function SearchSongsContent({ query, filter, retry }) {
 							<SongRow
 								key={song.id}
 								song={song}
-								onPress={() =>
-									playSongs(results.items, index, {
-										type: "search",
-										label: query,
-									})
-								}
+								onPress={() => playSongs(results.items, index)}
 								onAddToQueue={addToQueue}
+								addToQueueDisabled={roomMode}
 							/>
 						))
 					) : (

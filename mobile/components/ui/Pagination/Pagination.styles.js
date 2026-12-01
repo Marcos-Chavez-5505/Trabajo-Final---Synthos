@@ -1,15 +1,16 @@
 import { StyleSheet } from "react-native";
-import { colors, opacity, radius, spacing, text } from "../../../theme";
+import { colors, opacity, radius, sizes, spacing, text } from "../../../theme";
 
 export const PAGINATION_STYLES = StyleSheet.create({
 	container: {
 		alignItems: "center",
 		flexDirection: "row",
-		gap: spacing.sm,
+		gap: spacing.xs,
 		justifyContent: "center",
 		marginTop: spacing.lg,
+		paddingHorizontal: spacing.sm,
 	},
-	button: {
+	arrowButton: {
 		alignItems: "center",
 		backgroundColor: colors.surfaceLight,
 		borderRadius: radius.full,
@@ -18,14 +19,46 @@ export const PAGINATION_STYLES = StyleSheet.create({
 		paddingHorizontal: spacing.md,
 		paddingVertical: spacing.sm,
 	},
-	buttonLabel: {
+	arrowLabel: {
 		...text.button,
 		color: colors.textPrimary,
+	},
+	pages: {
+		alignItems: "center",
+		flexDirection: "row",
+		gap: spacing.xs,
+		paddingHorizontal: spacing.xs,
+	},
+	pageButton: {
+		alignItems: "center",
+		backgroundColor: colors.surfaceLight,
+		borderRadius: radius.md,
+		height: sizes.buttonHeight,
+		justifyContent: "center",
+		minWidth: sizes.buttonHeight,
+		paddingHorizontal: spacing.sm,
+	},
+	pageButtonActive: {
+		backgroundColor: colors.fucsia,
 	},
 	pageLabel: {
 		...text.medium,
 		color: colors.textPrimary,
-		opacity: opacity.muted,
+	},
+	pageLabelActive: {
+		...text.medium,
+		color: colors.textPrimary,
+		fontWeight: "700",
+	},
+	ellipsis: {
+		alignItems: "center",
+		height: sizes.buttonHeight,
+		justifyContent: "center",
+		minWidth: sizes.buttonHeight,
+	},
+	ellipsisText: {
+		...text.medium,
+		color: colors.textMuted,
 	},
 	pressed: {
 		opacity: 0.85,
