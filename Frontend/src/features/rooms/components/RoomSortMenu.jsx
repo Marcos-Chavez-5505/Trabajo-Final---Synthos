@@ -16,8 +16,8 @@ import arrow01Icon from '@synthos/shared/assets/icons/arrow-down-0-1.svg'
 const SORT_OPTIONS = [
 { sort: 'name', order: 'asc', label: 'Nombre · Ascendente', icon: arrowAZIcon },
 { sort: 'name', order: 'desc', label: 'Nombre · Descendente', icon: arrowZAIcon },
-  { sort: 'rating', order: 'asc', label: 'Calificación · Ascendente', icon: arrow10Icon },
-  { sort: 'rating', order: 'desc', label: 'Calificación · Descendente', icon: arrow01Icon },
+  { sort: 'rating', order: 'asc', label: 'Calificación · Ascendente', icon: arrow01Icon },
+  { sort: 'rating', order: 'desc', label: 'Calificación · Descendente', icon: arrow10Icon },
 ]
 
 export default function RoomSortMenu({ sort, order, onChange }) {

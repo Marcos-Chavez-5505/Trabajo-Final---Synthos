@@ -76,9 +76,11 @@
   --ds-radius-sm: 6px;
   --ds-radius-md: 8px;
   --ds-radius-lg: 12px;
+  --ds-radius-2xl: 16px;
   --ds-radius-xl: 24px;
   --ds-border-width-sm: 1px;
   --ds-border-width-md: 2px;
+  --ds-border-width-lg: 6px;
   --ds-opacity-subtle: 0.8;
   --ds-opacity-muted: 0.7;
   --ds-opacity-disabled: 0.6;

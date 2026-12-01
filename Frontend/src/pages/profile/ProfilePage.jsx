@@ -1,16 +1,21 @@
-
+import { useState } from "react";
 import Avatar from "@/components/ui/Avatar.jsx";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import RecommendationSection from '@/features/recommendation/components/RecommendationSection.jsx';
 import { useAuth, useFollow, useProfileView } from '@synthos/shared';
 import FollowStats from '@/features/social/components/FollowStats.jsx';
 import HostRatingBadge from '@/features/social/components/HostRatingBadge.jsx';
 import ProfileEdit from '@/features/profile/components/ProfileEdit.jsx';
+import ProfileBio from '@/features/profile/components/ProfileBio.jsx';
 import { RecommendationProvider } from '@synthos/shared';
+import pencilLineIcon from '@synthos/shared/assets/icons/pencil_line.svg';
+import threeDotsIcon from '@synthos/shared/assets/icons/three_dots.svg';
 
 export default function ProfilePage() {
   const { user, loading } = useAuth();
   const { editing, setEditing } = useProfileView();
   const follow = useFollow(user?.id ?? null);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   if (loading) return null;
 
@@ -22,57 +27,97 @@ export default function ProfilePage() {
     );
   }
 
-  if (editing) {
-    return <ProfileEdit onDone={() => setEditing(false)} />;
-  }
-
   return (
     <RecommendationProvider userId={user.id}>
-      <div className="p-6 md:p-10">
-        <div className="mx-auto flex max-w-6xl flex-col gap-6 md:flex-row md:items-start">
-          <section className="w-full max-w-md rounded-lg p-6 SurfaceLight md:shrink-0">
-            <div className="flex items-center gap-4">
+      <div className="px-6 py-8 md:px-10">
+        <div className="mx-auto max-w-5xl">
+          {/* Cabecera: foto, nombre, seguidores, calificación y bio */}
+          <header className="relative flex flex-col gap-6 pr-10 md:flex-row md:items-center md:gap-8">
+            <div className="shrink-0 self-start rounded-full border-6 border-(--ds-surface-light) md:self-auto">
               <Avatar
                 src={user.avatarUrl}
                 name={user.username}
-                className="h-24 w-24"
+                className="size-40"
               />
-              <div className="min-w-0">
-                <h2 className="Header3 truncate">{user.username}</h2>
-                <p className="truncate TextMedium opacity-70">{user.email}</p>
+            </div>
+
+            <div className="min-w-0 flex-1">
+              <h1 className="truncate text-(length:--ds-size-header2) leading-(--ds-lh-header2) font-bold md:text-(length:--ds-size-header1) md:leading-(--ds-lh-header1)">
+                {user.username}
+              </h1>
+
+              {/* En lg la bio sale del flujo: su largo no altera la altura del bloque */}
+              <div className="relative mt-2 flex flex-col gap-y-2">
+                <FollowStats
+                  basePath="/perfil"
+                  followerCount={follow.followerCount}
+                  followingCount={follow.followingCount}
+                />
+
+                <ProfileBio
+                  bio={user.bio}
+                  className="lg:absolute lg:top-0 lg:right-0 lg:max-w-xs"
+                />
               </div>
+
+              <HostRatingBadge
+                hostRating={user.hostRating}
+                hostRatingsCount={user.hostRatingsCount}
+                alwaysShow
+              />
             </div>
 
-            <p className="mt-4 TextRegluar">{user.bio || "Sin bio todavía."}</p>
+            {/* Menú de opciones del perfil */}
+            <Popover open={menuOpen} onOpenChange={setMenuOpen}>
+              <PopoverTrigger
+                render={
+                  <button
+                    type="button"
+                    aria-label="Opciones del perfil"
+                    className="absolute top-0 right-0 cursor-pointer rounded p-1 hover:brightness-75 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                  />
+                }
+              >
+                <img
+                  src={threeDotsIcon}
+                  alt=""
+                  aria-hidden="true"
+                  className="size-5"
+                />
+              </PopoverTrigger>
 
-            <FollowStats
-              basePath="/perfil"
-              followerCount={follow.followerCount}
-              followingCount={follow.followingCount}
-            />
+              <PopoverContent align="end" className="w-52 gap-0 p-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    setEditing(true);
+                  }}
+                  className="TextRegluar flex w-full cursor-pointer items-center gap-2 rounded px-3 py-2 text-left hover:bg-(--ds-volume)"
+                >
+                  <img
+                    src={pencilLineIcon}
+                    alt=""
+                    aria-hidden="true"
+                    className="size-5"
+                  />
+                  Editar perfil
+                </button>
+              </PopoverContent>
+            </Popover>
+          </header>
 
-            <HostRatingBadge
-              hostRating={user.hostRating}
-              hostRatingsCount={user.hostRatingsCount}
-              alwaysShow
-            />
+          <hr className="mt-10 border-t border-(--ds-wall)" />
 
-            <button
-              onClick={() => setEditing(true)}
-              className="mt-6 rounded px-4 py-2 Fucsia Button hover:brightness-110"
-            >
-              Editar perfil
-            </button>
-          </section>
-
-          <section className="w-full md:min-w-0 md:flex-1">
-            <h3 className="Header3 mb-3">Recomendaciones</h3>
-            <div className="md:max-h-[calc(100vh-8rem)] md:overflow-y-auto md:pr-2">
-              <RecommendationSection emptyMessage="Todavía no te recomendaron ninguna canción." />
-            </div>
+          {/* Recomendaciones */}
+          <section className="mx-auto mt-10 max-w-176">
+            <h2 className="Header3">Recomendaciones</h2>
+            <RecommendationSection emptyMessage="Todavía no te recomendaron ninguna canción." />
           </section>
         </div>
       </div>
+
+      <ProfileEdit open={editing} onOpenChange={setEditing} />
     </RecommendationProvider>
   );
 }
