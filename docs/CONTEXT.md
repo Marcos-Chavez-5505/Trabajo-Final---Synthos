@@ -327,7 +327,7 @@ npm run dev                 # localhost:5173, proxy /api â†’ :3000
 6. `mocks/` ya no existe: la app no tiene datos falsos, todo habla con la API.
 7. Ãconos solo de `src/assets/*.svg` importados como URL (Â§4.8).
 8. Literales de estilo solo en `tokens.css`.
-9. **Git**: sin push/ramas/tags/PRs sin autorizaciÃ³n. Commits locales permitidos. Ramas salen de `dev`, prefijo `feat/fix/docs/`, un cambio por rama, mensajes en espaÃ±ol al imperativo, stageo con rutas explÃ­citas (ojo: no subir el `package-lock.json` de la raÃ­z, es un artefacto vacÃ­o), verificar `lint` + `build` antes de pushear, el PR lo abre el usuario.
+9. **Git**: sin push/ramas/tags/PRs sin autorizaciÃ³n. Commits locales permitidos. Ramas salen de `dev`, prefijo `feat/fix/docs/`, un cambio por rama, mensajes en espaÃ±ol al imperativo, stageo con rutas explÃ­citas (el `package-lock.json` de la raíz sí se versiona: es el lockfile único del monorepo), verificar `lint` + `build` antes de pushear, el PR lo abre el usuario.
 
 ## Reordenar canciones (feature implementada)
 

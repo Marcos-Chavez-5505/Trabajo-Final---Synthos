@@ -27,6 +27,8 @@ El repo es un **monorepo con workspaces npm** (`frontend`, `shared`, `mobile`; `
   Frontend y pruebas manuales contra la API.
 - **Los comandos del Backend** estÃ¡n en la raÃ­z de `Backend/`: `npm run dev` (nodemon),
   `docker compose up -d` (Postgres + pgAdmin), `npx prisma migrate dev`, `npx prisma db seed`.
+- **Docker de runtime** (backend + frontend): desde la raÃ­z, `npm run docker:up`; migraciones/seed con
+  `npm run docker:migrate` y `npm run docker:seed`. Ver `docs/DOCKER.md`.
 
 ---
 
@@ -36,7 +38,7 @@ El repo es un **monorepo con workspaces npm** (`frontend`, `shared`, `mobile`; `
 
 ```
 AGENTS.md                  Reglas de arquitectura y convenciones (es la fuente de verdad del proyecto)
-package-lock.json          Artefacto vacÃ­o, no commitear (los locks reales viven en Backend/ y Frontend/)
+package-lock.json          Lockfile único del monorepo (workspaces). Se commitea; lo usa Docker.
 docs/
   ESTRUCTURA.md            Este documento: onboarding del repo
   CONTEXT.md               Snapshot del estado actual (se inyecta a agentes IA)
@@ -347,8 +349,8 @@ El resto es pÃºblico. Errores: siempre `{ status: "error", message, code? }` (
   quedar viejo y fallar en runtime aunque la migraciÃ³n estÃ© aplicada. CorrÃ© `npx prisma generate`.
 - **Vistas SQL**: `room_avg_rating`, `user_top_genre` y `user_genre_counts` las crea una migraciÃ³n. Si
   falta alguna, `/api/rooms` y `/api/users/search` fallan aunque el schema estÃ© al dÃ­a.
-- **Sin migraciones aplicadas = sin base**: hay que correr `docker compose up -d` y
-  `npx prisma migrate dev` antes de levantar el server.
+- **Sin migraciones aplicadas = sin base**: hay que levantar Postgres y correr
+  `npx prisma migrate dev` (local) o `npm run docker:migrate` (Docker) antes de levantar el server.
 - **Favoritos**: la playlist de favoritos aparece reciÃ©n despuÃ©s del primer favorito, y editarla o
   borrarla devuelve 403.
 - **`/api/v1` no existe**: todo cuelga de `/api` (`app.js`). `src/const/baseUrl.js` es un resto sin uso.

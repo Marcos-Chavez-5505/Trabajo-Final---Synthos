@@ -7,11 +7,11 @@ Origen: AGENTS.md original, secciones "Estructura del monorepo", "Adaptadores" y
 
 ```
 /
-├── backend/     # sin cambios. Fuera de "workspaces". Conserva su package-lock.json
-├── frontend/    # web (Vite). No se renombra. Queda solo la UI
-├── shared/      # paquete @synthos/shared. Sin DOM, sin CSS, sin router. Exporta código fuente (main: src/index.js)
-├── mobile/      # app Expo (Fase 7+)
-└── package.json # { "workspaces": ["frontend", "shared", "mobile"] }
+├── Backend/     # API. Workspace; sin lockfile propio
+├── Frontend/    # web (Vite). Workspace. Queda solo la UI
+├── shared/      # paquete @synthos/shared. Workspace. Sin DOM, sin CSS, sin router. Exporta código fuente (main: src/index.js)
+├── mobile/      # app Expo (Fase 7+). Workspace
+└── package.json # { "workspaces": ["Frontend", "Backend", "shared", "mobile"] } + lockfile único
 ```
 
 - `shared/` no importa nada de `frontend/` ni de `mobile/` (regla permanente).

@@ -18,13 +18,15 @@ Si un doc contradice el código, manda el código y se actualiza el doc.
 - `npm run generate:tokens -w shared`: regenera `frontend/src/styles/tokens.css` desde `shared/src/tokens/tokens.js`.
 - `npm run generate:icons -w shared`: regenera `shared/src/icons/icons.js` desde `shared/assets/icons/*.svg`.
 - `npm run check:icons -w shared`: falla si el catálogo de íconos no coincide con los `.svg` (para CI).
+- `npm run docker:build` / `docker:up` / `docker:down`: runtime Docker de backend + frontend (requiere `--env-file Backend/.env`, ya incluido en los scripts).
+- `npm run docker:migrate` / `docker:seed`: migraciones y seed contra el Postgres del host, con el perfil `tools`.
 - Tests: no hay comando documentado.
 - Verificación mínima: lint y build de `Frontend`.
 
 ## Mapa de carpetas
 
-- `backend/`: API. Fuera de "workspaces". Conserva su `package-lock.json`.
-- `frontend/`: web (Vite), solo UI. Código en `frontend/src/`.
+- `Backend/`: API. Workspace del monorepo. Sin lockfile propio: el único lock vive en la raíz.
+- `Frontend/`: web (Vite), solo UI. Código en `Frontend/src/`.
 - `shared/`: `@synthos/shared`. Sin DOM, sin CSS, sin router. Exporta código fuente (`main: src/index.js`).
 - `mobile/`: app Expo (Fase 7+). Tiene su propio `mobile/AGENTS.md`.
 - `docs/`: documentación. `docs/plan/`: planes de sprint.
@@ -86,5 +88,6 @@ Si un doc contradice el código, manda el código y se actualiza el doc.
 | color, token, CSS, `index.css`, shadcn, ícono, SVG | `docs/agents/estilos-e-iconos.md` |
 | commit, rama, push, PR, `PR-DESCRIPTION.md` | `docs/agents/git-ramas-y-pr.md` |
 | skill, `npx skills`, `find-skills` | `docs/agents/skills-externas.md` |
+| Docker, compose, imágenes, seed/migraciones en contenedor | `docs/DOCKER.md` |
 | chat, WebSocket, despliegue, Vercel, pendientes, backlog, notificaciones, sprint | `docs/agents/indice-docs-y-pendientes.md` |
 | contrato de endpoint (request, response, errores, `curl`) | `docs/ESPECIFICACIONES-BACKEND.md` |

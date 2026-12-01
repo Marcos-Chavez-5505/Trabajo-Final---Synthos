@@ -11,6 +11,12 @@
 	"scripts": {
 		"dev": "npm run dev -w Frontend",
 		"build": "npm run build -w Frontend",
-		"lint": "npm run lint -w Frontend"
+		"lint": "npm run lint -w Frontend",
+		"docker:build": "docker compose --env-file Backend/.env build",
+		"docker:up": "docker compose --env-file Backend/.env up -d --build",
+		"docker:down": "docker compose --env-file Backend/.env down",
+		"docker:logs": "docker compose --env-file Backend/.env logs -f backend",
+		"docker:migrate": "docker compose --env-file Backend/.env --profile tools run --rm migrate",
+		"docker:seed": "docker compose --env-file Backend/.env --profile tools run --rm seed"
 	}
 }
