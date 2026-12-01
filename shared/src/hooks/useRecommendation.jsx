@@ -1,12 +1,15 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import useAuth from "./useAuth.js";
 import { getUserRecommendations } from "../services/recommendationService.js";
 import { post } from "../services/api.js";
 import { mapApiError } from "../utils/mapError.js";
+import buildPageRange from "../utils/pageRange.js";
 
 /**
- * Recomendaciones de un usuario: lectura y envío.
+ * Recomendaciones de un usuario: lectura paginada y envío.
  *
- * Lectura: `items, loading, error, retry` — para la sección del perfil.
+ * Lectura: `items, page, totalPages, total, pageRange, setPage, loading,
+ * error, retry` — para la sección del perfil.
  * Envío: `send, submitting, sendError, reset` — para el modal.
  *
  * Un solo archivo porque las dos operaciones son sobre el mismo recurso y el
@@ -14,37 +17,70 @@ import { mapApiError } from "../utils/mapError.js";
  * envío), así que no se pisan.
  */
 export default function useRecommendation(userId) {
+	// `GET /users/:id/recommendations` exige sesión (router.use(authenticate) en
+	// `user.routes.js`). Se espera a tener usuario para no pedirlo sin token: en
+	// `/profile/:id` la página monta antes de que `AuthProvider` hidrate la
+	// sesión y el request salía sin `Authorization` (401).
+	const { user, loading: authLoading } = useAuth();
+	const viewerId = user?.id ?? null;
+
 	const [state, setState] = useState({
-		key: null,
+		userId: null,
 		items: [],
+		totalPages: 1,
+		total: 0,
 		loading: false,
 		error: null,
 	});
+	// La página pedida se guarda junto al perfil: al cambiar de `userId` se
+	// deriva 1 sin esperar a un efecto, así el fetch del perfil nuevo no sale
+	// con la página que estaba mirando el anterior.
+	const [pageState, setPageState] = useState({ userId: null, page: 1 });
+	const page = pageState.userId === userId ? pageState.page : 1;
 	const [version, setVersion] = useState(0);
 
 	const [submitting, setSubmitting] = useState(false);
 	const [sendError, setSendError] = useState(null);
 
 	useEffect(() => {
-		if (!userId) return undefined;
+		if (!userId || !viewerId) return undefined;
 
 		const controller = new AbortController();
 		let active = true;
-		setState({ key: null, items: [], loading: true, error: null });
+		const requestUserId = userId;
+		const requestPage = page;
 
-		getUserRecommendations(userId, { signal: controller.signal })
-			.then((items) => {
+		// Al cambiar de página se conservan las tarjetas de la anterior mientras
+		// llega la nueva; al cambiar de perfil se arranca vacío.
+		setState((prev) => ({
+			...prev,
+			items: prev.userId === requestUserId ? prev.items : [],
+			loading: true,
+			error: null,
+		}));
+
+		getUserRecommendations(requestUserId, {
+			page: requestPage,
+			signal: controller.signal,
+		})
+			.then((result) => {
 				if (!active) return;
-				const sorted = [...items].sort(
-					(a, b) => new Date(b.date ?? 0) - new Date(a.date ?? 0),
-				);
-				setState({ key: userId, items: sorted, loading: false, error: null });
+				setState({
+					userId: requestUserId,
+					items: result.items,
+					totalPages: result.totalPages,
+					total: result.total,
+					loading: false,
+					error: null,
+				});
 			})
 			.catch((cause) => {
 				if (!active || cause.name === "AbortError") return;
 				setState({
-					key: userId,
+					userId: requestUserId,
 					items: [],
+					totalPages: 1,
+					total: 0,
 					loading: false,
 					error: mapApiError(cause),
 				});
@@ -54,10 +90,19 @@ export default function useRecommendation(userId) {
 			active = false;
 			controller.abort();
 		};
-	}, [userId, version]);
+	}, [userId, viewerId, page, version]);
 
-	const isCurrent = state.key === userId;
+	const sameProfile = state.userId === userId;
+	const canFetch = Boolean(userId && viewerId);
 	const retry = useCallback(() => setVersion((v) => v + 1), []);
+
+	const setPage = useCallback(
+		(next) => {
+			const target = Math.max(1, Math.floor(Number(next)) || 1);
+			setPageState({ userId, page: target });
+		},
+		[userId],
+	);
 
 	const send = useCallback(
 		async ({ songId, text }) => {
@@ -69,7 +114,9 @@ export default function useRecommendation(userId) {
 					songId,
 					text,
 				});
-				// Refresca la lista después de enviar, así aparece sin recargar.
+				// La recién enviada es la más nueva: volver a la página 1 y
+				// refrescar para que aparezca sin recargar.
+				setPageState({ userId, page: 1 });
 				setVersion((v) => v + 1);
 				return { ok: true, data };
 			} catch (cause) {
@@ -84,10 +131,22 @@ export default function useRecommendation(userId) {
 
 	const reset = useCallback(() => setSendError(null), []);
 
+	const pageRange = useMemo(
+		() => buildPageRange(page, sameProfile ? state.totalPages : 1),
+		[page, sameProfile, state.totalPages],
+	);
+
 	return {
-		items: isCurrent ? state.items : [],
-		loading: userId ? state.loading || !isCurrent : false,
-		error: isCurrent ? state.error : null,
+		items: sameProfile ? state.items : [],
+		page,
+		totalPages: sameProfile ? state.totalPages : 1,
+		total: sameProfile ? state.total : 0,
+		pageRange,
+		setPage,
+		// Mientras auth hidrata no se muestra el estado vacío; sin sesión (anónimo)
+		// no hay nada que cargar y se cae al mensaje de la sección.
+		loading: canFetch ? state.loading || !sameProfile : Boolean(userId) && authLoading,
+		error: sameProfile ? state.error : null,
 		retry,
 		send,
 		submitting,

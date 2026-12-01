@@ -1,5 +1,8 @@
 const prisma = require("../prisma/prismaClient");
 
+const DEFAULT_PAGE_SIZE = 10;
+const MAX_PAGE_SIZE = 50;
+
 const SONG_INCLUDE = {
 	songGenres: { include: { genre: true } },
 	songMoods: { include: { mood: true } },
@@ -62,7 +65,22 @@ async function createRecommendation({ idAuthor, idUser, songId, text }) {
 	});
 }
 
-async function getRecommendationsForProfile(profileId, viewerId) {
+// Mismo criterio de validación que `user.service.searchUsers`: un valor no
+// numérico o menor a 1 cae al default, y pageSize se recorta al máximo.
+function toPage(value, fallback) {
+	const parsed = Number.parseInt(value, 10);
+	return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
+}
+
+function toPageSize(value) {
+	return Math.min(toPage(value, DEFAULT_PAGE_SIZE), MAX_PAGE_SIZE);
+}
+
+async function getRecommendationsForProfile(
+	profileId,
+	viewerId,
+	{ page, pageSize } = {},
+) {
 	const where =
 		viewerId === profileId
 			? { playements: { some: { idUser: profileId } } }
@@ -71,11 +89,30 @@ async function getRecommendationsForProfile(profileId, viewerId) {
 					playements: { some: { idUser: profileId } },
 				};
 
-	return prisma.content.findMany({
-		where,
-		orderBy: { date: "desc" },
-		include: RECOMMENDATION_INCLUDE,
-	});
+	const currentPage = toPage(page, 1);
+	const size = toPageSize(pageSize);
+	const skip = (currentPage - 1) * size;
+
+	const [total, recommendations] = await Promise.all([
+		prisma.content.count({ where }),
+		prisma.content.findMany({
+			where,
+			// El id desempata para que dos páginas consecutivas no se pisen
+			// cuando varias recomendaciones comparten fecha.
+			orderBy: [{ date: "desc" }, { id: "desc" }],
+			skip,
+			take: size,
+			include: RECOMMENDATION_INCLUDE,
+		}),
+	]);
+
+	return {
+		recommendations,
+		page: currentPage,
+		pageSize: size,
+		total,
+		totalPages: Math.max(1, Math.ceil(total / size)),
+	};
 }
 
 async function getFollowStatus(viewerId, targetId) {

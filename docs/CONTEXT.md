@@ -182,7 +182,7 @@ Tablas mapeadas a snake_case (`@@map`, `@map`), claves compuestas como `@@id([a,
 
 - Base relativa `API_BASE_URL = '/api'` (funciona con el proxy de dev y con reverse proxy en prod; nunca hardcodea el host).
 - Token en memoria (`setAuthToken`), se setea desde `authService`; `Authorization: Bearer` automÃ¡tico.
-- `setUnauthorizedHandler(cb)`: un 401 **con token** limpia sesiÃ³n una sola vez; un 401 sin token (login fallido) es un error normal.
+- `setUnauthorizedHandler(cb)`: un 401 **del token vigente** limpia sesiÃ³n una sola vez; un 401 sin token (login fallido) es un error normal.
 - `buildUrl` descarta `undefined/null/''` de los query params (el backend distingue `?query=` de ausente).
 - 204 â†’ `null`; no-2xx â†’ lanza `ApiError { message, status, code }` (el mensaje viene del backend y se muestra tal cual en la UI, salvo que `utils/mapError.js` lo traduzca por `code`).
 - Helpers: `get/post/patch/put/del` + `postForm` (multipart: si el body es `FormData` va crudo y sin `Content-Type`, para que el browser ponga el `boundary`).

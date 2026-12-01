@@ -162,7 +162,7 @@ Los hooks de negocio viven en `shared/src/hooks/` (globales) o en
 
 - `API_BASE_URL = '/api'` y las rutas siempre relativas.
 - `setAuthToken(token)`: acá el token queda **en memoria** para que ningún service lo maneje.
-- `setUnauthorizedHandler(fn)`: se dispara una sola vez ante un 401 **con token adjunto**.
+- `setUnauthorizedHandler(fn)`: se dispara una sola vez ante un 401 **del token que sigue vigente**. Un 401 de una request que salió sin token (o con uno viejo) no cierra la sesión.
 - `ApiError`: lleva `status` y `code` del backend, así la UI puede mostrar el mensaje real.
 - `postForm(path, formData)`: multipart. `request()` detecta que el body es un `FormData` y lo manda
   crudo, sin `Content-Type`, para que el browser ponga el `boundary` (subida de la foto de perfil).

@@ -47,10 +47,15 @@ export { default as useSongSearch } from "./hooks/useSongsSearch.jsx";
 
 // constants
 export { MAX_BIO } from "./constants/profile.js";
+export {
+	MAX_RECOMMENDATION_TEXT,
+	RECOMMENDATION_TEXT_PLACEHOLDER,
+} from "./constants/recommendation.js";
 
 // utils
 export * from "./utils/mapError.js";
 export * from "./utils/formatTime.js";
+export * from "./utils/formatDate.js";
 export * from "./utils/genreLabels.js";
 export { default as buildPageRange } from "./utils/pageRange.js";
 export * from "./utils/queueSource.js";
@@ -94,6 +99,11 @@ export { default as useMyRooms } from "./features/rooms/useMyRooms.js";
 export { default as useRoomPlayback } from "./features/rooms/useRoomPlayback.js";
 export { default as useRoomAccessGuard } from "./features/rooms/useRoomAccessGuard.js";
 export { default as useFollow } from "./features/social/useFollow.js";
+export {
+	HOST_RATING_HEARTS,
+	getFilledHostHearts,
+	describeHostRating,
+} from "./features/social/hostRating.js";
 export { default as useNotifications } from "./features/notifications/useNotifications.js";
 
 // modelo de la tarjeta de sala (compartido web/mobile)
