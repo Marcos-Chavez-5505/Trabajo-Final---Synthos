@@ -2,9 +2,18 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { FlatList, Pressable, Text, TextInput, View } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { useNavigation } from "@react-navigation/native";
-import { useRoomsList, useDebounce, joinRoom, useMyRooms, useAuth } from "@synthos/shared";
+import {
+	DEFAULT_ROOM_ORDER,
+	DEFAULT_ROOM_SORT,
+	joinRoom,
+	useAuth,
+	useDebounce,
+	useMyRooms,
+	useRoomsList,
+} from "@synthos/shared";
 import RoomCard from "../../components/cards/RoomCard/RoomCard";
 import TopBar from "../../components/layout/TopBar/TopBar";
+import RoomSortMenu from "../../components/rooms/RoomSortMenu/RoomSortMenu";
 import { HeadphonesIcon } from "../../components/icons";
 import { ROOMS_STYLES as styles } from "./Rooms.styles";
 import { colors } from "../../theme";
@@ -26,6 +35,8 @@ function RoomsContent({ input, setInput, retry }) {
 	const navigation = useNavigation();
 	const debounced = useDebounce(input, DEBOUNCE_MS);
 	const [page, setPage] = useState(1);
+	const [sort, setSort] = useState(DEFAULT_ROOM_SORT);
+	const [order, setOrder] = useState(DEFAULT_ROOM_ORDER);
 	const listRef = useRef(null);
 
 	const {
@@ -34,7 +45,7 @@ function RoomsContent({ input, setInput, retry }) {
 		page: currentPage,
 		totalPages,
 		error,
-	} = useRoomsList(debounced, "name", "asc", page);
+	} = useRoomsList(debounced, sort, order, page);
 
 	useEffect(() => {
 		if (error) showActionError(error, "rooms:load", { retry });
@@ -55,6 +66,15 @@ function RoomsContent({ input, setInput, retry }) {
 		if (target < 1 || target > totalPages) return;
 
 		setPage(target);
+		listRef.current?.scrollToOffset({ offset: 0, animated: true });
+	}
+
+	function handleSortChange(next) {
+		if (next.sort === sort && next.order === order) return;
+
+		setSort(next.sort);
+		setOrder(next.order);
+		setPage(1);
 		listRef.current?.scrollToOffset({ offset: 0, animated: true });
 	}
 
@@ -156,6 +176,12 @@ function RoomsContent({ input, setInput, retry }) {
 								autoCapitalize="none"
 							/>
 						</View>
+
+						<RoomSortMenu
+							sort={sort}
+							order={order}
+							onChange={handleSortChange}
+						/>
 					</>
 				}
 				ListEmptyComponent={
