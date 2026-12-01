@@ -1,9 +1,10 @@
 import { Pressable, Text, View } from "react-native";
 import GeneralRow from "../GeneralRow/GeneralRow";
 import RowCover from "../RowCover/RowCover";
+import QueueActionButton from "../../actions/QueueActionButton/QueueActionButton";
 import { SONG_ROW_STYLES as styles } from "./SongRow.styles";
 
-export default function SongRow({ song, label, onPress, onAddToQueue }) {
+export default function SongRow({ song, label, onPress, onAddToQueue, addToQueueDisabled = false }) {
 	const genres = Array.isArray(song.genres) ? song.genres : [];
 	const genreChips =
 		label || genres.length === 0 ? null : (
@@ -25,14 +26,10 @@ export default function SongRow({ song, label, onPress, onAddToQueue }) {
 			labelContent={genreChips}
 			action={
 				onAddToQueue ? (
-					<Pressable
-						onPress={() => onAddToQueue(song)}
-						style={styles.addButton}
-						accessibilityRole="button"
-						accessibilityLabel={`AÃ±adir ${song.title} a la cola`}
-					>
-						<Text style={styles.addLabel}>+</Text>
-					</Pressable>
+					<QueueActionButton
+						onAdd={() => onAddToQueue(song)}
+						disabled={addToQueueDisabled || !song?.id}
+					/>
 				) : null
 			}
 			onPress={onPress}
