@@ -235,6 +235,7 @@ function toRoomDetail(raw) {
 
 	const playlist = raw.playlistSource ?? raw.playlist_source ?? null;
 	const avg = raw.hostAvgRating ?? raw.host_avg_rating ?? null;
+	const songs = (playlist?.songs ?? []).map((row) => toSong(row.song));
 
 	return {
 		...toRoom({
@@ -245,10 +246,30 @@ function toRoomDetail(raw) {
 			songs_count: (playlist?.songs ?? []).length,
 		}),
 		members: (raw.members ?? []).map(toRoomMember),
-		songs: (playlist?.songs ?? []).map((row) => toSong(row.song)),
+		songs,
+		// El detalle no trae `genres` (solo el listado): se derivan de las canciones.
+		genres: mapGenreLabels(topSongGenres(songs)),
 		playlistName: playlist?.name ?? "",
 		viewerHasRated: Boolean(raw.viewerHasRated ?? raw.viewer_has_rated),
 	};
+}
+
+const MAX_ROOM_GENRES = 3;
+
+/** Géneros más frecuentes de las canciones (empate: gana el que aparece primero). */
+function topSongGenres(songs) {
+	const counts = new Map();
+
+	songs.forEach((song) => {
+		(song.genres ?? []).forEach((name) => {
+			counts.set(name, (counts.get(name) ?? 0) + 1);
+		});
+	});
+
+	return [...counts.entries()]
+		.sort((a, b) => b[1] - a[1])
+		.slice(0, MAX_ROOM_GENRES)
+		.map(([name]) => name);
 }
 
 function toRoomMember(raw) {
