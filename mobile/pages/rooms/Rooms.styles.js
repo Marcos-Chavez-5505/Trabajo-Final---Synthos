@@ -9,6 +9,7 @@ import {
 	opacity,
 	sizes,
 	text,
+	mix,
 } from "../../theme";
 
 export const ROOMS_STYLES = StyleSheet.create({
@@ -19,7 +20,7 @@ export const ROOMS_STYLES = StyleSheet.create({
 	},
 	listContainer: {
 		paddingHorizontal: spacing.lg,
-		paddingBottom: spacing.xxl,
+		paddingBottom: spacing.xxl + sizes.buttonHeight + spacing.lg,
 	},
 	topBar: {
 		paddingHorizontal: spacing.lg,
@@ -108,6 +109,32 @@ export const ROOMS_STYLES = StyleSheet.create({
         color: colors.textPrimary,
         fontSize: fontSize.regular,
         fontWeight: fontWeight.medium,
+    },
+    floatingCreateButton: {
+        position: "absolute",
+        right: spacing.lg,
+        bottom: spacing.lg,
+        marginBottom: 0,
+        flexDirection: "row",
+        gap: spacing.sm,
+        borderRadius: radius.full,
+        paddingVertical: spacing.md + spacing.xs,
+        paddingHorizontal: spacing.xl,
+        zIndex: 1,
+    },
+    floatingCreateIcon: {
+        transform: [{ rotate: "45deg" }],
+    },
+    floatingCreateButtonText: {
+        ...text.large,
+        color: colors.textPrimary,
+        fontWeight: fontWeight.medium,
+    },
+    createButtonDisabled: {
+        backgroundColor: mix(colors.surface, colors.fucsia, opacity.disabled),
+    },
+    createButtonTextDisabled: {
+        color: colors.textMuted,
     },
 	pagination: {
 		flexDirection: "row",

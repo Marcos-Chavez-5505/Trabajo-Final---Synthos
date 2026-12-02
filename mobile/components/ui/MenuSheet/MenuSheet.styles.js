@@ -45,6 +45,9 @@ export const MENU_SHEET_STYLES = StyleSheet.create({
 	actionPressed: {
 		backgroundColor: colors.volume,
 	},
+	actionSelected: {
+		backgroundColor: colors.volume,
+	},
 	actionPressedDestructive: {
 		backgroundColor: colors.dangerBg,
 	},

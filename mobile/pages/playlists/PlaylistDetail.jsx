@@ -10,7 +10,6 @@ import {
 	ScrollView,
 	StyleSheet,
 	Text,
-	TextInput,
 	View,
 } from "react-native";
 import { StatusBar } from "expo-status-bar";
@@ -42,9 +41,11 @@ import AvatarStack from "../../components/ui/AvatarStack/AvatarStack";
 import ScalePressable from "../../components/ui/ScalePressable/ScalePressable";
 import PlaylistCover from "../../components/playlists/PlaylistCover/PlaylistCover";
 import PlaylistSongRow from "../../components/playlists/PlaylistSongRow/PlaylistSongRow";
-import MemberRow from "../../components/playlists/MemberRow/MemberRow";
 import InviteUserSheet from "../../components/playlists/InviteUserSheet/InviteUserSheet";
+import PlaylistEditSheet from "../../components/playlists/PlaylistEditSheet/PlaylistEditSheet";
+import MenuSheet from "../../components/ui/MenuSheet";
 import {
+	EllipsisIcon,
 	MusicNoteIcon,
 	PencilLineIcon,
 	PlayIcon,
@@ -63,8 +64,6 @@ import { PLAYLIST_DETAIL_STYLES as styles } from "./PlaylistDetail.styles";
 const ROW_EXIT_MS = 150;
 const EXIT_TIMEOUT_MS = 400;
 const NEIGHBOR_SEPARATION = 10;
-const MAX_NAME_EDIT = 50;
-const MAX_DESCRIPTION = 200;
 const MAX_COVER_BYTES = 2 * 1024 * 1024;
 const EMPTY_ORDER = [];
 
@@ -97,11 +96,10 @@ export default function PlaylistDetailScreen({ route }) {
 	const [hasExitingRow, setHasExitingRow] = useState(false);
 	const [openRowId, setOpenRowId] = useState(null);
 	const [inviting, setInviting] = useState(false);
-	const [editing, setEditing] = useState(false);
-	const [draftName, setDraftName] = useState("");
-	const [draftDescription, setDraftDescription] = useState("");
-	const [savingEdit, setSavingEdit] = useState(false);
-	const [editError, setEditError] = useState("");
+	const [editOpen, setEditOpen] = useState(false);
+	const [editSession, setEditSession] = useState(0);
+	const [menuOpen, setMenuOpen] = useState(false);
+	const pendingMenuActionRef = useRef(null);
 	const [coverBusy, setCoverBusy] = useState(false);
 	const [coverMenuOpen, setCoverMenuOpen] = useState(false);
 	const [draggingId, setDraggingId] = useState(null);
@@ -496,54 +494,39 @@ export default function PlaylistDetailScreen({ route }) {
 		reorder(nextOrder);
 	}
 
-	// ----- edición inline -----
+	// ----- edición en sheet -----
 	function startEdit() {
 		setOpenRowId(null);
-		setDraftName(playlist.name);
-		setDraftDescription(playlist.description ?? "");
-		setEditError("");
-		setEditing(true);
+		setMenuOpen(false);
+		setEditSession((value) => value + 1);
+		setEditOpen(true);
 	}
 
-	function cancelEdit() {
-		if (savingEdit) return;
-		setEditError("");
-		setEditing(false);
-	}
-
-	async function saveEdit() {
-		if (savingEdit || !playlist) return;
-
-		const name = draftName.trim();
-		if (!name) {
-			setEditError("Ponele un nombre a la playlist.");
-			return;
-		}
-
-		setEditError("");
-		setSavingEdit(true);
+	async function saveEdit({ name, description }) {
+		if (!playlist || !userId) return false;
 
 		try {
 			const updated = await updatePlaylist(userId, id, {
 				name,
-				description: draftDescription,
+				description,
 			});
 
 			if (updated) {
 				setResponse({ key: `${userId}:${id}`, playlist: updated });
-				setEditing(false);
 				showSuccess("playlist:update");
 			}
+
+			return Boolean(updated);
 		} catch (cause) {
 			showActionError(cause, "playlist:update");
-		} finally {
-			setSavingEdit(false);
+			return false;
 		}
 	}
 
 	// ----- borrar playlist -----
 	function confirmDelete() {
 		setOpenRowId(null);
+		setMenuOpen(false);
 		Alert.alert(
 			"¿Eliminar playlist?",
 			"Esta acción no se puede deshacer.",
@@ -656,7 +639,19 @@ export default function PlaylistDetailScreen({ route }) {
 
 	function openInvite() {
 		setOpenRowId(null);
+		setMenuOpen(false);
 		setInviting(true);
+	}
+
+	// Las acciones del menú se ejecutan recién cuando el sheet terminó de
+	// cerrarse, para no presentar dos modales a la vez.
+	function handleMenuDismissed() {
+		const action = pendingMenuActionRef.current;
+		pendingMenuActionRef.current = null;
+
+		if (action === "invite") setInviting(true);
+		if (action === "edit") startEdit();
+		if (action === "delete") confirmDelete();
 	}
 
 	function openPersonProfile(personId) {
@@ -669,12 +664,12 @@ export default function PlaylistDetailScreen({ route }) {
 
 	function confirmRemoveMember(member) {
 		Alert.alert(
-			"¿Sacar a esta persona?",
-			"Va a dejar de participar de la playlist.",
+			`¿Sacar a ${member.username || "esta persona"} de la playlist?`,
+			"Deja de ser colaborador y ya no va a poder agregar ni quitar canciones.",
 			[
 				{ text: "Cancelar", style: "cancel" },
 				{
-					text: "Echar",
+					text: "Sacar",
 					style: "destructive",
 					onPress: async () => {
 						try {
@@ -756,7 +751,7 @@ export default function PlaylistDetailScreen({ route }) {
 		);
 	}
 
-	const showDelete = isCreator && !playlist.isFavorites;
+	const canManage = isCreator && !playlist.isFavorites;
 	const playIndexFor = (index) =>
 		visibleRows.slice(0, index).filter(({ song }) => song).length;
 
@@ -827,169 +822,99 @@ export default function PlaylistDetailScreen({ route }) {
 								/>
 							</View>
 
-							{editing ? (
-								<View style={styles.editBlock}>
-									<TextInput
-										value={draftName}
-										onChangeText={setDraftName}
-										placeholder="Título"
-										placeholderTextColor={colors.textMuted}
-										maxLength={MAX_NAME_EDIT}
-										style={styles.nameInput}
-										accessibilityLabel="Nombre de la playlist"
-									/>
-									<TextInput
-										value={draftDescription}
-										onChangeText={setDraftDescription}
-										placeholder="Descripción"
-										placeholderTextColor={colors.textMuted}
-										maxLength={MAX_DESCRIPTION}
-										multiline
-										style={styles.descriptionInput}
-										accessibilityLabel="Descripción de la playlist"
-									/>
+							<View style={styles.infoBlock}>
+								<View style={styles.nameRow}>
+									<Text style={styles.name} numberOfLines={2}>
+										{playlist.name}
+									</Text>
+								</View>
 
-									{editError ? (
-										<Text style={styles.formError}>{editError}</Text>
+								<View style={styles.metaRow}>
+									{hasMembers ? (
+										<AvatarStack
+											members={playlist.members}
+											onPress={!playlist.isFavorites ? openInvite : undefined}
+											label={
+												canManage
+													? "Ver participantes e invitar"
+													: "Ver participantes"
+											}
+											onMemberPress={(member) =>
+												openPersonProfile(member.id)
+											}
+										/>
 									) : null}
 
-									<View style={styles.editButtons}>
-										<Pressable
-											onPress={saveEdit}
-											disabled={savingEdit}
-											style={({ pressed }) => [
-												styles.primaryButton,
-												pressed && styles.pressed,
-												savingEdit && styles.disabled,
-											]}
-											accessibilityRole="button"
-										>
-											<Text style={styles.buttonText}>
-												{savingEdit ? "Guardando…" : "Guardar"}
-											</Text>
-										</Pressable>
-										<Pressable
-											onPress={cancelEdit}
-											disabled={savingEdit}
-											style={({ pressed }) => [
-												styles.secondaryButton,
-												pressed && styles.pressed,
-												savingEdit && styles.disabled,
-											]}
-											accessibilityRole="button"
-										>
-											<Text style={styles.buttonText}>Cancelar</Text>
-										</Pressable>
-									</View>
+									{playlist.isCollaborative ? (
+										<UserGroupIcon size={24} color={colors.textPrimary} />
+									) : (
+										<UserIcon size={24} color={colors.textPrimary} />
+									)}
 
-									{showDelete ? (
+									<Text style={styles.bullet}>•</Text>
+									<Text style={styles.count}>
+										{visibleCount}{" "}
+										{visibleCount === 1 ? "canción" : "canciones"}
+									</Text>
+								</View>
+
+								{playlist.description ? (
+									<Text style={styles.description}>{playlist.description}</Text>
+								) : null}
+
+								<View style={styles.actionsRow}>
+									<ScalePressable
+										onPress={() => {
+											setOpenRowId(null);
+											playSongs(playable, 0, {
+												type: playlist.isFavorites ? "favorites" : "playlist",
+												id: playlist.id ?? id,
+												label: playlist.name,
+												playlistId: id,
+												isFavorites: Boolean(playlist.isFavorites),
+											});
+										}}
+										disabled={playable.length === 0}
+										style={[
+											styles.playButton,
+											playable.length === 0 && styles.disabled,
+										]}
+										accessibilityRole="button"
+										accessibilityLabel={`Reproducir ${playlist.name}`}
+									>
+										<PlayIcon size={22} color={colors.lighter} />
+									</ScalePressable>
+
+									{canManage ? (
 										<Pressable
-											onPress={confirmDelete}
+											onPress={() => setMenuOpen(true)}
 											style={({ pressed }) => [
-												styles.deleteButton,
+												styles.menuButton,
 												pressed && styles.pressed,
 											]}
 											accessibilityRole="button"
-											accessibilityLabel="Eliminar playlist"
+											accessibilityLabel="Opciones de la playlist"
+											hitSlop={8}
 										>
-											<TrashIcon size={18} color={colors.lighter} />
-											<Text style={styles.deleteText}>Eliminar playlist</Text>
+											<EllipsisIcon size={22} color={colors.textPrimary} />
+										</Pressable>
+									) : null}
+
+									{!hasMembers && canManage ? (
+										<Pressable
+											onPress={openInvite}
+											style={({ pressed }) => [
+												styles.inviteButton,
+												pressed && styles.pressed,
+											]}
+											accessibilityRole="button"
+											accessibilityLabel="Invitar personas"
+										>
+											<Text style={styles.inviteButtonText}>+</Text>
 										</Pressable>
 									) : null}
 								</View>
-							) : (
-								<View style={styles.infoBlock}>
-									<View style={styles.nameRow}>
-										<Text style={styles.name} numberOfLines={2}>
-											{playlist.name}
-										</Text>
-										{showDelete ? (
-											<Pressable
-												onPress={startEdit}
-												style={({ pressed }) => [
-													styles.pencil,
-													pressed && styles.pressed,
-												]}
-												accessibilityRole="button"
-												accessibilityLabel="Editar nombre y descripción"
-												hitSlop={8}
-											>
-												<PencilLineIcon size={20} color={colors.textPrimary} />
-											</Pressable>
-										) : null}
-									</View>
-
-									<View style={styles.metaRow}>
-										{hasMembers ? (
-											<AvatarStack
-												members={playlist.members}
-												onPress={
-													isCreator && !playlist.isFavorites
-														? openInvite
-														: undefined
-												}
-												onMemberPress={(member) =>
-													openPersonProfile(member.id)
-												}
-											/>
-										) : null}
-
-										{playlist.isCollaborative ? (
-											<UserGroupIcon size={24} color={colors.textPrimary} />
-										) : (
-											<UserIcon size={24} color={colors.textPrimary} />
-										)}
-
-										<Text style={styles.bullet}>•</Text>
-										<Text style={styles.count}>
-											{visibleCount}{" "}
-											{visibleCount === 1 ? "canción" : "canciones"}
-										</Text>
-									</View>
-
-									{playlist.description ? (
-										<Text style={styles.description}>{playlist.description}</Text>
-									) : null}
-
-									<View style={styles.actionsRow}>
-										<ScalePressable
-											onPress={() => {
-												setOpenRowId(null);
-												playSongs(playable, 0, {
-													type: playlist.isFavorites ? "favorites" : "playlist",
-													id: playlist.id ?? id,
-													label: playlist.name,
-													playlistId: id,
-													isFavorites: Boolean(playlist.isFavorites),
-												});
-											}}
-											disabled={playable.length === 0}
-											style={[
-												styles.playButton,
-												playable.length === 0 && styles.disabled,
-											]}
-											accessibilityRole="button"
-											accessibilityLabel={`Reproducir ${playlist.name}`}
-										>
-											<PlayIcon size={22} color={colors.lighter} />
-										</ScalePressable>
-
-										{!hasMembers && isCreator && !playlist.isFavorites ? (
-											<Pressable
-												onPress={openInvite}
-												style={({ pressed }) => [
-													styles.inviteButton,
-													pressed && styles.pressed,
-												]}
-												accessibilityRole="button"
-												accessibilityLabel="Invitar personas"
-											>
-												<Text style={styles.inviteButtonText}>+</Text>
-											</Pressable>
-										) : null}
-									</View>
-								</View>
-							)}
+							</View>
 						</View>
 					</View>
 
@@ -1086,42 +1011,75 @@ export default function PlaylistDetailScreen({ route }) {
 								: "canciones ya no están disponibles y no se pueden reproducir."}
 						</Text>
 					) : null}
-
-					{playlist.isCollaborative && playlist.members.length > 0 ? (
-						<View style={styles.membersSection}>
-							<Text style={styles.sectionTitle}>Participantes</Text>
-							{playlist.members.map((member) => (
-								<MemberRow
-									key={member.id}
-									member={member}
-									canRemove={isCreator && member.role !== "creator"}
-									onRemove={() => confirmRemoveMember(member)}
-									onPress={() => openPersonProfile(member.id)}
-								/>
-							))}
-						</View>
-					) : null}
 				</ScrollView>
 			</KeyboardAvoidingView>
 
-			{isCreator && !playlist.isFavorites ? (
+			{!playlist.isFavorites ? (
 				<InviteUserSheet
 					open={inviting}
 					onClose={() => setInviting(false)}
-					onInvite={handleInvite}
+					onInvite={canManage ? handleInvite : undefined}
 					userId={userId}
 					members={playlist.members}
 					excludeIds={playlist.members.map((member) => member.id)}
-					canManageMembers={isCreator}
-					onRemoveMember={confirmRemoveMember}
+					canManageMembers={canManage}
+					onRemoveMember={canManage ? confirmRemoveMember : undefined}
 					invitations={invitations}
+					playlistName={playlist.name}
 					description={
-						playlist.isCollaborative
-							? "Buscá a quien quieras sumar. Van a poder agregar y quitar canciones."
-							: "Buscá a quien quieras sumar. Al invitar a alguien, la playlist deja de ser privada y pasa a ser colaborativa."
+						canManage
+							? playlist.isCollaborative
+								? "Buscá a quien quieras sumar. Van a poder agregar y quitar canciones."
+								: "Buscá a quien quieras sumar. Al invitar a alguien, la playlist deja de ser privada y pasa a ser colaborativa."
+							: "Integrantes de la playlist."
 					}
 				/>
 			) : null}
+
+			{canManage ? (
+				<MenuSheet
+					open={menuOpen}
+					onClose={() => setMenuOpen(false)}
+					onDismissed={handleMenuDismissed}
+					title="Opciones de la playlist"
+					actions={[
+						{
+							key: "invite",
+							label: "Invitar colaboradores",
+							Icon: UserGroupIcon,
+							onPress: () => {
+								pendingMenuActionRef.current = "invite";
+							},
+						},
+						{
+							key: "edit",
+							label: "Editar playlist",
+							Icon: PencilLineIcon,
+							onPress: () => {
+								pendingMenuActionRef.current = "edit";
+							},
+						},
+						{
+							key: "delete",
+							label: "Borrar playlist",
+							Icon: TrashIcon,
+							destructive: true,
+							onPress: () => {
+								pendingMenuActionRef.current = "delete";
+							},
+						},
+					]}
+				/>
+			) : null}
+
+			<PlaylistEditSheet
+				key={editSession}
+				open={editOpen}
+				onClose={() => setEditOpen(false)}
+				initialName={playlist.name}
+				initialDescription={playlist.description ?? ""}
+				onSave={saveEdit}
+			/>
 
 			<StatusBar style="light" />
 		</View>

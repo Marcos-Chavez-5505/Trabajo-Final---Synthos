@@ -58,6 +58,27 @@ export const withAlpha = (hex, alpha) => {
 	return `rgba(${red},${green},${blue},${alpha})`;
 };
 
+// Mezcla opaca de dos colores: `ratio` es la proporción de `overlay`. Sirve
+// para "apagar" un color sólido (ej. un botón deshabilitado) sin aplicar
+// opacidad al componente, que dejaría ver el fondo a través.
+export const mix = (base, overlay, ratio) => {
+	const channels = (hex) =>
+		hex
+			.replace("#", "")
+			.match(/.{2}/g)
+			.map((channel) => parseInt(channel, 16));
+	const from = channels(base);
+	const to = channels(overlay);
+
+	return `#${to
+		.map((channel, index) =>
+			Math.round(from[index] + (channel - from[index]) * ratio)
+				.toString(16)
+				.padStart(2, "0"),
+		)
+		.join("")}`;
+};
+
 // ── Barra de navegación del sistema (Android) ──────────────────────────────
 // `expo-navigation-bar` nombra el estilo por el color del CONTENIDO, no por el
 // del fondo: 'light' = íconos claros (se leen sobre fondo oscuro), 'dark' =

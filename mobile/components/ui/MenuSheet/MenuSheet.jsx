@@ -36,6 +36,7 @@ import { MENU_SHEET_STYLES as styles } from "./MenuSheet.styles";
  *   onPress?: () => void,
  *   destructive?: boolean,
  *   disabled?: boolean,
+ *   selected?: boolean,
  *   accessibilityLabel?: string,
  *   accessibilityHint?: string,
  * }>} [props.actions]
@@ -174,6 +175,7 @@ export default function MenuSheet({
 									disabled={isDisabled}
 									style={({ pressed }) => [
 										styles.action,
+										action.selected && styles.actionSelected,
 										pressed &&
 											!isDisabled &&
 											(action.destructive
@@ -186,7 +188,10 @@ export default function MenuSheet({
 										action.accessibilityLabel ?? action.label
 									}
 									accessibilityHint={action.accessibilityHint}
-									accessibilityState={{ disabled: isDisabled }}
+									accessibilityState={{
+										disabled: isDisabled,
+										selected: Boolean(action.selected),
+									}}
 								>
 									{Icon ? (
 										<View style={styles.icon}>

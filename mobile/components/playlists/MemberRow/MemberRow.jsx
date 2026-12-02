@@ -1,14 +1,19 @@
+import { useRef, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import {
 	Avatar,
 	AvatarFallback,
 	AvatarImage,
 } from "../../ui/Avatar/Avatar";
+import MenuSheet from "../../ui/MenuSheet";
+import { EllipsisIcon, GavelIcon } from "../../icons";
+import { colors, spacing } from "../../../theme";
 import { MEMBER_ROW_STYLES as styles } from "./MemberRow.styles";
 
 /**
- * Participante de una playlist colaborativa. El botón "Echar" solo aparece
- * para el creador y nunca sobre su propia fila (lo decide quien lo usa).
+ * Participante de una playlist colaborativa. El menú de expulsión solo aparece
+ * para quien administra y nunca sobre la fila del creador (lo decide quien lo
+ * usa). Para el resto, la fila es solo informativa.
  */
 export default function MemberRow({
 	member,
@@ -16,6 +21,18 @@ export default function MemberRow({
 	onRemove,
 	onPress,
 }) {
+	const [menuOpen, setMenuOpen] = useState(false);
+	const pendingRemoveRef = useRef(false);
+
+	// Cerrar el menú antes de pedir la confirmación evita superponer el sheet
+	// con el Alert nativo de la pantalla.
+	function handleDismissed() {
+		if (!pendingRemoveRef.current) return;
+
+		pendingRemoveRef.current = false;
+		onRemove?.();
+	}
+
 	return (
 		<View style={styles.row}>
 			<Pressable
@@ -43,14 +60,34 @@ export default function MemberRow({
 
 			{canRemove ? (
 				<Pressable
-					onPress={onRemove}
-					style={({ pressed }) => [styles.remove, pressed && styles.pressed]}
+					onPress={() => setMenuOpen(true)}
+					style={({ pressed }) => [styles.menuButton, pressed && styles.pressed]}
 					accessibilityRole="button"
-					accessibilityLabel={`Sacar a ${member.username} de la playlist`}
-					hitSlop={6}
+					accessibilityLabel={`Opciones de ${member.username}`}
+					hitSlop={spacing.sm}
 				>
-					<Text style={styles.removeText}>Echar</Text>
+					<EllipsisIcon size={20} color={colors.textPrimary} />
 				</Pressable>
+			) : null}
+
+			{canRemove ? (
+				<MenuSheet
+					open={menuOpen}
+					onClose={() => setMenuOpen(false)}
+					onDismissed={handleDismissed}
+					title={member.username}
+					actions={[
+						{
+							key: "remove",
+							label: "Expulsar de la playlist",
+							Icon: GavelIcon,
+							destructive: true,
+							onPress: () => {
+								pendingRemoveRef.current = true;
+							},
+						},
+					]}
+				/>
 			) : null}
 		</View>
 	);

@@ -8,7 +8,7 @@ import {
 } from "../../ui/BottomSheet/BottomSheet";
 import MemberRow from "../MemberRow/MemberRow";
 import InviteRow from "../InviteRow/InviteRow";
-import { CloseIcon, GlobeIcon, SearchIcon } from "../../icons";
+import { CloseIcon, SearchIcon, UserGroupIcon } from "../../icons";
 import { colors } from "../../../theme";
 import { showActionError } from "../../../lib/toastMessages";
 import { INVITE_USER_SHEET_STYLES as styles } from "./InviteUserSheet.styles";
@@ -37,7 +37,7 @@ export default function InviteUserSheet({
 	invitations = [],
 	canManageMembers = true,
 	onRemoveMember,
-	visibilityLabel = "Public Playlist",
+	playlistName = null,
 	title = "Colaboradores",
 	description,
 	inviteTitle = "Invitar colaboradores",
@@ -71,7 +71,7 @@ export default function InviteUserSheet({
 	}, [open]);
 
 	useEffect(() => {
-		if (!open || !canSearch) return undefined;
+		if (!open || !canManageMembers || !canSearch) return undefined;
 
 		const controller = new AbortController();
 		let active = true;
@@ -89,7 +89,7 @@ export default function InviteUserSheet({
 			active = false;
 			controller.abort();
 		};
-	}, [open, canSearch, debouncedQuery, requestKey, searchVersion]);
+	}, [open, canManageMembers, canSearch, debouncedQuery, requestKey, searchVersion]);
 
 	const isSettled = trimmedQuery === debouncedQuery;
 	const isCurrent = response.key === requestKey;
@@ -163,10 +163,14 @@ export default function InviteUserSheet({
 			>
 				{/* Cabecera */}
 				<View style={styles.header}>
-					<View style={styles.visibility}>
-						<GlobeIcon size={18} color={colors.textMuted} />
-						<Text style={styles.visibilityText}>{visibilityLabel}</Text>
-					</View>
+					{playlistName ? (
+						<View style={styles.visibility}>
+							<UserGroupIcon size={18} color={colors.textMuted} />
+							<Text style={styles.visibilityText} numberOfLines={1}>
+								{playlistName}
+							</Text>
+						</View>
+					) : null}
 					<Text style={styles.title}>{title}</Text>
 					<Pressable
 						onPress={() => sheetRef.current?.dismiss()}
@@ -181,64 +185,72 @@ export default function InviteUserSheet({
 
 				{/* Integrantes */}
 				<View style={styles.section}>
-					{members.map((member) => (
-						<MemberRow
-							key={member.id}
-							member={member}
-							canRemove={canManageMembers && member.role !== "creator"}
-							onRemove={() => onRemoveMember?.(member)}
-						/>
-					))}
-				</View>
-
-				{/* Invitar */}
-				<View style={styles.section}>
-					<Text style={styles.sectionTitle}>{inviteTitle}</Text>
-
-					<View style={styles.searchWrapper}>
-						<SearchIcon size={18} color={colors.textMuted} />
-						<BottomSheetInput
-							value={query}
-							onChangeText={setQuery}
-							placeholder={placeholder}
-							autoCapitalize="none"
-							autoCorrect={false}
-							accessibilityLabel="Buscar personas"
-							style={styles.searchInput}
-						/>
-						{isLoading ? (
-							<ActivityIndicator size="small" color={colors.textMuted} />
-						) : null}
-						{query ? (
-							<Pressable
-								onPress={clearQuery}
-								style={({ pressed }) => [pressed && styles.pressed]}
-								accessibilityRole="button"
-								accessibilityLabel="Borrar búsqueda"
-								hitSlop={8}
-							>
-								<CloseIcon size={16} color={colors.textMuted} />
-							</Pressable>
-						) : null}
-					</View>
-
-					{rows.length > 0 ? (
-						<View style={styles.results}>
-							{rows.map((person) => (
-								<InviteRow
-									key={person.id}
-									person={person}
-									status={invitationStatusById.get(person.id)}
-									pending={pendingId === person.id}
-									disabled={pendingId !== null}
-									onInvite={() => handleSelect(person)}
-								/>
-							))}
-						</View>
+					{members.length > 0 ? (
+						members.map((member) => (
+							<MemberRow
+								key={member.id}
+								member={member}
+								canRemove={canManageMembers && member.role !== "creator"}
+								onRemove={() => onRemoveMember?.(member)}
+							/>
+						))
 					) : (
-						<Text style={styles.message}>{emptyMessage}</Text>
+						<Text style={styles.message}>
+							Todavía no hay más integrantes en la playlist.
+						</Text>
 					)}
 				</View>
+
+				{/* Invitar: solo para quien administra la playlist. */}
+				{canManageMembers ? (
+					<View style={styles.section}>
+						<Text style={styles.sectionTitle}>{inviteTitle}</Text>
+
+						<View style={styles.searchWrapper}>
+							<SearchIcon size={18} color={colors.textMuted} />
+							<BottomSheetInput
+								value={query}
+								onChangeText={setQuery}
+								placeholder={placeholder}
+								autoCapitalize="none"
+								autoCorrect={false}
+								accessibilityLabel="Buscar personas"
+								style={styles.searchInput}
+							/>
+							{isLoading ? (
+								<ActivityIndicator size="small" color={colors.textMuted} />
+							) : null}
+							{query ? (
+								<Pressable
+									onPress={clearQuery}
+									style={({ pressed }) => [pressed && styles.pressed]}
+									accessibilityRole="button"
+									accessibilityLabel="Borrar búsqueda"
+									hitSlop={8}
+								>
+									<CloseIcon size={16} color={colors.textMuted} />
+								</Pressable>
+							) : null}
+						</View>
+
+						{rows.length > 0 ? (
+							<View style={styles.results}>
+								{rows.map((person) => (
+									<InviteRow
+										key={person.id}
+										person={person}
+										status={invitationStatusById.get(person.id)}
+										pending={pendingId === person.id}
+										disabled={pendingId !== null}
+										onInvite={() => handleSelect(person)}
+									/>
+								))}
+							</View>
+						) : (
+							<Text style={styles.message}>{emptyMessage}</Text>
+						)}
+					</View>
+				) : null}
 			</BottomSheetScrollContent>
 		</BottomSheetModal>
 	);

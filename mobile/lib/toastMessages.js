@@ -92,6 +92,7 @@ const CATALOG = {
 		success: "Sala cerrada",
 	},
 	"room:kick": { title: TOAST_TITLES.roomKick },
+	"room:code:copy": { success: "Código copiado" },
 
 	// Perfil
 	"profile:save": {
@@ -174,6 +175,31 @@ export function showActionError(cause, key, { retry } = {}) {
 export function showSuccess(key) {
 	const entry = CATALOG[key] ?? {};
 	return toast.success(entry.success ?? "Listo", { id: `success:${key}` });
+}
+
+/**
+ * Confirmación de que la persona salió de la sala. La anfitriona, al salir,
+ * además la cierra para el resto (`roomLeft.host`).
+ *
+ * @param {boolean} isHost
+ * @param {boolean} isPrivate
+ */
+export function showRoomLeft(isHost, isPrivate) {
+	const copy =
+		TOAST_COPY.roomLeft[isHost ? "host" : isPrivate ? "private" : "public"];
+
+	return toast.success(copy.title, {
+		id: "room:left",
+		description: copy.description,
+	});
+}
+
+/** Confirmación de que la anfitriona expulsó a alguien de la sala. */
+export function showRoomMemberKicked(username) {
+	return toast.success("Sacaste a un participante", {
+		id: "room:member-kicked",
+		description: `${username || "El participante"} ya no está en la sala.`,
+	});
 }
 
 /**

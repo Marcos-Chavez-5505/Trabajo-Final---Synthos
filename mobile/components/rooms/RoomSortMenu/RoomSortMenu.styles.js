@@ -16,7 +16,7 @@ export const ROOM_SORT_MENU_STYLES = StyleSheet.create({
 		marginBottom: spacing.md,
 	},
 	label: {
-		...text.medium,
+		...text.regular,
 		color: colors.textMuted,
 	},
 	trigger: {
@@ -25,7 +25,7 @@ export const ROOM_SORT_MENU_STYLES = StyleSheet.create({
 		gap: spacing.xs,
 		maxWidth: "100%",
 		paddingHorizontal: spacing.md,
-		paddingVertical: spacing.xs,
+		paddingVertical: spacing.sm,
 		borderRadius: radius.full,
 		backgroundColor: colors.volume,
 	},
@@ -33,7 +33,7 @@ export const ROOM_SORT_MENU_STYLES = StyleSheet.create({
 		opacity: opacity.muted,
 	},
 	triggerText: {
-		...text.medium,
+		...text.regular,
 		color: colors.textPrimary,
 		flexShrink: 1,
 	},

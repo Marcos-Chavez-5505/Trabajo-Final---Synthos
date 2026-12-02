@@ -228,8 +228,7 @@ export default function CreateRoomScreen() {
 						))}
 
 						<Text style={styles.hint}>
-							Cupo máximo: 10 personas. Lo define el servidor, no se puede
-							cambiar.
+							Cupo máximo: 10 personas
 						</Text>
 
 						{error ? <Text style={styles.error}>{error}</Text> : null}
