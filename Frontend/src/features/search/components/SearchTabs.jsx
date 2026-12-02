@@ -43,6 +43,7 @@ export default function SearchTabs() {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const query = searchParams.get('q') ?? ''
+  const page = searchParams.get('page') ?? '1'
   const tipoParam = searchParams.get('tipo')
   const tipo = tipoParam === 'albumes' || tipoParam === 'personas' ? tipoParam : 'canciones'
   const filtroParam = searchParams.get('filtro')
@@ -84,7 +85,9 @@ export default function SearchTabs() {
       <h1 className="text-foreground Header3 mb-1">{title}</h1>
       <p className="text-muted-foreground TextMedium">{subtitle}</p>
 
-      <Tabs value={activeValue} onValueChange={handleTabChange} className="mt-4">
+      {/* Al cambiar de página la fila se remonta: la píldora nace en su lugar
+          y no hereda como animación el salto de scroll del listado. */}
+      <Tabs key={page} value={activeValue} onValueChange={handleTabChange} className="mt-4">
         <TabsList aria-label="Parámetros de búsqueda" wrapperClassName="w-auto">
           {TABS.map((tab) => (
             <TabsTrigger key={tab.key} value={tab.key}>
