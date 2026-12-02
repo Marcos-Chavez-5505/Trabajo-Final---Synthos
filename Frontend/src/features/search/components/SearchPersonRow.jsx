@@ -48,25 +48,33 @@ export default function SearchPersonRow({ person }) {
     }
   }
 
+  // Relación mutua: la sigo (estado local) y esa persona ya me sigue (payload).
+  const isMutual = following && Boolean(person.followsMe)
+  // El copy del botón ya comunica el resto de los casos; el punto solo marca
+  // el mutuo. "Seguir de vuelta" usa el mismo estilo que "Seguir".
+  const followLabel = following ? 'Siguiendo' : person.followsMe ? 'Seguir de vuelta' : 'Seguir'
+
   return (
     <UserRow
       person={person}
+      nameAdornment={
+        isMutual ? (
+          <span className="TextMedium text-muted-foreground inline-flex shrink-0 items-center gap-1.5">
+            <span aria-hidden="true" className="Fucsia h-1.5 w-1.5 shrink-0 rounded-full" />
+            <span className="whitespace-nowrap">Te sigue</span>
+          </span>
+        ) : null
+      }
       action={
         canFollow ? (
-          <div className="flex shrink-0 flex-col items-end gap-1">
-            <FollowButton
-              canFollow={canFollow}
-              isFollowing={following}
-              onToggle={toggle}
-              pending={pending}
-              className=""
-            />
-            {/* Sentido inverso: esa persona ya me sigue. Es dato del payload,
-                no del estado local (seguirla a ella no cambia esto). */}
-            {person.followsMe ? (
-              <span className="TextTiny Volume rounded px-2 py-0.5">Te sigue</span>
-            ) : null}
-          </div>
+          <FollowButton
+            canFollow={canFollow}
+            isFollowing={following}
+            onToggle={toggle}
+            pending={pending}
+            label={followLabel}
+            className="shrink-0"
+          />
         ) : null
       }
     />

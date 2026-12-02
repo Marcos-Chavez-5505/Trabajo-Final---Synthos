@@ -1,15 +1,19 @@
-import { Link, useSearchParams } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import {
   SONG_SEARCH_FILTERS,
   SONG_SEARCH_FILTER_LABELS,
   DEFAULT_SONG_SEARCH_FILTER,
 } from '@synthos/shared'
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 
 /**
  * Única fila de píldoras de /buscar. Los cuatro primeros chips son los
  * parámetros de la búsqueda de canciones; "Álbumes" y "Personas" son las dos
  * búsquedas que ya existían. Todo vive en la URL, así que el enlace es
  * compartible y el botón "atrás" funciona entre chips.
+ *
+ * Las píldoras reutilizan el mismo componente que /playlists (Tabs). El valor
+ * seleccionado se deriva de la URL y cada cambio navega a la URL del chip.
  */
 const SONG_TABS = SONG_SEARCH_FILTERS.map((key) => ({
   key,
@@ -36,8 +40,10 @@ const SUBTITLES = {
 }
 
 export default function SearchTabs() {
+  const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const query = searchParams.get('q') ?? ''
+  const page = searchParams.get('page') ?? '1'
   const tipoParam = searchParams.get('tipo')
   const tipo = tipoParam === 'albumes' || tipoParam === 'personas' ? tipoParam : 'canciones'
   const filtroParam = searchParams.get('filtro')
@@ -57,10 +63,14 @@ export default function SearchTabs() {
     return `/buscar?${params.toString()}`
   }
 
-  const isActive = (tab) =>
-    tab.tipo === 'canciones'
-      ? tipo === 'canciones' && tab.key === filtro
-      : tipo === tab.tipo
+  // Una sola píldora activa: el filtro de canciones o el tipo de recurso.
+  const activeValue = tipo === 'canciones' ? filtro : tipo
+
+  function handleTabChange(key) {
+    const tab = TABS.find((item) => item.key === key)
+
+    if (tab) navigate(href(tab))
+  }
 
   const title =
     tipo === 'albumes'
@@ -75,25 +85,17 @@ export default function SearchTabs() {
       <h1 className="text-foreground Header3 mb-1">{title}</h1>
       <p className="text-muted-foreground TextMedium">{subtitle}</p>
 
-      <nav
-        className="mt-4 flex flex-nowrap gap-2 overflow-x-auto"
-        aria-label="Parámetros de búsqueda"
-      >
-        {TABS.map((tab) => (
-          <Link
-            key={tab.key}
-            to={href(tab)}
-            aria-current={isActive(tab) ? 'page' : undefined}
-            className={
-              isActive(tab)
-                ? 'shrink-0 rounded-full px-4 py-1.5 Fucsia Button'
-                : 'shrink-0 rounded-full px-4 py-1.5 TextRegluar Volume opacity-70 hover:opacity-100'
-            }
-          >
-            {tab.label}
-          </Link>
-        ))}
-      </nav>
+      {/* Al cambiar de página la fila se remonta: la píldora nace en su lugar
+          y no hereda como animación el salto de scroll del listado. */}
+      <Tabs key={page} value={activeValue} onValueChange={handleTabChange} className="mt-4">
+        <TabsList aria-label="Parámetros de búsqueda" wrapperClassName="w-auto">
+          {TABS.map((tab) => (
+            <TabsTrigger key={tab.key} value={tab.key}>
+              {tab.label}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+      </Tabs>
     </header>
   )
 }
