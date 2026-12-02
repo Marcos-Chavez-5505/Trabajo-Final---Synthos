@@ -3,8 +3,8 @@ import { toastMessages } from '@/lib/toastMessages.js'
 
 /**
  * Formulario de creación de playlist. Se muestra dentro del popover de
- * `/playlists`; la edición del detalle es inline con los mismos campos y copy,
- * para que el copy y la validación no se dupliquen.
+ * `/playlists`; la edición de una playlist vive en su propio diálogo
+ * (`PlaylistEdit`).
  *
  * Presentacional con la lógica del submit: el service lo llama quien lo usa
  * (AGENTS.md, regla 5).

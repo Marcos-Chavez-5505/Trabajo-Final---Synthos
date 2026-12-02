@@ -135,6 +135,24 @@ export const toastMessages = {
     })
   },
 
+  roomCodeCopied() {
+    toast.add({
+      id: "room-code-copied",
+      type: "success",
+      title: "Código copiado",
+      description: "Compartilo para que se sumen a la sala.",
+    })
+  },
+
+  roomCodeCopyError(code) {
+    toast.add({
+      id: "room-code-copy-error",
+      type: "error",
+      title: "No se pudo copiar el código",
+      description: `Copialo a mano: ${code}`,
+    })
+  },
+
   roomMemberKicked(username) {
     toast.add({
       id: "room-member-kicked",
