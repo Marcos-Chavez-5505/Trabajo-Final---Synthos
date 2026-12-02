@@ -131,24 +131,73 @@ export function moodFromExpressions(expressions) {
 		.reduce((best, current) => (current[1] > best[1] ? current : best), [
 			'neutral',
 			0,
-		])
+		]);
 
 	return {
-		mood: confidence >= CONFIDENCE_THRESHOLD ? EXPRESSION_TO_MOOD[expression] : 'neutral',
+		mood:
+			confidence >= CONFIDENCE_THRESHOLD
+				? EXPRESSION_TO_MOOD[expression]
+				: 'neutral',
 		expression,
 		confidence,
-	}
+	};
+}
+
+/**
+ * Normaliza el box de la detección. Según la versión de face-api, el box puede
+ * venir en `detection.box` o en `detection.detection.box`.
+ */
+function normalizeBox(detection) {
+	const rawBox = detection?.box ?? detection?.detection?.box ?? null;
+
+	if (!rawBox) return null;
+
+	return {
+		x: rawBox.x,
+		y: rawBox.y,
+		width: rawBox.width,
+		height: rawBox.height,
+	};
+}
+
+/**
+ * Detecta solo la cara (sin expresiones) y devuelve su box. Es la detección
+ * rápida que se corre al tocar "Analizar" para mostrar el recuadro al instante,
+ * antes de que termine el análisis completo de expresiones.
+ *
+ * @param {HTMLVideoElement} video
+ * @param {number} [inputSize]
+ * @returns {Promise<{x:number, y:number, width:number, height:number}|null>}
+ */
+export async function detectFaceBox(video, inputSize = 320) {
+	const faceapi = await loadModels();
+
+	const detection = await faceapi.detectSingleFace(
+		video,
+		new faceapi.TinyFaceDetectorOptions({ inputSize }),
+	);
+
+	return normalizeBox(detection);
 }
 
 /**
  * Analiza un frame de video y devuelve el estado de ánimo.
  *
+ * `box` son las coordenadas de la cara en el frame, en píxeles del video. El
+ * llamador las escala al tamaño renderizado para dibujar un recuadro sobre la
+ * cara detectada (feedback de "te escaneé"). No se usa para decidir la emoción.
+ *
  * @param {HTMLVideoElement} video Video ya reproduciendo.
  * @param {number} [inputSize] Tamaño de entrada del detector. El default
  *   (320) es lo que face-api espera para el tiny y mantiene el análisis barato.
- * @returns {Promise<{mood: string|null, expression: string|null,
- *   confidence: number, hasFace: boolean}>} `mood` es `null` cuando no hay rostro;
- *   `hasFace` distingue ese caso del de "rostro pero sin confianza".
+ * @returns {Promise<{
+ *   mood: string|null,
+ *   expression: string|null,
+ *   confidence: number,
+ *   hasFace: boolean,
+ *   box: {x:number, y:number, width:number, height:number}|null,
+ * }>} `mood` es `null` cuando no hay rostro; `hasFace` distingue ese caso del
+ *   de "rostro pero sin confianza".
  */
 export async function detectMood(video, inputSize = 320) {
 	const faceapi = await loadModels();
@@ -158,10 +207,24 @@ export async function detectMood(video, inputSize = 320) {
 		.withFaceExpressions();
 
 	if (!detection) {
-		return { mood: null, expression: null, confidence: 0, hasFace: false };
+		return {
+			mood: null,
+			expression: null,
+			confidence: 0,
+			hasFace: false,
+			box: null,
+		};
 	}
 
-	const { mood, expression, confidence } = moodFromExpressions(detection.expressions)
+	const { mood, expression, confidence } = moodFromExpressions(
+		detection.expressions,
+	);
 
-	return { mood, expression, confidence, hasFace: true };
+	return {
+		mood,
+		expression,
+		confidence,
+		hasFace: true,
+		box: normalizeBox(detection),
+	};
 }
