@@ -318,7 +318,7 @@ const ROOM_INCLUDE = {
 						include: {
 							artist: true,
 							songArtists: true,
-							songGenres: true,
+							songGenres: { include: { genre: true } },
 							songMoods: true,
 						},
 					},
@@ -475,7 +475,7 @@ async function joinRoom(userId, { code }) {
 								include: {
 									artist: true,
 									songArtists: true,
-									songGenres: true,
+									songGenres: { include: { genre: true } },
 									songMoods: true,
 								},
 							},
