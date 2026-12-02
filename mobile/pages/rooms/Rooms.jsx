@@ -14,7 +14,7 @@ import {
 import RoomCard from "../../components/cards/RoomCard/RoomCard";
 import TopBar from "../../components/layout/TopBar/TopBar";
 import RoomSortMenu from "../../components/rooms/RoomSortMenu/RoomSortMenu";
-import { HeadphonesIcon } from "../../components/icons";
+import { CloseIcon, HeadphonesIcon } from "../../components/icons";
 import { ROOMS_STYLES as styles } from "./Rooms.styles";
 import { colors } from "../../theme";
 import { showActionError } from "../../lib/toastMessages";
@@ -153,18 +153,20 @@ function RoomsContent({ input, setInput, retry }) {
 					<>
 						<View style={styles.header}>
 							<Text style={styles.title}>Salas</Text>
-							<Text style={styles.subtitle}>
-								Salas de escucha compartida. Buscá por nombre de sala o por el
-								nombre de quien la anfitriona.
-							</Text>
 						</View>
 
-						<Pressable
-							style={styles.createButton}
-							onPress={() => navigation.navigate("CreateRoom")}
-						>
-							<Text style={styles.createButtonText}>Crear sala</Text>
-						</Pressable>
+						{currentRoom ? (
+							<Pressable
+								style={styles.createButton}
+								onPress={() =>
+									navigation.navigate("RoomDetail", { id: currentRoom.id })
+								}
+								accessibilityRole="button"
+								accessibilityLabel="Ir a mi sala"
+							>
+								<Text style={styles.createButtonText}>Ir a mi sala</Text>
+							</Pressable>
+						) : null}
 
 						<View style={styles.searchWrapper}>
 							<TextInput
@@ -192,6 +194,35 @@ function RoomsContent({ input, setInput, retry }) {
 					)
 				}
 			/>
+
+			<Pressable
+				style={[
+					styles.createButton,
+					styles.floatingCreateButton,
+					currentRoom && styles.createButtonDisabled,
+				]}
+				onPress={() => navigation.navigate("CreateRoom")}
+				disabled={Boolean(currentRoom)}
+				accessibilityRole="button"
+				accessibilityState={{ disabled: Boolean(currentRoom) }}
+				accessibilityLabel="Crear sala"
+			>
+				<View style={styles.floatingCreateIcon}>
+					<CloseIcon
+						size={20}
+						color={currentRoom ? colors.textMuted : colors.textPrimary}
+					/>
+				</View>
+				<Text
+					style={[
+						styles.createButtonText,
+						styles.floatingCreateButtonText,
+						currentRoom && styles.createButtonTextDisabled,
+					]}
+				>
+					Crear sala
+				</Text>
+			</Pressable>
 
 			<StatusBar style="light" />
 		</View>

@@ -16,6 +16,7 @@ export const INVITE_USER_SHEET_STYLES = StyleSheet.create({
 	visibilityText: {
 		...text.medium,
 		color: colors.textMuted,
+		flexShrink: 1,
 	},
 	title: {
 		...text.header3,

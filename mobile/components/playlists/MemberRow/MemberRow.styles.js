@@ -1,7 +1,6 @@
 import { StyleSheet } from "react-native";
 import {
 	colors,
-	fontWeight,
 	radius,
 	shadows,
 	spacing,
@@ -36,16 +35,11 @@ export const MEMBER_ROW_STYLES = StyleSheet.create({
 		...text.tiny,
 		color: colors.textMuted,
 	},
-	remove: {
-		paddingHorizontal: 8,
-		paddingVertical: 4,
+	menuButton: {
+		paddingHorizontal: spacing.xs,
+		paddingVertical: spacing.xs,
 	},
 	pressed: {
 		opacity: 0.7,
-	},
-	removeText: {
-		...text.medium,
-		color: colors.textPrimary,
-		fontWeight: fontWeight.medium,
 	},
 });

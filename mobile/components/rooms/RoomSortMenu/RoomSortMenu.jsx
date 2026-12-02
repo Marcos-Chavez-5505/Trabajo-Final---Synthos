@@ -71,11 +71,11 @@ export default function RoomSortMenu({ sort, order, onChange }) {
 				open={open}
 				onClose={() => setOpen(false)}
 				title="Ordenar salas"
-				description={`Actual: ${label}`}
 				actions={SORT_OPTIONS.map((option) => ({
 					key: `${option.sort}-${option.order}`,
 					label: option.label,
 					Icon: option.Icon,
+					selected: option.sort === sort && option.order === order,
 					onPress: () => handleSelect(option),
 				}))}
 			/>

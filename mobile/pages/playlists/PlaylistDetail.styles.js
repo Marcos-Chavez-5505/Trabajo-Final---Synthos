@@ -60,11 +60,6 @@ export const PLAYLIST_DETAIL_STYLES = StyleSheet.create({
 		flexShrink: 1,
 		lineHeight: 38,
 	},
-	pencil: {
-		padding: 4,
-		marginTop: 2,
-		opacity: 0.5,
-	},
 	metaRow: {
 		flexDirection: "row",
 		alignItems: "center",
@@ -99,6 +94,14 @@ export const PLAYLIST_DETAIL_STYLES = StyleSheet.create({
 		alignItems: "center",
 		justifyContent: "center",
 	},
+	menuButton: {
+		width: 40,
+		height: 40,
+		borderRadius: radius.full,
+		backgroundColor: colors.volume,
+		alignItems: "center",
+		justifyContent: "center",
+	},
 	inviteButton: {
 		width: 36,
 		height: 36,
@@ -110,59 +113,6 @@ export const PLAYLIST_DETAIL_STYLES = StyleSheet.create({
 	inviteButtonText: {
 		...text.regular,
 		color: colors.textPrimary,
-	},
-	deleteButton: {
-		flexDirection: "row",
-		alignItems: "center",
-		gap: spacing.xs,
-		backgroundColor: colors.volume,
-		borderRadius: 8,
-		paddingHorizontal: spacing.md,
-		paddingVertical: spacing.sm,
-	},
-	deleteText: {
-		...text.medium,
-		color: colors.textPrimary,
-	},
-	editBlock: {
-		width: "100%",
-		gap: spacing.sm,
-	},
-	nameInput: {
-		backgroundColor: colors.volume,
-		borderRadius: 8,
-		paddingHorizontal: spacing.sm,
-		paddingVertical: spacing.xs,
-		color: colors.textPrimary,
-		...text.header4,
-	},
-	descriptionInput: {
-		backgroundColor: colors.volume,
-		borderRadius: 8,
-		paddingHorizontal: spacing.sm,
-		paddingVertical: spacing.sm,
-		minHeight: 72,
-		textAlignVertical: "top",
-		color: colors.textPrimary,
-		...text.regular,
-	},
-	formError: {
-		...text.medium,
-		color: colors.red,
-		backgroundColor: colors.dangerBg,
-		borderRadius: 8,
-		paddingHorizontal: spacing.md,
-		paddingVertical: spacing.sm,
-	},
-	editButtons: {
-		flexDirection: "row",
-		gap: spacing.sm,
-	},
-	primaryButton: {
-		backgroundColor: colors.fucsia,
-		borderRadius: 8,
-		paddingHorizontal: spacing.lg,
-		paddingVertical: spacing.sm,
 	},
 	secondaryButton: {
 		backgroundColor: colors.volume,
@@ -231,16 +181,6 @@ export const PLAYLIST_DETAIL_STYLES = StyleSheet.create({
 		color: colors.textMuted,
 		marginHorizontal: spacing.lg,
 		marginTop: spacing.md,
-	},
-	membersSection: {
-		marginHorizontal: spacing.lg,
-		marginTop: spacing.xl,
-		gap: spacing.sm,
-	},
-	sectionTitle: {
-		...text.header4,
-		color: colors.textPrimary,
-		marginBottom: spacing.xs,
 	},
 	error: {
 		...text.medium,
