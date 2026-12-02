@@ -8,7 +8,14 @@
  * Devuelve `null` cuando no corresponde mostrarlo (sin sesión, o el perfil es
  * el propio), así que la pantalla no tiene que decidir nada.
  */
-export default function FollowButton({ canFollow, isFollowing, onToggle, pending, className = 'mt-6' }) {
+export default function FollowButton({
+  canFollow,
+  isFollowing,
+  onToggle,
+  pending,
+  className = 'mt-6',
+  label,
+}) {
   if (!canFollow) return null
 
   return (
@@ -28,7 +35,7 @@ export default function FollowButton({ canFollow, isFollowing, onToggle, pending
             : 'Fucsia Button rounded px-4 py-2 hover:brightness-110 disabled:opacity-60 disabled:hover:brightness-100'
         }
       >
-        {isFollowing ? 'Siguiendo' : 'Seguir'}
+        {label ?? (isFollowing ? 'Siguiendo' : 'Seguir')}
       </button>
     </div>
   )
