@@ -76,6 +76,12 @@ export const ChevronUpIcon = fromCatalog("expand");
 export const ChevronDownIcon = fromCatalog("collapse");
 export const ArrowLeftIcon = fromCatalog("left_arrow");
 export const ArrowRightIcon = fromCatalog("right_arrow");
+
+// Mismas flechas de orden que usa el frontend (RoomSortMenu).
+export const ArrowAZIcon = fromCatalog("arrow-down-a-z");
+export const ArrowZAIcon = fromCatalog("arrow-down-z-a");
+export const Arrow01Icon = fromCatalog("arrow-down-0-1");
+export const Arrow10Icon = fromCatalog("arrow-down-1-0");
 export const ShuffleIcon = fromCatalog("shuffle");
 export const RepeatIcon = fromCatalog("repeat");
 export const RepeatOneIcon = fromCatalog("repeat_only_one");
