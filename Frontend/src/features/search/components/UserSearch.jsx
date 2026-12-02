@@ -11,12 +11,14 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import MaskIcon from '@/components/ui/MaskIcon.jsx'
+import RemoveMemberDialog from '@/features/playlists/components/RemoveMemberDialog.jsx'
 import { motion, useReducedMotion } from 'motion/react'
 import closeIcon from '@synthos/shared/assets/icons/close.svg'
 import collapseIcon from '@synthos/shared/assets/icons/collapse.svg'
-import globeIcon from '@synthos/shared/assets/icons/globe.svg'
+import gavelIcon from '@synthos/shared/assets/icons/gavel.svg'
 import searchIcon from '@synthos/shared/assets/icons/search.svg'
-import trashIcon from '@synthos/shared/assets/icons/trash.svg'
+import userGroupIcon from '@synthos/shared/assets/icons/user_group.svg'
 
 const DEBOUNCE_MS = 300
 const MIN_QUERY = 2
@@ -30,40 +32,11 @@ const INVITATION_STATUS_LABEL = {
   rechazada: 'Rechazó',
 }
 
-// Los <img> no heredan currentColor: para teñir el SVG se usa la misma máscara
-// que el diálogo de eliminar playlist (`bg` + `mask-image`).
-const TRASH_ICON_MASK = {
-  maskImage: `url("${trashIcon}")`,
-  maskPosition: 'center',
-  maskRepeat: 'no-repeat',
-  maskSize: 'contain',
-  WebkitMaskImage: `url("${trashIcon}")`,
-  WebkitMaskPosition: 'center',
-  WebkitMaskRepeat: 'no-repeat',
-  WebkitMaskSize: 'contain',
-}
-
 /** Fila de un integrante actual: avatar, nombre + @usuario y rol a la derecha. */
-function MemberRow({ member, isViewer, canManage, onRemoveMember }) {
+function MemberRow({ member, isViewer, canManage, onRemove }) {
   const isCreator = member.role === 'creator'
   const canRemove = canManage && !isCreator
   const [menuOpen, setMenuOpen] = useState(false)
-  const [removing, setRemoving] = useState(false)
-
-  async function handleRemove() {
-    if (removing) return
-
-    setRemoving(true)
-
-    try {
-      await onRemoveMember?.(member)
-      setMenuOpen(false)
-    } catch (cause) {
-      toastMessages.playlistMemberRemoveError(cause)
-    } finally {
-      setRemoving(false)
-    }
-  }
 
   return (
     <li className="flex items-center gap-3 rounded px-4 py-2 hover:bg-(--ds-volume)">
@@ -107,16 +80,14 @@ function MemberRow({ member, isViewer, canManage, onRemoveMember }) {
           <PopoverContent align="end" className="w-52 gap-0 p-1">
             <button
               type="button"
-              disabled={removing}
-              onClick={handleRemove}
-              className="TextRegular flex w-full cursor-pointer items-center gap-2 rounded px-3 py-2 text-left text-destructive hover:bg-(--ds-volume) disabled:cursor-not-allowed disabled:opacity-50"
+              onClick={() => {
+                setMenuOpen(false)
+                onRemove(member)
+              }}
+              className="TextRegular flex w-full cursor-pointer items-center gap-2 rounded px-3 py-2 text-left text-destructive hover:bg-(--ds-volume)"
             >
-              <span
-                aria-hidden="true"
-                className="size-5 shrink-0 bg-destructive"
-                style={TRASH_ICON_MASK}
-              />
-              {removing ? 'Expulsando…' : 'Expulsar de la playlist'}
+              <MaskIcon src={gavelIcon} className="size-5 shrink-0" />
+              Expulsar de la playlist
             </button>
           </PopoverContent>
         </Popover>
@@ -199,7 +170,7 @@ function InviteRow({ id, person, status, active, pending, disabled, onInvite, on
  * @param {string|null} [props.userId] Persona que usa el buscador.
  * @param {boolean} [props.canManageMembers] Muestra el menú de cada colaborador.
  * @param {(member: object) => void|Promise<void>} [props.onRemoveMember]
- * @param {string} [props.visibilityLabel] Texto sobre el título (ej. "Public Playlist").
+ * @param {string|null} [props.playlistName] Nombre de la playlist sobre el título.
  * @param {string} [props.title]
  * @param {string} [props.description] Descripción accesible (no se ve).
  * @param {string} [props.inviteTitle]
@@ -215,7 +186,7 @@ export default function UserSearch({
   userId = null,
   canManageMembers = true,
   onRemoveMember,
-  visibilityLabel = 'Public Playlist',
+  playlistName = null,
   title = 'Colaboradores',
   description = 'Integrantes de la playlist e invitación de nuevas personas.',
   inviteTitle = 'Invitar colaboradores',
@@ -229,6 +200,8 @@ export default function UserSearch({
   const [response, setResponse] = useState({ key: null, items: [], error: null })
   const [pendingId, setPendingId] = useState(null)
   const [retryToken, setRetryToken] = useState(0)
+  const [removeTarget, setRemoveTarget] = useState(null)
+  const [removing, setRemoving] = useState(false)
 
   const trimmedQuery = query.trim()
   const hasMinChars = trimmedQuery.length >= MIN_QUERY
@@ -238,7 +211,7 @@ export default function UserSearch({
   const inputRef = useRef(null)
 
   useEffect(() => {
-    if (!open || !canSearch) return undefined
+    if (!open || !canManageMembers || !canSearch) return undefined
 
     const controller = new AbortController()
     let active = true
@@ -258,7 +231,7 @@ export default function UserSearch({
       controller.abort()
     }
 
-  }, [open, canSearch, debouncedQuery, requestKey, retryToken])
+  }, [open, canManageMembers, canSearch, debouncedQuery, requestKey, retryToken])
 
   const isSettled = trimmedQuery === debouncedQuery
   const isCurrent = response.key === requestKey
@@ -307,6 +280,7 @@ export default function UserSearch({
       setActiveIndex(0)
       setResponse({ key: null, items: [], error: null })
       setPendingId(null)
+      setRemoveTarget(null)
     }
   }
 
@@ -321,6 +295,24 @@ export default function UserSearch({
       toastMessages.playlistInviteError(cause)
     } finally {
       setPendingId(null)
+    }
+  }
+
+  // Expulsar pide confirmación (mismo diálogo que la lista de participantes).
+  async function handleConfirmRemove() {
+    const member = removeTarget
+
+    if (!member || removing) return
+
+    setRemoving(true)
+
+    try {
+      await onRemoveMember?.(member)
+    } catch (cause) {
+      toastMessages.playlistMemberRemoveError(cause)
+    } finally {
+      setRemoving(false)
+      setRemoveTarget(null)
     }
   }
 
@@ -363,10 +355,17 @@ export default function UserSearch({
       >
         {/* Cabecera */}
         <DialogHeader className="relative gap-0 px-8 pt-5 pb-3 text-left">
-          <p className="TextMedium flex items-center gap-2 text-muted-foreground">
-            <img src={globeIcon} alt="" aria-hidden="true" className="size-5 opacity-70" />
-            {visibilityLabel}
-          </p>
+          {playlistName && (
+            <p className="TextMedium flex items-center gap-2 text-muted-foreground">
+              <img
+                src={userGroupIcon}
+                alt=""
+                aria-hidden="true"
+                className="size-5 opacity-70"
+              />
+              {playlistName}
+            </p>
+          )}
           <DialogTitle className="Header3">{title}</DialogTitle>
           <DialogDescription className="sr-only">{description}</DialogDescription>
 
@@ -389,125 +388,137 @@ export default function UserSearch({
                 member={member}
                 isViewer={String(member.id) === String(userId)}
                 canManage={canManageMembers}
-                onRemoveMember={onRemoveMember}
+                onRemove={setRemoveTarget}
               />
             ))}
           </ul>
         </section>
 
-        {/* Invitar */}
-        <section aria-labelledby={`${listId}-invite`} className="border-t-1 border-(--ds-wall) pt-3 pb-5">
-          <h3 id={`${listId}-invite`} className="Header4 px-8">
-            {inviteTitle}
-          </h3>
+        {/* Invitar: solo para quien administra la playlist. */}
+        {canManageMembers && (
+          <section aria-labelledby={`${listId}-invite`} className="border-t-1 border-(--ds-wall) pt-3 pb-5">
+            <h3 id={`${listId}-invite`} className="Header4 px-8">
+              {inviteTitle}
+            </h3>
 
-          <div className="relative mx-8 mt-3">
-            <img
-              src={searchIcon}
-              alt=""
-              aria-hidden="true"
-              className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 opacity-70"
-            />
-            <input
-              ref={inputRef}
-              autoFocus
-              type="text"
-              role="combobox"
-              aria-expanded={expanded}
-              aria-controls={listId}
-              aria-activedescendant={rows.length > 0 ? `${listId}-${safeActiveIndex}` : undefined}
-              aria-label="Buscar personas"
-              value={query}
-              onChange={(event) => {
-                setQuery(event.target.value)
-                setActiveIndex(0)
-              }}
-              onKeyDown={handleKeyDown}
-              placeholder={placeholder}
-              className={cn(
-                'TextRegluar Placeholder h-10 w-full rounded-full bg-(--ds-shadow) pl-12 outline-none focus-visible:ring-1 focus-visible:ring-ring',
-                query ? 'pr-16' : 'pr-10'
+            <div className="relative mx-8 mt-3">
+              <img
+                src={searchIcon}
+                alt=""
+                aria-hidden="true"
+                className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 opacity-70"
+              />
+              <input
+                ref={inputRef}
+                autoFocus
+                type="text"
+                role="combobox"
+                aria-expanded={expanded}
+                aria-controls={listId}
+                aria-activedescendant={rows.length > 0 ? `${listId}-${safeActiveIndex}` : undefined}
+                aria-label="Buscar personas"
+                value={query}
+                onChange={(event) => {
+                  setQuery(event.target.value)
+                  setActiveIndex(0)
+                }}
+                onKeyDown={handleKeyDown}
+                placeholder={placeholder}
+                className={cn(
+                  'TextRegluar Placeholder h-10 w-full rounded-full bg-(--ds-shadow) pl-12 outline-none focus-visible:ring-1 focus-visible:ring-ring',
+                  query ? 'pr-16' : 'pr-10'
+                )}
+              />
+              {isLoading && (
+                <span
+                  role="status"
+                  aria-label="Buscando personas"
+                  className="pointer-events-none absolute top-1/2 right-11 -translate-y-1/2 text-muted-foreground"
+                >
+                  <span className="block size-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+                </span>
               )}
-            />
-            {isLoading && (
-              <span
-                role="status"
-                aria-label="Buscando personas"
-                className="pointer-events-none absolute top-1/2 right-11 -translate-y-1/2 text-muted-foreground"
-              >
-                <span className="block size-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
-              </span>
-            )}
 
-            {query && (
-              <button
-                type="button"
-                onClick={clearQuery}
-                aria-label="Borrar búsqueda"
-                className="absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer rounded-full p-1 opacity-70 hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-              >
-                <img src={closeIcon} alt="" aria-hidden="true" className="size-4" />
-              </button>
-            )}
-          </div>
-
-          <motion.div
-            initial={false}
-            animate={{ height: expanded ? 'auto' : COLLAPSED_HEIGHT }}
-            transition={
-              prefersReduced ? { duration: 0 } : { duration: 0.25, ease: 'easeInOut' }
-            }
-            className="overflow-hidden pr-4 pl-8"
-          >
-            <div className="pt-2">
-              {!expanded ? (
-                <p
-                  id={listId}
-                  className="TextMedium flex h-10 items-center justify-center px-6 text-center text-muted-foreground"
+              {query && (
+                <button
+                  type="button"
+                  onClick={clearQuery}
+                  aria-label="Borrar búsqueda"
+                  className="absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer rounded-full p-1 opacity-70 hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 >
-                  {emptyMessage}
-                </p>
-              ) : rows.length > 0 ? (
-                <ul
-                  id={listId}
-                  role="listbox"
-                  aria-label="Resultados de usuarios"
-                  className="ArrowScroll h-44 overflow-y-auto pr-2"
-                >
-                  {rows.map((person, index) => (
-                    <InviteRow
-                      key={person.id}
-                      id={`${listId}-${index}`}
-                      person={person}
-                      status={invitationStatusById.get(person.id)}
-                      active={index === safeActiveIndex}
-                      pending={pendingId === person.id}
-                      disabled={pendingId !== null}
-                      onInvite={() => handleSelect(person)}
-                      onHover={() => setActiveIndex(index)}
-                    />
-                  ))}
-                </ul>
-              ) : (
-                <div
-                  id={listId}
-                  className="TextMedium flex h-44 flex-col items-center justify-center gap-2 px-6 text-center text-muted-foreground"
-                >
-                  <span>{emptyMessage}</span>
-                  {searchError && (
-                    <button
-                      type="button"
-                      onClick={handleRetry}
-                      className="TextRegluar Volume rounded px-4 py-2"
-                    >
-                      Reintentar
-                    </button>
-                  )}
-                </div>
+                  <img src={closeIcon} alt="" aria-hidden="true" className="size-4" />
+                </button>
               )}
             </div>
-          </motion.div>
-        </section>
+
+            <motion.div
+              initial={false}
+              animate={{ height: expanded ? 'auto' : COLLAPSED_HEIGHT }}
+              transition={
+                prefersReduced ? { duration: 0 } : { duration: 0.25, ease: 'easeInOut' }
+              }
+              className="overflow-hidden pr-4 pl-8"
+            >
+              <div className="pt-2">
+                {!expanded ? (
+                  <p
+                    id={listId}
+                    className="TextMedium flex h-10 items-center justify-center px-6 text-center text-muted-foreground"
+                  >
+                    {emptyMessage}
+                  </p>
+                ) : rows.length > 0 ? (
+                  <ul
+                    id={listId}
+                    role="listbox"
+                    aria-label="Resultados de usuarios"
+                    className="ArrowScroll h-44 overflow-y-auto pr-2"
+                  >
+                    {rows.map((person, index) => (
+                      <InviteRow
+                        key={person.id}
+                        id={`${listId}-${index}`}
+                        person={person}
+                        status={invitationStatusById.get(person.id)}
+                        active={index === safeActiveIndex}
+                        pending={pendingId === person.id}
+                        disabled={pendingId !== null}
+                        onInvite={() => handleSelect(person)}
+                        onHover={() => setActiveIndex(index)}
+                      />
+                    ))}
+                  </ul>
+                ) : (
+                  <div
+                    id={listId}
+                    className="TextMedium flex h-44 flex-col items-center justify-center gap-2 px-6 text-center text-muted-foreground"
+                  >
+                    <span>{emptyMessage}</span>
+                    {searchError && (
+                      <button
+                        type="button"
+                        onClick={handleRetry}
+                        className="TextRegluar Volume rounded px-4 py-2"
+                      >
+                        Reintentar
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
+            </motion.div>
+          </section>
+        )}
+
+        <RemoveMemberDialog
+          open={Boolean(removeTarget)}
+          member={removeTarget}
+          busy={removing}
+          onOpenChange={(next) => {
+            if (!next && !removing) setRemoveTarget(null)
+          }}
+          onConfirm={handleConfirmRemove}
+        />
       </DialogContent>
     </Dialog>
   )

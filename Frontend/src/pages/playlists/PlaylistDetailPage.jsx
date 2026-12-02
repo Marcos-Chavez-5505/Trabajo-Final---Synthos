@@ -13,7 +13,6 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog.tsx'
-import Avatar from '@/components/ui/Avatar.jsx'
 import { toastMessages } from '@/lib/toastMessages.js'
 import { getSongById, resolvePlaylistCoverUrl } from '@synthos/shared'
 import {
@@ -551,8 +550,8 @@ export default function PlaylistDetailPage() {
     await handleInvited(result)
   }
 
-  // Quien llama decide cómo avisar el error: el diálogo y la sección de
-  // participantes lo pasan a toast.
+  // Quien llama decide cómo avisar el error: el diálogo de colaboradores lo
+  // pasa a toast.
   async function handleRemoveMember(memberId) {
     await removePlaylistMember(userId, id, memberId)
     await loadPlaylist()
@@ -686,22 +685,27 @@ export default function PlaylistDetailPage() {
         </AlertDialogContent>
       </AlertDialog>
 
-      {isCreator && !playlist.isFavorites && (
+      {!playlist.isFavorites && (
         <UserSearch
           open={inviting}
           onOpenChange={setInviting}
-          onSelect={handleInvite}
+          onSelect={isCreator ? handleInvite : undefined}
           userId={userId}
+          playlistName={playlist.name}
           description={
-            playlist.isCollaborative
-              ? 'Buscá a quien quieras sumar. Van a poder agregar y quitar canciones.'
-              : 'Buscá a quien quieras sumar. Al invitar a alguien, la playlist deja de ser privada y pasa a ser colaborativa.'
+            isCreator
+              ? playlist.isCollaborative
+                ? 'Buscá a quien quieras sumar. Van a poder agregar y quitar canciones.'
+                : 'Buscá a quien quieras sumar. Al invitar a alguien, la playlist deja de ser privada y pasa a ser colaborativa.'
+              : 'Integrantes de la playlist.'
           }
           actionLabel="Invitar"
           members={playlist.members}
           canManageMembers={isCreator}
-          onRemoveMember={(member) => handleRemoveMember(member.id)}
-          invitations={invitations}
+          onRemoveMember={
+            isCreator ? (member) => handleRemoveMember(member.id) : undefined
+          }
+          invitations={isCreator ? invitations : []}
           excludeIds={playlist.members.map((member) => member.id)}
         />
       )}
@@ -787,64 +791,7 @@ export default function PlaylistDetailPage() {
         </p>
       )}
 
-      {playlist.isCollaborative && playlist.members.length > 0 && (
-        <section className="mt-10">
-          <h2 className="Header4">Participantes</h2>
-          <ul className="mt-4 flex flex-col gap-2">
-            {playlist.members.map((member) => (
-              <li key={member.id}>
-                <MemberRow
-                  member={member}
-                  canRemove={isCreator && member.role !== 'creator'}
-                  onRemove={() => {
-                    if (!window.confirm('¿Sacar a esta persona de la playlist?')) return
-                    handleRemoveMember(member.id).catch((cause) =>
-                      toastMessages.playlistMemberRemoveError(cause)
-                    )
-                  }}
-                />
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
     </section>
-  )
-}
-
-function MemberRow({ member, canRemove = false, onRemove }) {
-  return (
-    <div className="SurfaceLight CardRadius flex items-center gap-3 px-4 py-2">
-      <Avatar
-        src={member.avatarUrl}
-        name={member.username}
-        to={`/profile/${member.id}`}
-        className="h-9 w-9"
-      />
-
-      <p className="text-foreground TextRegluar min-w-0 flex-1 truncate">
-        <Link to={`/profile/${member.id}`} className="hover:underline">
-          {member.username}
-        </Link>
-      </p>
-
-      <span className="text-muted-foreground TextTiny">
-        {member.role === 'creator' ? 'Creador' : 'Colaborador'}
-      </span>
-
-      {canRemove && (
-        <button
-          type="button"
-          onClick={onRemove}
-          aria-label={`Sacar a ${member.username} de la playlist`}
-          title="Sacar de la playlist"
-          className="shrink-0 rounded px-2 py-1 TextMedium hover:opacity-70"
-        >
-          Echar
-        </button>
-      )}
-    </div>
   )
 }
 

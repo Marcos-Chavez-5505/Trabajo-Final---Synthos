@@ -216,7 +216,7 @@ export default function RoomCreateForm({ onCreated, onCancel }) {
       </label>
 
       <p className="text-muted-foreground TextTiny">
-        Cupo máximo: 10 personas. Lo define el servidor, no se puede cambiar.
+        Cupo máximo: 10 personas
       </p>
 
       {error && <p className="rounded px-3 py-2 Salmon TextMedium">{error}</p>}

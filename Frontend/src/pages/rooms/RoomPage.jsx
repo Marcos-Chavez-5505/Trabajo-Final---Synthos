@@ -18,13 +18,9 @@ import {
 	subscribeToRoomEvent,
 } from "@synthos/shared";
 import { useAuth } from "@synthos/shared";
-import { usePlayer } from "@synthos/shared";
-import { usePlayerTime } from "@synthos/shared";
 import { useRoomPlayback } from "@synthos/shared";
 import { useRoomAccessGuard } from "@synthos/shared";
-import Avatar from "@/components/ui/Avatar.jsx";
 import useBreadcrumbLabel from "@/hooks/useBreadcrumbLabel.js";
-import ProgressBar from '@/features/player/components/ProgressBar.jsx';
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -36,14 +32,10 @@ import {
 	AlertDialogTitle,
 } from "@/components/ui/alert-dialog.tsx";
 import { toastMessages } from "@/lib/toastMessages.js";
-import roomIcon from "@synthos/shared/assets/icons/headphones.svg";
-import nextTrackIcon from "@synthos/shared/assets/icons/next_track.svg";
-import playIcon from "@synthos/shared/assets/icons/play.svg";
-import pauseIcon from "@synthos/shared/assets/icons/pause.svg";
-import fullHeartIcon from "@synthos/shared/assets/icons/full_heart.svg";
-import emptyHeartIcon from "@synthos/shared/assets/icons/empty_heart.svg";
-import volumeOnIcon from "@synthos/shared/assets/icons/volume_on.svg";
-import volumeOffIcon from "@synthos/shared/assets/icons/volume_off.svg";
+import RoomHeader from "@/features/rooms/components/RoomHeader.jsx";
+import RoomPlayer from "@/features/rooms/components/RoomPlayer.jsx";
+import RoomPlaylist from "@/features/rooms/components/RoomPlaylist.jsx";
+import RoomMembers from "@/features/rooms/components/RoomMembers.jsx";
 
 const PLAYBACK_FALLBACK = {
 	songId: null,
@@ -51,8 +43,6 @@ const PLAYBACK_FALLBACK = {
 	positionMs: 0,
 	updatedAt: 0,
 };
-
-const NOOP = () => {};
 
 export default function RoomPage() {
 	const { id } = useParams();
@@ -446,83 +436,62 @@ export default function RoomPage() {
 
 	return (
 		<section className="px-6 py-4 md:px-10">
-			<Link
-				to="/salas"
-				className="text-muted-foreground TextMedium hover:text-foreground"
-			>
-				← Todas las salas
-			</Link>
+			<div className="grid grid-cols-1 items-start gap-x-8 gap-y-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
+				<RoomHeader
+					room={room}
+					host={host}
+					isHost={isHost}
+					busy={Boolean(pending)}
+					onCloseRoom={handleCloseRoom}
+					onLeave={handleLeave}
+				/>
 
-			<RoomHeader room={room} host={host} />
+				<RoomPlayer
+					isHost={isHost}
+					playing={playing}
+					canPlay={canPlay}
+					hasSong={hasSong}
+					isBlocked={isBlocked}
+					onResume={resume}
+					onControl={(action) =>
+						runAction(
+							action,
+							async () => {
+								const next = await controlPlayback(id, action);
+								syncPlayback(next);
+							},
+							toastMessages.roomControlError,
+						)
+					}
+					controlPending={Boolean(pending)}
+					votes={votes.voters.length}
+					required={required}
+					voted={votes.hasVoted}
+					onVoteSkip={handleVoteSkip}
+					voting={pending === "vote"}
+					rated={rated || ratedAtLoad}
+					rating={pending === "rate"}
+					onRate={handleRate}
+					ratingValue={ratingValue}
+					setRatingValue={setRatingValue}
+				/>
 
-			<RoomPlayer
-				room={room}
-				isHost={isHost}
-				playing={playing}
-				canPlay={canPlay}
-				hasSong={hasSong}
-				isBlocked={isBlocked}
-				onResume={resume}
-				onControl={(action) =>
-					runAction(
-						action,
-						async () => {
-							const next = await controlPlayback(id, action);
-							syncPlayback(next);
-						},
-						toastMessages.roomControlError,
-					)
-				}
-				controlPending={Boolean(pending)}
-				votes={votes.voters.length}
-				required={required}
-				voted={votes.hasVoted}
-				onVoteSkip={handleVoteSkip}
-				voting={pending === "vote"}
-				rated={rated || ratedAtLoad}
-				rating={pending === "rate"}
-				onRate={handleRate}
-				ratingValue={ratingValue}
-				setRatingValue={setRatingValue}
-			/>
+				<RoomPlaylist
+					room={room}
+					currentSongId={effectivePlayback.songId}
+					isHost={isHost}
+					onPlaySong={handlePlaySong}
+					disabled={Boolean(pending)}
+				/>
 
-			<RoomPlaylist
-				room={room}
-				currentSongId={effectivePlayback.songId}
-				isHost={isHost}
-				onPlaySong={handlePlaySong}
-				disabled={Boolean(pending)}
-			/>
-
-			<RoomMembers
-				room={room}
-				viewerId={viewerId}
-				isHost={isHost}
-				onlineIds={onlineIds}
-				onKick={handleKick}
-			/>
-
-			<footer className="mt-8 flex flex-wrap gap-2">
-				{!isHost ? (
-					<button
-						type="button"
-						onClick={handleLeave}
-						disabled={Boolean(pending)}
-						className="rounded px-4 py-2 Volume Button hover:brightness-110 disabled:opacity-50"
-					>
-						Salir de la sala
-					</button>
-				) : (
-					<button
-						type="button"
-						onClick={handleCloseRoom}
-						disabled={Boolean(pending)}
-						className="rounded px-4 py-2 Salmon Button hover:brightness-110 disabled:opacity-50"
-					>
-						{pending === "close" ? "Cerrando…" : "Cerrar la sala"}
-					</button>
-				)}
-			</footer>
+				<RoomMembers
+					room={room}
+					viewerId={viewerId}
+					isHost={isHost}
+					onlineIds={onlineIds}
+					onKick={handleKick}
+				/>
+			</div>
 
 			<AlertDialog
 				open={confirmOpen}
@@ -588,430 +557,5 @@ export default function RoomPage() {
 				</AlertDialogContent>
 			</AlertDialog>
 		</section>
-	);
-}
-
-function RoomHeader({ room, host }) {
-	return (
-		<header className="mt-4 max-w-2xl rounded-lg p-6 SurfaceLight Elevation1">
-			<div className="flex items-start gap-3">
-				<div className="Light CardRadius flex h-12 w-12 shrink-0 items-center justify-center">
-					<img
-						src={roomIcon}
-						alt=""
-						aria-hidden="true"
-						className="h-6 w-6 invert opacity-70"
-					/>
-				</div>
-
-				<div className="min-w-0 flex-1">
-					<h1 className="text-foreground Header3 truncate">{room.name}</h1>
-					<p className="text-muted-foreground TextMedium mt-1">
-						Código <span className="TextFucsia">{room.code}</span>
-						{room.isPrivate && <span className="TextTiny"> · privada</span>}
-					</p>
-				</div>
-			</div>
-
-			{room.description && (
-				<p className="text-muted-foreground TextRegluar mt-4">
-					{room.description}
-				</p>
-			)}
-
-			<dl className="text-muted-foreground TextMedium mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
-				<div>
-					<dt className="TextTiny">Anfitriona</dt>
-					<dd className="text-foreground TextRegluar">
-						{host?.username ?? "—"}
-					</dd>
-				</div>
-				<div>
-					<dt className="TextTiny">Personas</dt>
-					<dd className="text-foreground TextRegluar">
-						{room.members.length}/{room.maxCapacity ?? "—"}
-					</dd>
-				</div>
-				<div>
-					<dt className="TextTiny">Canciones</dt>
-					<dd className="text-foreground TextRegluar">{room.songsCount}</dd>
-				</div>
-				{room.playlistName && (
-					<div className="col-span-2 sm:col-span-3">
-						<dt className="TextTiny">Playlist fuente</dt>
-						<dd className="text-foreground TextRegluar truncate">
-							{room.playlistName}
-						</dd>
-					</div>
-				)}
-			</dl>
-		</header>
-	);
-}
-
-function RoomPlayer({
-	room,
-	isHost,
-	playing,
-	canPlay,
-	hasSong,
-	isBlocked,
-	onResume,
-	onControl,
-	controlPending,
-	votes,
-	required,
-	voted,
-	onVoteSkip,
-	voting,
-	rated,
-	rating,
-	onRate,
-	ratingValue,
-	setRatingValue,
-}) {
-	const { song, seek, isMuted, toggleMute } = usePlayer();
-	const { currentTime, duration } = usePlayerTime();
-
-	return (
-		<div className="mt-6 max-w-2xl rounded-lg p-6 SurfaceLight Elevation1">
-			<div className="flex items-center gap-3">
-				<div className="Light CardRadius flex h-12 w-12 shrink-0 items-center justify-center">
-					<img
-						src={playing ? pauseIcon : playIcon}
-						alt=""
-						aria-hidden="true"
-						className="h-5 w-5 invert opacity-80"
-					/>
-				</div>
-
-				<div className="min-w-0 flex-1">
-					<p className="text-foreground TextRegluar truncate">
-						{song ? song.title : "Nada reproduciendo"}
-					</p>
-					<p className="text-muted-foreground TextTiny truncate">
-						{song ? song.artist : "La sala todavía no empezó a reproducir"}
-					</p>
-				</div>
-
-				{isHost && (
-					<HostControls
-						playing={playing}
-						canPlay={canPlay}
-						hasSong={hasSong}
-						disabled={controlPending}
-						onControl={onControl}
-					/>
-				)}
-			</div>
-
-			<div className="mt-4">
-				<div className={isHost ? undefined : "pointer-events-none"}>
-					<ProgressBar
-						currentTime={currentTime}
-						duration={duration}
-						onSeek={isHost ? seek : NOOP}
-						size="sm"
-					/>
-				</div>
-			</div>
-
-			{isBlocked && (
-				<button
-					type="button"
-					onClick={onResume}
-					className="mt-4 w-full rounded px-4 py-2 Fucsia Button hover:brightness-110"
-				>
-					Tocar para escuchar
-				</button>
-			)}
-
-			<div className="mt-4 flex flex-wrap items-center gap-3 border-t border-sidebar-border pt-4">
-				<SkipVoteControl
-					isHost={isHost}
-					votes={votes}
-					required={required}
-					voted={voted}
-					hasSong={hasSong}
-					onVote={onVoteSkip}
-					pending={voting}
-				/>
-
-				<button
-					type="button"
-					onClick={toggleMute}
-					aria-pressed={isMuted}
-					title={
-						isMuted
-							? "Silenciaste este dispositivo. La sala sigue sonando para los demás."
-							: "Silencia el audio solo en este dispositivo."
-					}
-					className={`flex items-center gap-2 rounded px-3 py-2 Button hover:brightness-110 ${
-						isMuted ? "Fucsia" : "Volume"
-					}`}
-				>
-					<img
-						src={isMuted ? volumeOffIcon : volumeOnIcon}
-						alt=""
-						aria-hidden="true"
-						className="h-4 w-4"
-					/>
-					{isMuted ? "Activar sonido" : "Silenciar"}
-				</button>
-
-				{!isHost && (
-					<div className="ml-auto flex items-center gap-2">
-						{rated ? (
-							<div className="flex items-center gap-2 rounded px-3 py-2 Volume">
-								<img
-									src={fullHeartIcon}
-									alt=""
-									aria-hidden="true"
-									className="h-4 w-4"
-								/>
-								<span className="TextMedium">Calificaste al anfitrión</span>
-							</div>
-						) : (
-							<div className="flex items-center gap-1">
-								{[1, 2, 3, 4, 5].map((star) => {
-									const active = star <= ratingValue;
-
-									return (
-										<button
-											key={star}
-											type="button"
-											onClick={() => onRate(star)}
-											onMouseEnter={() => setRatingValue(star)}
-											onMouseLeave={() => setRatingValue(0)}
-											disabled={rating}
-											title={`Calificar con ${star} ${star === 1 ? "estrella" : "estrellas"}`}
-											className="rounded p-1 hover:brightness-110 disabled:opacity-50"
-										>
-											<img
-												src={active ? fullHeartIcon : emptyHeartIcon}
-												alt=""
-												aria-hidden="true"
-												className="h-4 w-4"
-											/>
-										</button>
-									);
-								})}
-							</div>
-						)}
-					</div>
-				)}
-			</div>
-		</div>
-	);
-}
-
-function HostControls({ playing, canPlay, hasSong, disabled, onControl }) {
-	return (
-		<div className="flex items-center gap-1.5">
-			<button
-				type="button"
-				onClick={() => onControl(playing ? "pause" : "play")}
-				disabled={disabled || !canPlay}
-				aria-label={playing ? "Pausar para todos" : "Reproducir para todos"}
-				title={
-					canPlay
-						? undefined
-						: "La playlist fuente de la sala no tiene canciones para reproducir."
-				}
-				className="rounded p-2 Volume Button hover:brightness-110 disabled:opacity-50"
-			>
-				<img
-					src={playing ? pauseIcon : playIcon}
-					alt=""
-					aria-hidden="true"
-					className="h-4 w-4 invert"
-				/>
-			</button>
-
-			<button
-				type="button"
-				onClick={() => onControl("next")}
-				disabled={disabled || !canPlay}
-				aria-label="Siguiente canción para todos"
-				className="rounded p-2 Volume Button hover:brightness-110 disabled:opacity-50"
-			>
-				<img
-					src={nextTrackIcon}
-					alt=""
-					aria-hidden="true"
-					className="h-4 w-4 invert"
-				/>
-			</button>
-
-			<button
-				type="button"
-				onClick={() => onControl("stop")}
-				disabled={disabled || !hasSong}
-				aria-label="Detener la reproducción"
-				className="rounded px-3 py-2 Volume Button hover:brightness-110 disabled:opacity-50"
-			>
-				Detener
-			</button>
-		</div>
-	);
-}
-
-function SkipVoteControl({
-	isHost,
-	votes,
-	required,
-	voted,
-	hasSong,
-	onVote,
-	pending,
-}) {
-	if (isHost) {
-		return (
-			<span className="text-muted-foreground TextTiny">
-				Saltos por votación: {votes}/{required}
-			</span>
-		);
-	}
-
-	return (
-		<button
-			type="button"
-			onClick={onVote}
-			disabled={voted || !hasSong || pending}
-			className="flex items-center gap-2 rounded px-3 py-2 Volume Button hover:brightness-110 disabled:opacity-50"
-		>
-			Votar para saltar
-			<span className="text-muted-foreground TextTiny">
-				{votes}/{required}
-			</span>
-		</button>
-	);
-}
-
-function RoomPlaylist({ room, currentSongId, isHost, onPlaySong, disabled }) {
-	const songs = room.songs ?? [];
-
-	if (songs.length === 0) return null;
-
-	return (
-		<div className="mt-6 max-w-2xl rounded-lg p-6 SurfaceLight Elevation1">
-			<h2 className="text-foreground Header4">Canciones de la sala</h2>
-
-			<ul className="mt-3 divide-y divide-sidebar-border">
-				{songs.map((song, index) => {
-					const isCurrent = String(song.id) === String(currentSongId);
-
-					return (
-						<li key={song.id}>
-							<button
-								type="button"
-								onClick={() => onPlaySong(song.id)}
-								disabled={!isHost || disabled || isCurrent}
-								title={
-									isHost
-										? isCurrent
-											? "Ya está sonando"
-											: "Reproducir esta canción para todos"
-										: "Solo el anfitrión puede cambiar la canción"
-								}
-								className={`flex w-full items-center gap-3 rounded px-2 py-2 text-left transition ${
-									isCurrent
-										? "Fucsia"
-										: isHost
-											? "hover:bg-Light cursor-pointer"
-											: "cursor-default opacity-70"
-								} disabled:opacity-60`}
-							>
-								<span className="TextTiny text-muted-foreground w-6 shrink-0 text-right">
-									{isCurrent ? "▶" : index + 1}
-								</span>
-
-								<span className="min-w-0 flex-1">
-									<span className="TextRegluar block truncate">
-										{song.title ?? "Sin título"}
-									</span>
-									<span className="TextTiny text-muted-foreground block truncate">
-										{song.artist ?? "—"}
-									</span>
-								</span>
-							</button>
-						</li>
-					);
-				})}
-			</ul>
-		</div>
-	);
-}
-
-function RoomMembers({ room, viewerId, isHost, onlineIds, onKick }) {
-	const ordered = [...room.members].sort((a, b) => {
-		if (a.role === "host") return -1;
-		if (b.role === "host") return 1;
-
-		return a.username.localeCompare(b.username, "es", { sensitivity: "base" });
-	});
-
-	return (
-		<div className="mt-6 max-w-2xl">
-			<h2 className="text-foreground Header4">
-				Personas ({room.members.length}/{room.maxCapacity ?? "—"})
-			</h2>
-
-			<ul className="mt-3 space-y-2">
-				{ordered.map((member) => {
-					const online = onlineIds.has(String(member.userId));
-
-					return (
-						<li
-							key={member.userId}
-							className="flex items-center gap-3 rounded-lg p-3 SurfaceLight Elevation1"
-						>
-							<div className="relative">
-								<Avatar
-									src={member.avatarUrl}
-									name={member.username || "?"}
-									to={`/profile/${member.userId}`}
-									className="h-8 w-8"
-								/>
-								<span
-									className={`absolute -right-0.5 -bottom-0.5 h-2.5 w-2.5 rounded-full border-2 border-SurfaceLight ${
-										online ? "bg-green-500" : "bg-muted-foreground"
-									}`}
-									aria-label={online ? "En línea" : "Desconectado"}
-									title={online ? "En línea" : "Desconectado"}
-								/>
-							</div>
-
-							<div className="min-w-0 flex-1">
-								<p className="text-foreground TextRegluar truncate">
-									<Link to={`/profile/${member.userId}`} className="hover:underline">
-										{member.username || "Usuario"}
-									</Link>{" "}
-									{member.userId === viewerId && (
-										<span className="text-muted-foreground TextTiny">(vos)</span>
-									)}
-								</p>
-								<p className="text-muted-foreground TextTiny">
-									{member.role === "host"
-										? "Anfitriona · administra la sala"
-										: "Participante"}
-									{online ? " · en línea" : ""}
-								</p>
-							</div>
-
-							{isHost && member.role !== "host" && (
-								<button
-									type="button"
-									onClick={() => onKick(member.userId, member.username)}
-									className="rounded px-3 py-1.5 Volume Button hover:brightness-110"
-								>
-									Sacar
-								</button>
-							)}
-						</li>
-					);
-				})}
-			</ul>
-		</div>
 	);
 }

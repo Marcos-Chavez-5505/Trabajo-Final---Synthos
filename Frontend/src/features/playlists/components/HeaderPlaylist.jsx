@@ -1,6 +1,11 @@
-import { useEffect } from 'react'
-import { usePlaylistCover, usePlaylistEdit } from '@synthos/shared'
+import { useEffect, useState } from 'react'
+import { usePlaylistCover } from '@synthos/shared'
 import AvatarStack from '@/components/ui/AvatarStack.jsx'
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from '@/components/ui/popover'
 import { toastMessages } from '@/lib/toastMessages.js'
 import { prepareProfileImage } from '@/lib/images/prepareImage.js'
 import cameraIcon from '@synthos/shared/assets/icons/camera.svg'
@@ -8,14 +13,25 @@ import fullHeartIcon from '@synthos/shared/assets/icons/full_heart.svg'
 import headphonesIcon from '@synthos/shared/assets/icons/headphones.svg'
 import pencilLineIcon from '@synthos/shared/assets/icons/pencil_line.svg'
 import playIcon from '@synthos/shared/assets/icons/play.svg'
+import threeDotsIcon from '@synthos/shared/assets/icons/three_dots.svg'
 import trashIcon from '@synthos/shared/assets/icons/trash.svg'
 import userIcon from '@synthos/shared/assets/icons/user.svg'
 import userGroupIcon from '@synthos/shared/assets/icons/user_group.svg'
+import PlaylistEdit from '@/features/playlists/components/PlaylistEdit.jsx'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 
-// El hook de edición comparte `editError` entre la validación del nombre y los
-// errores de API: la validación sigue inline, la API se reporta por toast.
-const EMPTY_NAME_ERROR = 'Ponle un nombre a la playlist.'
+// Los <img> no heredan currentColor: para teñir el SVG del trash se usa la
+// misma máscara que en `UserSearch` (`bg` + `mask-image`).
+const TRASH_ICON_MASK = {
+  maskImage: `url("${trashIcon}")`,
+  maskPosition: 'center',
+  maskRepeat: 'no-repeat',
+  maskSize: 'contain',
+  WebkitMaskImage: `url("${trashIcon}")`,
+  WebkitMaskPosition: 'center',
+  WebkitMaskRepeat: 'no-repeat',
+  WebkitMaskSize: 'contain',
+}
 
 /** Header visual reutilizable para playlists y álbumes.
  *  Albums solo consumen los estilos/visuales; la lógica de edición viene
@@ -72,28 +88,26 @@ export default function HeaderPlaylist({
     toastMessages,
   })
 
-  // Edición inline hook
-  const {
-    editing,
-    draftName,
-    setDraftName,
-    draftDescription,
-    setDraftDescription,
-    savingEdit,
-    editError,
-    handleStartEdit,
-    handleCancelEdit,
-    handleSaveEdit,
-    handleEditKeyDown,
-  } = usePlaylistEdit({
-    onApply: onApplyEdit,
-    initialName: playlist?.name,
-    initialDescription: playlist?.description,
-  })
+  // Menú de opciones y diálogo de edición.
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [editing, setEditing] = useState(false)
+  const [editSession, setEditSession] = useState(0)
 
-  useEffect(() => {
-    if (editError && editError !== EMPTY_NAME_ERROR) toastMessages.playlistUpdateError(editError)
-  }, [editError])
+  function handleStartEdit() {
+    setMenuOpen(false)
+    setEditSession((value) => value + 1)
+    setEditing(true)
+  }
+
+  function handleDelete() {
+    setMenuOpen(false)
+    onDelete?.()
+  }
+
+  function handleInvite() {
+    setMenuOpen(false)
+    onInvite?.()
+  }
 
   // Cerrar el menú de portada al hacer clic fuera, con Escape o al scrollear.
   useEffect(() => {
@@ -126,7 +140,6 @@ export default function HeaderPlaylist({
     }
   }, [coverMenuOpen, coverMenuRef, setCoverMenuOpen])
 
-  const canDelete = canUserEdit && Boolean(onDelete)
   const relationIcon = isFavorites
     ? fullHeartIcon
     : playlist?.isCollaborative
@@ -137,75 +150,6 @@ export default function HeaderPlaylist({
     : playlist?.isCollaborative
       ? 'Playlist colaborativa'
       : 'Playlist personal'
-
-  const deleteButton = (className) => (
-    <button
-      type="button"
-      onClick={() => onDelete()}
-      className={`flex items-center justify-center gap-2 whitespace-nowrap rounded px-4 bg-(--ds-volume)/60 Button hover:brightness-110 ${className}`}
-    >
-      <img src={trashIcon} alt="" aria-hidden="true" className="h-5 w-5 shrink-0" />
-      <span className="flex flex-col items-start leading-tight">
-        <span>Eliminar</span>
-        <span>playlist</span>
-      </span>
-    </button>
-  )
-
-  const editForm = editing ? (
-    <form onSubmit={handleSaveEdit} onKeyDown={handleEditKeyDown} className="max-w-3xl">
-      <div className="flex items-stretch gap-6">
-        <div className="min-w-0 flex-1">
-          <input
-            type="text"
-            value={draftName}
-            onChange={(event) => setDraftName(event.target.value)}
-            aria-label="Nombre de la playlist"
-            maxLength={60}
-            autoFocus
-            placeholder="Título"
-            className="Header2 w-full min-w-0 rounded bg-(--ds-surface)/20 px-1 outline-none ring-0 ring-transparent focus-visible:ring-2 focus-visible:ring-ring placeholder:opacity-60"
-          />
-
-          <textarea
-            value={draftDescription}
-            onChange={(event) => setDraftDescription(event.target.value)}
-            aria-label="Descripción de la playlist"
-            rows={3}
-            maxLength={200}
-            placeholder="Descripción"
-            className="TextRegluar mt-1 w-full rounded bg-(--ds-surface)/20 px-1 py-1 outline-none ring-0 ring-transparent focus-visible:ring-2 focus-visible:ring-ring resize-none placeholder:opacity-60"
-          />
-        </div>
-
-        {!isMobile && canDelete && deleteButton('self-center py-2')}
-      </div>
-
-      {editError === EMPTY_NAME_ERROR && (
-        <p className="Salmon TextMedium mt-2 rounded px-3 py-2">{editError}</p>
-      )}
-
-      <div className="mt-2 flex gap-2">
-        <button
-          type="submit"
-          disabled={savingEdit || !draftName.trim()}
-          className="rounded px-4 py-2 Fucsia Button hover:brightness-110 disabled:opacity-50 disabled:hover:brightness-100"
-        >
-          {savingEdit ? 'Guardando…' : 'Guardar'}
-        </button>
-        <button
-          type="button"
-          onClick={handleCancelEdit}
-          disabled={savingEdit}
-          className="rounded px-4 py-2 Volume Button hover:brightness-110 disabled:opacity-50"
-        >
-          Cancelar
-        </button>
-      </div>
-
-      {isMobile && canDelete && deleteButton('mt-2 w-full py-2')}
-    </form>
-  ) : null
 
   return (
     <header
@@ -334,84 +278,133 @@ export default function HeaderPlaylist({
         transition={{ layout: { type: 'spring', stiffness: 500, damping: 45 } }}
         className={`relative z-10 min-w-0 ${isMobile ? 'w-full' : 'flex-1'}`}
       >
-        {editing ? (
-          editForm
-        ) : (
-          <>
-            <div className="flex items-start gap-2">
-              <h1 className="Header2 min-w-0 truncate">{playlist?.name}</h1>
+        <h1 className="Header2 min-w-0 truncate">{playlist?.name}</h1>
 
-              {canUserEdit && (
+        <div className="mt-3 flex items-center gap-2">
+          {!isFavorites && hasMembers && (
+            <AvatarStack
+              members={playlist.members}
+              onClick={onInvite ? () => onInvite() : undefined}
+              label={
+                isCreator
+                  ? 'Ver participantes e invitar'
+                  : 'Ver participantes'
+              }
+            />
+          )}
+
+          <img
+            src={relationIcon}
+            alt={relationLabel}
+            className={`${isFavorites ? 'ml-0' : 'ml-4'} h-6 w-6 shrink-0 opacity-80`}
+          />
+
+          <span aria-hidden="true" className="text-muted-foreground TextMedium">
+            •
+          </span>
+          <p className="text-muted-foreground TextMedium font-bold">
+            {visibleCount} {visibleCount === 1 ? 'canción' : 'canciones'}
+          </p>
+        </div>
+
+        <p className="text-muted-foreground TextRegluar mt-3 w-full max-w-md wrap-break-word md:max-w-xl">
+          {playlist?.description}
+        </p>
+      </motion.div>
+
+      <motion.div
+        layout={prefersReduced ? false : 'position'}
+        transition={{ layout: { type: 'spring', stiffness: 500, damping: 45 } }}
+        className={`relative z-10 flex flex-wrap items-center gap-2 ${
+          isMobile ? 'w-full justify-start' : 'self-end'
+        }`}
+      >
+        {canUserEdit && (onApplyEdit || onInvite || onDelete) && (
+          <Popover open={menuOpen} onOpenChange={setMenuOpen}>
+            <PopoverTrigger
+              render={
+                <button
+                  type="button"
+                  aria-label="Opciones de la playlist"
+                  className="order-2 rounded p-1 opacity-60 transition-opacity hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring md:order-1"
+                />
+              }
+            >
+              <img src={threeDotsIcon} alt="" aria-hidden="true" className="h-5 w-5" />
+            </PopoverTrigger>
+
+            <PopoverContent align="end" className="w-56 gap-0 p-1">
+              {onInvite && (
+                <button
+                  type="button"
+                  onClick={handleInvite}
+                  className="TextRegluar flex w-full cursor-pointer items-center gap-2 rounded px-3 py-2 text-left hover:bg-(--ds-volume)"
+                >
+                  <img src={userGroupIcon} alt="" aria-hidden="true" className="size-5" />
+                  Invitar colaboradores
+                </button>
+              )}
+
+              {onApplyEdit && (
                 <button
                   type="button"
                   onClick={handleStartEdit}
-                  aria-label="Editar nombre y descripción"
-                  className="mt-1 shrink-0 rounded opacity-60 transition-opacity hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+                  className="TextRegluar flex w-full cursor-pointer items-center gap-2 rounded px-3 py-2 text-left hover:bg-(--ds-volume)"
                 >
-                  <img src={pencilLineIcon} alt="" aria-hidden="true" className="h-5 w-5" />
+                  <img src={pencilLineIcon} alt="" aria-hidden="true" className="size-5" />
+                  Editar playlist
                 </button>
               )}
-            </div>
 
-            <div className="mt-3 flex items-center gap-2">
-              {!isFavorites && hasMembers && (
-                <AvatarStack
-                  members={playlist.members}
-                  onClick={canUserEdit ? () => onInvite?.() : undefined}
-                  label="Ver participantes e invitar"
-                />
+              {onDelete && (
+                <button
+                  type="button"
+                  onClick={handleDelete}
+                  className="TextRegluar flex w-full cursor-pointer items-center gap-2 rounded px-3 py-2 text-left text-(--ds-red) hover:bg-(--ds-red)/10"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="size-5 shrink-0 bg-(--ds-red)"
+                    style={TRASH_ICON_MASK}
+                  />
+                  Borrar playlist
+                </button>
               )}
-
-              <img
-                src={relationIcon}
-                alt={relationLabel}
-                className={`${isFavorites ? 'ml-0' : 'ml-4'} h-6 w-6 shrink-0 opacity-80`}
-              />
-
-              <span aria-hidden="true" className="text-muted-foreground TextMedium">
-                •
-              </span>
-              <p className="text-muted-foreground TextMedium font-bold">
-                {visibleCount} {visibleCount === 1 ? 'canción' : 'canciones'}
-              </p>
-            </div>
-
-            <p className="text-muted-foreground TextRegluar mt-3 w-full max-w-md wrap-break-word md:max-w-xl">
-              {playlist?.description}
-            </p>
-          </>
+            </PopoverContent>
+          </Popover>
         )}
-      </motion.div>
 
-      {!editing && (
-        <motion.div
-          layout={prefersReduced ? false : 'position'}
-          transition={{ layout: { type: 'spring', stiffness: 500, damping: 45 } }}
-          className={`relative z-10 flex flex-wrap items-center gap-2 ${
-            isMobile ? 'w-full justify-end' : ''
-          }`}
+        <button
+          type="button"
+          onClick={() => onPlay?.()}
+          disabled={!onPlay}
+          aria-label={`Reproducir ${playlist?.name ?? ''}`}
+          className="Fucsia order-1 h-12 w-12 flex cursor-pointer items-center justify-center rounded-full transition duration-150 hover:brightness-80 active:scale-90 disabled:cursor-not-allowed disabled:opacity-40 md:order-2"
         >
+          <img src={playIcon} alt="" aria-hidden="true" className="h-6 w-6" />
+        </button>
+
+        {!hasMembers && canUserEdit && onInvite ? (
           <button
             type="button"
-            onClick={() => onPlay?.()}
-            disabled={!onPlay}
-            aria-label={`Reproducir ${playlist?.name ?? ''}`}
-            className="Fucsia h-12 w-12 flex cursor-pointer items-center justify-center rounded-full transition duration-150 hover:brightness-80 active:scale-90 disabled:cursor-not-allowed disabled:opacity-40"
+            onClick={() => onInvite()}
+            aria-label="Invitar personas"
+            className="Volume TextRegluar order-3 flex h-9 w-9 items-center justify-center rounded-full hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
           >
-            <img src={playIcon} alt="" aria-hidden="true" className="h-6 w-6" />
+            <span aria-hidden="true">+</span>
           </button>
+        ) : null}
+      </motion.div>
 
-          {!hasMembers && canUserEdit && onInvite ? (
-            <button
-              type="button"
-              onClick={() => onInvite()}
-              aria-label="Invitar personas"
-              className="Volume TextRegluar flex h-9 w-9 items-center justify-center rounded-full hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
-            >
-              <span aria-hidden="true">+</span>
-            </button>
-          ) : null}
-        </motion.div>
+      {canUserEdit && onApplyEdit && (
+        <PlaylistEdit
+          key={editSession}
+          open={editing}
+          onOpenChange={setEditing}
+          initialName={playlist?.name}
+          initialDescription={playlist?.description}
+          onApply={onApplyEdit}
+        />
       )}
     </header>
   )
