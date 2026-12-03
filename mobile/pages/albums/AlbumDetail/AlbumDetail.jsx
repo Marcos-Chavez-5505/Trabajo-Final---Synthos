@@ -27,7 +27,6 @@ export default function AlbumDetailPage() {
 	const { playSongs } = usePlayer();
 	const { id } = route.params ?? {};
 	const { album, songs, error, loading, resolving, retry } = useAlbumDetail(id);
-	console.log(songs);
 
 	useEffect(() => {
 		if (error) showActionError(error, "album:load", { retry });
