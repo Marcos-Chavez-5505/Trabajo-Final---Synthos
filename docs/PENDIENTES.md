@@ -273,8 +273,9 @@ usuarios; el resto de las escrituras se revirtieron.
 
 ### 6.2 Lo que queda pendiente
 
-1. **Listas sin paginar:** `GET /users/:id/followers|following` devuelven el array completo, no un envelope
-   con `page`/`total`.
+1. ~~**Listas sin paginar**~~ â†’ **resuelto (2026-12-04):** `GET /users/:id/followers|following` devuelven
+   `{ items, total, page, pageSize, totalPages }` y `GET /users/:id` cuenta con `COUNT` en vez de cargar
+   las listas.
 2. ~~**`isFollowing` en `GET /users/:id`**~~ â†’ **resuelto por otra vÃ­a (2026-10-14):** el perfil pÃºblico
    ya no deriva la relaciÃ³n de dos llamadas. `useFollow` consulta `GET /users/:id/follow-status`, que
    devuelve los dos sentidos y `isMutual` en un solo request, y `usersService.isFollowing` (que bajaba
@@ -476,3 +477,30 @@ catÃ¡logo paginado, permite buscar por nombre y abre el detalle con los Ã¡lb
 
 Implementado segun docs/features/reordenar-canciones.md y docs/plan/sprint-3-reordenar-canciones-plan.md. Endpoints PUT /api/favorites/order y PUT /api/playlists/:id/songs/order, migraciones 20261027160000_add_favorite_position y 20261027170000_add_reorder_event, hook useReorderSongs en shared/, drag con pointer events en PlaylistDetail.jsx. El campo legacy eorder de PUT /api/playlists/:id se retiro.
 
+## 14. Accesibilidad TP4: límites conocidos (C23, C24)
+
+Del informe `correcciones_synthos.md`. No se corrigen con código en este plan; quedan documentados.
+
+### 14.1 C23: caída o reinicio del backend en una sala
+
+- El estado de reproducción, la presencia y los votos de cada sala viven en memoria del proceso Node
+  (`Backend/src/realtime/roomState.js`, `presence.js`, `roomLive.js`). Un reinicio del backend los
+  pierde: la sala vuelve a "nada reproduciendo" y los votos arrancan de cero.
+- Mientras el backend no responde, la app muestra el aviso genérico de conexión
+  (`TOAST_COPY.networkError`, vía `mapApiError`) en lugar del error crudo.
+- Para persistirlo haría falta guardar el estado de la sala (por ejemplo en Postgres o Redis) y
+  reconstruirlo al arrancar. Exige un backend Node persistente (ver `AGENTS.md`).
+
+### 14.2 C24: reproducción en segundo plano (mobile)
+
+- Resuelto en el build instalable: `mobile/lib/audioMotor.js` activa `shouldPlayInBackground` y los
+  controles de pantalla bloqueada de `expo-audio`.
+- En Expo Go no está disponible (`isRunningInExpoGo()`): ahí el audio se corta al salir de la app.
+  Para probarlo hace falta un development build o el APK.
+
+### 14.3 M03: encolar álbumes
+
+- Resuelto en el detalle del álbum (web y mobile): botón "Añadir a la cola" a la izquierda del play.
+  `PlayerContext.addToQueue` acepta una canción o una lista; la lista se inserta en orden después de
+  lo ya encolado y, sin nada sonando, arranca "Tu cola" con la primera.
+- Artistas: no hay endpoint de "canciones del artista" listo para encolar; queda fuera de alcance.
