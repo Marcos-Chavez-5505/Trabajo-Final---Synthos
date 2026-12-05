@@ -19,6 +19,7 @@ export const ALBUMS_STYLES = StyleSheet.create({
 		gap: spacing.md,
 	},
 	itemWrapper: {
+		alignItems: "center",
 		flex: 1,
 		paddingBottom: spacing.lg,
 	},

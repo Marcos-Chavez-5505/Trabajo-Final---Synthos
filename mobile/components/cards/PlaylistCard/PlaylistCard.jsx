@@ -1,4 +1,5 @@
 import { Image, Pressable, Text, View } from "react-native";
+import { resolvePlaylistCoverUrl } from "@synthos/shared";
 import { colors } from "../../../theme";
 import { PlaylistIcon } from "../../icons";
 import { PLAYLIST_CARD_STYLES as styles } from "./PlaylistCard.styles";
@@ -12,6 +13,7 @@ import { PLAYLIST_CARD_STYLES as styles } from "./PlaylistCard.styles";
  */
 export default function PlaylistCard({ playlist, onPress }) {
 	const count = playlist.songIds.length;
+	const coverUrl = resolvePlaylistCoverUrl(playlist);
 
 	return (
 		<Pressable
@@ -21,9 +23,9 @@ export default function PlaylistCard({ playlist, onPress }) {
 			accessibilityLabel={`Abrir ${playlist.name}`}
 		>
 			<View style={styles.cover}>
-				{playlist.coverUrl ? (
+				{coverUrl ? (
 					<Image
-						source={{ uri: playlist.coverUrl }}
+						source={{ uri: coverUrl }}
 						style={styles.coverImage}
 						resizeMode="cover"
 					/>

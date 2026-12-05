@@ -41,22 +41,25 @@ export default function BottomTabBar({ state, descriptors, navigation }) {
 		});
 		if (event.defaultPrevented) return;
 
-		if (route.name === "Search") {
-			const nested = state.routes.find((r) => r.name === "Search")?.state;
-			// Desde cualquier otro origen (otro tab, SearchHome,
-			// detalles...) se vuelve a la búsqueda global. `navigate` sin params
-			// limpia el `screen` que dejaron las pills; el popToTop apunta al
-			// stack anidado (misma acción que popToTopOnBlur).
-			navigation.navigate("Search");
-			if (nested?.type === "stack" && nested.key && (nested.index ?? 0) > 0) {
-				navigation.dispatch({
-					...StackActions.popToTop(),
-					target: nested.key,
-				});
-			}
-			return;
-		}
+		const nested = route.state;
+		const isFocused = state.routes[state.index]?.key === route.key;
+
+		// Desde cualquier otro origen (otro tab, SearchHome,
+		// detalles...) se vuelve a la búsqueda global. `navigate` sin params
+		// limpia el `screen` que dejaron las pills; el popToTop apunta al
+		// stack anidado (misma acción que popToTopOnBlur).
 		navigation.navigate(route.name);
+		if (
+			(route.name === "Search" || isFocused) &&
+			nested?.type === "stack" &&
+			nested.key &&
+			(nested.index ?? 0) > 0
+		) {
+			navigation.dispatch({
+				...StackActions.popToTop(),
+				target: nested.key,
+			});
+		}
 	};
 
 	return (

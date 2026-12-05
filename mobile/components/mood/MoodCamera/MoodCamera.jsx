@@ -13,7 +13,7 @@ import Animated, {
 import { useCameraPermissions } from "expo-camera";
 import { WebView } from "react-native-webview";
 import { moodFromExpressions } from "@synthos/shared";
-import { colors, radius, withAlpha } from "../../../theme";
+import { colors, radius } from "../../../theme";
 import { CameraAIIcon, CloseIcon } from "../../icons";
 import { buildMoodCameraHtml } from "./moodCameraHtml";
 import { MOOD_CAMERA_STYLES as styles } from "./MoodCamera.styles";
@@ -58,9 +58,6 @@ export default function MoodCamera({ ref, hasScanned, onResult, onUnavailableCha
 		() =>
 			buildMoodCameraHtml({
 				accent: colors.fucsia,
-				accentSoft: withAlpha(colors.fucsia, 0.2),
-				accentStrong: withAlpha(colors.fucsia, 0.8),
-				highlight: colors.lighter,
 				faceRadius: radius["2xl"],
 			}),
 		[],

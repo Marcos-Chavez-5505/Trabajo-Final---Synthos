@@ -45,7 +45,7 @@ export const BOTTOM_NAV_STYLES = StyleSheet.create({
 	},
 	labelSelected: {
 		color: NAV_COLORS.labelSelected,
-		fontWeight: fontWeight.medium,
+		fontWeight: fontWeight.bold,
 	},
 	badge: {
 		position: "absolute",
