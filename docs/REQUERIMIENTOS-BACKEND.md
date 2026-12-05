@@ -136,7 +136,7 @@ Verificado contra la base real (2026-10-08): `POST /api/auth/register` responde 
 | Método | Ruta | Estado | Notas |
 | --- | --- | --- | --- |
 | `GET` | `/api/users/search?query=` | listo | Offset con `{ items, total, page, pageSize, totalPages }` (antes cursor). `items` en snake_case (`picture_url`, `genre_name`); el mapeo vive en `usersService`. Con sesión (auth opcional): relación completa por item (TS-10b) — `isFollowing` + `followsMe` |
-| `GET` | `/api/users/:id` | listo | `getUserById` (perfil público, TS-08), con `followers[]`, `following[]` y contadores |
+| `GET` | `/api/users/:id` | listo | `getUserById` (perfil público, TS-08), con contadores (`followerCount`, `followingCount`) |
 | `GET` | `/api/users` | no implementado | `listUsers`: ninguna pantalla lo pide; no hace falta |
 | `PATCH` | `/api/users/me` | listo | `updateProfile`, con username 3–50 y único. `pictureUrl` solo acepta URLs `http(s)`: una data URL se rechaza con 400 |
 | `POST` | `/api/users/me/picture` | listo | Subida del avatar en multipart, campo `picture`, tope 2 MB, JPG/PNG/WEBP. Requiere `IMAGEKIT_PRIVATE_KEY` (TS-21; contrato en `ESPECIFICACIONES-BACKEND.md` §7.1) |
@@ -321,9 +321,9 @@ en la migración aplicada.
 - [x] Rutas de follow implementadas: `POST`/`DELETE /api/users/:id/follow` (`follow.controller.js`) y
       `GET /api/users/:id/followers|following`, con preview `{ id, username, pictureUrl }`
       (`follow.service.js`). El frontend ya las consume (`usersService.js`, `useFollow`). Las listas
-      todavía **no** están paginadas (devuelven el array completo).
-- [x] `GET /api/users/:id` devuelve `followerCount`/`followingCount` y las listas `followers`/`following`
-      (agregado en `f48a224`). Todavía **no** devuelve `isFollowing`; el frontend lo deriva de la lista de
+      están paginadas: `?page&pageSize` → `{ items, total, page, pageSize, totalPages }`.
+- [x] `GET /api/users/:id` devuelve `followerCount`/`followingCount` (agregado en `f48a224`), calculados
+      con `COUNT`; ya no trae las listas `followers`/`following`. Todavía **no** devuelve `isFollowing`; el frontend lo deriva de la lista de
       seguidores. Ver `PENDIENTES.md` §6.
 
 ---

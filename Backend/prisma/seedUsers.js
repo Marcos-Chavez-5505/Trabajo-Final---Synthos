@@ -2,15 +2,12 @@
 //
 // Usuarios de prueba y todo lo que nace de una acción de usuario: seguidores,
 // favoritos, playlists (personales, colaborativas y de favoritos), miembros e
-// invitaciones de playlists, recomendaciones de canciones en perfiles ajenos y
-// membresías en salas. Es idempotente: se puede volver a correr sin duplicar
-// nada.
+// invitaciones de playlists y recomendaciones de canciones en perfiles ajenos.
+// Es idempotente: se puede volver a correr sin duplicar nada.
 //
 // Orden: seed.js (música) → seedRooms.js → seedUsers.js.
 //   - Necesita canciones en la base. Las elige por mood, ordenadas por id, así
 //     que no depende de ids concretos de Jamendo.
-//   - Las membresías en salas usan los códigos de seedRooms.js. Si una sala no
-//     existe, se avisa y se omite.
 //
 // No toca lo que ya hace seedRooms.js: anfitriones, calificadores, salas y
 // calificaciones (host_rating).
@@ -242,18 +239,6 @@ const RECOMMENDATIONS = [
 	},
 ];
 
-// Se unen como `member`. El anfitrión de cada sala lo crea seedRooms.js.
-const ROOM_MEMBERS = [
-	{ code: "ROCKTOTAL", users: ["ana_sintoniza", "diego_bajos"] },
-	{
-		code: "ELECTRO404",
-		users: ["gise_melodia", "fede_playlist", "cami_acordes"],
-	},
-	{ code: "JAZZCALLE", users: ["cami_acordes", "hugo_ecos"] },
-	{ code: "AMBIENTET", users: ["bruno_ritmo", "eli_vinilo"] },
-	{ code: "POPRADIAN", users: ["ana_sintoniza", "gise_melodia"] },
-];
-
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
@@ -402,7 +387,6 @@ async function main() {
 				invitations: 0,
 				recommendations: 0,
 				recipients: 0,
-				roomMembers: 0,
 				warnings: [],
 			};
 
@@ -558,29 +542,6 @@ async function main() {
 				}
 			}
 
-			// Membresías en salas (si la sala no existe, se avisa)
-			// for (const r of ROOM_MEMBERS) {
-			// 	const room = await tx.room.findUnique({
-			// 		where: { code: r.code },
-			// 		select: { id: true },
-			// 	});
-			// 	if (!room) {
-			// 		stats.warnings.push(
-			// 			`La sala ${r.code} no existe: corré seedRooms.js antes.`,
-			// 		);
-			// 		continue;
-			// 	}
-			// 	for (const username of r.users) {
-			// 		const idUser = idOf(users, username);
-			// 		await tx.roomMember.upsert({
-			// 			where: { idRoom_idUser: { idRoom: room.id, idUser } },
-			// 			update: {},
-			// 			create: { idRoom: room.id, idUser, role: "member" },
-			// 		});
-			// 		stats.roomMembers++;
-			// 	}
-			// }
-
 			return stats;
 		},
 		{ timeout: 2 * 60 * 1000 },
@@ -594,7 +555,6 @@ async function main() {
 	console.log(`Invitaciones:            ${resumen.invitations}`);
 	console.log(`Recomendaciones:         ${resumen.recommendations}`);
 	console.log(`Destinatarios (filas):   ${resumen.recipients}`);
-	// console.log(`Miembros de sala:        ${resumen.roomMembers}`);
 	for (const w of resumen.warnings) console.warn(`Aviso: ${w}`);
 
 	console.log(`\nContraseña de todos los usuarios: ${PASSWORD}`);

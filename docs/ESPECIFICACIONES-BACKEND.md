@@ -353,9 +353,9 @@ calificaciones devuelve `hostRating: 0`, que la UI traduce a "Sin calificaciones
 | `GET /me` | `JWT` | — | `user` con `email` y la calificación como anfitrión (`hostRating`, `hostRatingsCount`), o 404 |
 | `PATCH /me` | `JWT` | body: `username`, `biography` (hasta 250 caracteres), `pictureUrl` (sólo los presentes) | `user` actualizado, con `hostRating` y `hostRatingsCount` igual que `GET /me`. 400 si el username es inválido o ya está usado, si la biografía supera los 250 caracteres (`BIOGRAPHY_TOO_LONG`), si `pictureUrl` es una data URL (base64) o si no es una URL `http(s)` |
 | `POST /me/picture` | `JWT` | `multipart/form-data`, campo `picture`: JPG, PNG o WEBP de hasta 2 MB | `user` actualizado (mismo shape que `PATCH /me`, con `pictureUrl` ya apuntando al CDN y `hostRating`/`hostRatingsCount`). 400 si no llega archivo / el tipo no está permitido / excede 2 MB, 401 sin sesión, 500 si falla la subida |
-| `GET /:id` | — | — | `{ id, username, pictureUrl, biography, registrationDate, followers[], following[], followerCount, followingCount }`. 404 si no existe, 400 si el id no es un entero |
-| `GET /:id/followers` | — | — | `{ status, followers: [{ id, username, pictureUrl }] }` — **array completo, sin paginar** |
-| `GET /:id/following` | — | — | `{ status, following: [{ id, username, pictureUrl }] }` — ídem |
+| `GET /:id` | — | — | `{ id, username, pictureUrl, biography, registrationDate, followerCount, followingCount, hostRating, hostRatingsCount }`. Los contadores salen de un `COUNT`, no de cargar las listas. 404 si no existe, 400 si el id no es un entero |
+| `GET /:id/followers` | opcional | query: `page`, `pageSize` (default 10, máximo 50) | `{ status, items: [{ id, username, pictureUrl }], total, page, pageSize, totalPages }`, más reciente primero. Si `page` excede, se devuelve la última. **Con sesión** cada persona suma `isFollowing` y `followsMe` respecto del viewer, igual que `GET /search` |
+| `GET /:id/following` | opcional | query: `page`, `pageSize` | ídem |
 | `POST /:id/follow` | `JWT` | — | 200 `{ status, message }` (idempotente). 400 si el id es inválido o te seguís a vos mismo; 404 si el usuario no existe |
 | `DELETE /:id/follow` | `JWT` | — | 200 `{ status, message }`. 404 si no lo seguías |
 | `GET /:id/follow-status` | `JWT` | — | `{ status, viewerFollows, targetFollows, isMutual }`. 400 id inválido, 404 usuario inexistente. **Lo consume `useFollow`**: con un request resuelve los dos sentidos y la mutua |

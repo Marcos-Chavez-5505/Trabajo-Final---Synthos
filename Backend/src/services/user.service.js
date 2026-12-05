@@ -25,12 +25,6 @@ const ME_USER_SELECT = {
 	registrationDate: true,
 };
 
-const FOLLOW_USER_PREVIEW_SELECT = {
-	id: true,
-	username: true,
-	pictureUrl: true,
-};
-
 async function getTopGenreByUser(userId) {
 	return prisma.userTopGenre.findUnique({
 		where: { idUser: userId },
@@ -120,26 +114,18 @@ async function getUserById(id) {
 		where: { id },
 		select: {
 			...PUBLIC_USER_SELECT,
-			followers: {
-				select: { follower: { select: FOLLOW_USER_PREVIEW_SELECT } },
-			},
-			following: {
-				select: { followed: { select: FOLLOW_USER_PREVIEW_SELECT } },
-			},
+			_count: { select: { followers: true, following: true } },
 		},
 	});
 
 	if (!user) return null;
 
-	const followers = user.followers.map((f) => f.follower);
-	const following = user.following.map((f) => f.followed);
+	const { _count, ...publicUser } = user;
 
 	return {
-		...user,
-		followers,
-		following,
-		followerCount: followers.length,
-		followingCount: following.length,
+		...publicUser,
+		followerCount: _count.followers,
+		followingCount: _count.following,
 		...(await getHostRatingSummary(id)),
 	};
 }
