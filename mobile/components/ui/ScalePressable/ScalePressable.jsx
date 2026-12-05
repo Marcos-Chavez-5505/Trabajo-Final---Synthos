@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Animated, Easing, Pressable } from "react-native";
+import { useReducedMotionPreference } from "../Toast/useReducedMotionPreference";
 
 // Efecto de presionado equivalente a `transition duration-150 active:scale-90`
 // de la web: la escala se anima en lugar de cambiar de golpe.
@@ -25,11 +26,12 @@ export default function ScalePressable({
 	...props
 }) {
 	const [scale] = useState(() => new Animated.Value(1));
+	const reducedMotion = useReducedMotionPreference();
 
 	function animate(toValue) {
 		Animated.timing(scale, {
 			toValue,
-			duration: PRESS_DURATION,
+			duration: reducedMotion ? 0 : PRESS_DURATION,
 			easing: PRESS_EASING,
 			useNativeDriver: true,
 		}).start();

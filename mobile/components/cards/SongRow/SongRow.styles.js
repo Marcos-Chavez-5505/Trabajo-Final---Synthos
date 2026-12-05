@@ -24,7 +24,7 @@ export const SONG_ROW_STYLES = StyleSheet.create({
 		paddingVertical: 2,
 	},
 	genreText: {
-		...text.tiny,
+		...text.medium,
 		color: colors.fucsia,
 		textTransform: "uppercase",
 	},

@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { Pressable, Text, TextInput, View } from "react-native";
+import { Pressable, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { DEFAULT_SONG_SEARCH_FILTER } from "@synthos/shared";
-import { colors, fontSize, fontWeight, spacing, radius } from "../../theme";
+import { colors, fontSize, spacing, radius } from "../../theme";
 import TopBar from "../../components/layout/TopBar/TopBar";
+import { CloseIcon, SearchIcon } from "../../components/icons";
 import SearchTabs from "./SearchTabs";
 import SearchSongs from "./SearchSongs";
 import SearchAlbums from "./SearchAlbums";
@@ -15,6 +16,8 @@ export default function SearchScreen() {
 	const [query, setQuery] = useState("");
 	const [tab, setTab] = useState(SEARCH_TABS.SONGS);
 	const [songFilter, setSongFilter] = useState(DEFAULT_SONG_SEARCH_FILTER);
+
+	const canSearch = text.trim() !== "";
 
 	const submit = () => {
 		setQuery(text.trim());
@@ -29,26 +32,51 @@ export default function SearchScreen() {
 	};
 
 	return (
-		<SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
-			<View style={{ flex: 1, paddingHorizontal: spacing.lg, paddingTop: spacing.md }}>
+		<SafeAreaView edges={["left", "right", "bottom"]} style={{ flex: 1, backgroundColor: colors.background }}>
+			<View style={{ flex: 1, paddingHorizontal: spacing.lg, paddingTop: 60 }}>
 				<TopBar />
 
-				<Text style={{ color: colors.textPrimary, fontSize: fontSize.xl, fontWeight: fontWeight.bold, marginBottom: spacing.md }}>
-					Buscar
-				</Text>
-				<View style={{ flexDirection: "row", alignItems: "center", backgroundColor: colors.surfaceLight, borderRadius: radius.full, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm }}>
+				<View style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm, backgroundColor: colors.surfaceLight, borderRadius: radius.full, paddingHorizontal: spacing.lg, paddingVertical: spacing.xs }}>
+					<Pressable
+						onPress={submit}
+						disabled={!canSearch}
+						accessibilityRole="button"
+						accessibilityLabel="Buscar"
+						accessibilityState={{ disabled: !canSearch }}
+						hitSlop={{ top: 4, bottom: 4 }}
+						style={({ pressed }) => ({
+							width: 52,
+							height: 40,
+							marginLeft: -spacing.md,
+							borderRadius: radius.full,
+							alignItems: "center",
+							justifyContent: "center",
+							backgroundColor: canSearch ? colors.fucsia : "transparent",
+							opacity: pressed ? 0.8 : 1,
+						})}
+					>
+						<SearchIcon size={22} color={colors.textPrimary} />
+					</Pressable>
 					<TextInput
 						value={text}
 						onChangeText={setText}
 						onSubmitEditing={submit}
 						returnKeyType="search"
 						placeholder="Buscar canciones, álbumes o personas"
-						placeholderTextColor="rgba(244,240,249,0.5)"
+						placeholderTextColor={colors.placeholder}
+						accessibilityLabel="Buscar canciones, álbumes o personas"
 						style={{ flex: 1, color: colors.textPrimary, fontSize: fontSize.sm }}
 					/>
-					<Pressable onPress={submit} style={{ paddingLeft: spacing.sm }}>
-						<Text style={{ color: colors.textPrimary }}>Buscar</Text>
-					</Pressable>
+					{text ? (
+						<Pressable
+							onPress={() => setText("")}
+							hitSlop={13}
+							accessibilityRole="button"
+							accessibilityLabel="Borrar búsqueda"
+						>
+							<CloseIcon size={22} color={colors.textMuted} />
+						</Pressable>
+					) : null}
 				</View>
 
 				<SearchTabs tab={tab} filter={songFilter} onSelect={selectChip} />

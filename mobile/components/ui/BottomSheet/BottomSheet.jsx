@@ -88,6 +88,7 @@ function BottomSheet({
 	backdropStyle,
 	topInset,
 	bottomInset,
+	android_keyboardInputMode = "adjustResize",
 	style,
 	...props
 }) {
@@ -112,6 +113,7 @@ function BottomSheet({
 			enablePanDownToClose={enablePanDownToClose}
 			topInset={topInset ?? insets.top}
 			bottomInset={bottomInset}
+			android_keyboardInputMode={android_keyboardInputMode}
 			overrideReduceMotion={overrideReduceMotion}
 			backgroundStyle={[styles.background, backgroundStyle]}
 			handleStyle={[styles.handle, handleStyle]}
@@ -141,9 +143,12 @@ function BottomSheetModal({
 	handleStyle,
 	handleIndicatorStyle,
 	backdropStyle,
+	topInset,
+	android_keyboardInputMode = "adjustResize",
 	style,
 	...props
 }) {
+	const insets = useSafeAreaInsets();
 	const overrideReduceMotion = useSheetReduceMotion();
 	const backdropComponent = useBackdrop({
 		showBackdrop,
@@ -162,6 +167,8 @@ function BottomSheetModal({
 				snapPoints,
 			)}
 			enablePanDownToClose={enablePanDownToClose}
+			topInset={topInset ?? insets.top}
+			android_keyboardInputMode={android_keyboardInputMode}
 			overrideReduceMotion={overrideReduceMotion}
 			backgroundStyle={[styles.background, backgroundStyle]}
 			handleStyle={[styles.handle, handleStyle]}

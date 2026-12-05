@@ -32,7 +32,7 @@ export const ARTIST_DETAIL_STYLES = StyleSheet.create({
 		minWidth: 0,
 	},
 	kicker: {
-		...text.tiny,
+		...text.medium,
 		color: colors.fucsia,
 		textTransform: "uppercase",
 	},

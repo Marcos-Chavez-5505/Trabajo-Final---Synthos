@@ -321,7 +321,7 @@ export default function RoomDetailScreen({ route }) {
 		setConfirm({
 			title: "¿Salir de la sala?",
 			description: isHost
-				? "Sos la anfitriona: al salir, la sala se cierra para todos."
+				? "Sos el anfitrión: al salir, la sala se cierra para todos."
 				: "Dejás de escuchar con el resto.",
 			actionLabel: isHost ? "Cerrar y salir" : "Salir",
 			destructive: isHost,

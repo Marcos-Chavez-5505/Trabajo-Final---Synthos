@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, ScrollView, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
 import { useSearchAlbums } from "@synthos/shared";
-import { colors } from "../../theme";
+import { colors, radius } from "../../theme";
 import AlbumRow from "../../components/cards/AlbumRow/AlbumRow";
 import Pagination from "../../components/ui/Pagination/Pagination";
 import { showActionError } from "../../lib/toastMessages";
+import useSearchAnnouncement from "./useSearchAnnouncement";
 
 export default function SearchAlbums(props) {
 	const [retryKey, setRetryKey] = useState(0);
@@ -20,6 +21,8 @@ function SearchAlbumsContent({ query, retry }) {
 	useEffect(() => {
 		if (error) showActionError(error, "search:albums", { retry });
 	}, [error, retry]);
+
+	useSearchAnnouncement({ query, isLoading, error, total: results.total });
 
 	const goToPage = (nextPage) => {
 		if (nextPage < 1 || nextPage > results.totalPages) return;
@@ -37,7 +40,7 @@ function SearchAlbumsContent({ query, retry }) {
 			) : null}
 
 			{!query ? (
-				<Text style={{ color: colors.textPrimary, opacity: 0.5 }}>
+				<Text style={{ color: colors.textMuted }}>
 					Sin búsqueda
 				</Text>
 			) : isLoading ? (
@@ -54,8 +57,21 @@ function SearchAlbumsContent({ query, retry }) {
 						results.items.map((album) => (
 							<AlbumRow key={album.id} album={album} />
 						))
+					) : error ? (
+						<View style={{ alignItems: "flex-start", gap: 12 }}>
+							<Text style={{ color: colors.textPrimary }}>
+								No pudimos completar la búsqueda
+							</Text>
+							<Pressable
+								onPress={retry}
+								accessibilityRole="button"
+								style={{ minHeight: 48, justifyContent: "center", paddingHorizontal: 16, borderRadius: radius.full, backgroundColor: colors.surfaceLight }}
+							>
+								<Text style={{ color: colors.textPrimary }}>Reintentar</Text>
+							</Pressable>
+						</View>
 					) : (
-						<Text style={{ color: colors.textPrimary, opacity: 0.5 }}>
+						<Text style={{ color: colors.textMuted }}>
 							Sin resultados
 						</Text>
 					)}

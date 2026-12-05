@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { getRoomCardModel } from "@synthos/shared";
+import GenresTicker from "../GenresTicker/GenresTicker";
 import {
 	Avatar,
 	AvatarFallback,
@@ -66,11 +67,7 @@ export default function RoomCard({ room: rawRoom, action, onHostPress }) {
 			</View>
 
 			<View style={styles.footer}>
-				<MembersTray
-					guests={model.guests}
-					emptySlots={model.emptySlots}
-					label={model.membersLabel}
-				/>
+				<MembersTray guests={model.guests} label={model.membersLabel} />
 
 				{room.hostUsername ? (
 					<HostBlock
@@ -103,49 +100,29 @@ function GenresChip({ genres }) {
 	return (
 		<View style={[styles.chip, styles.genresChip]}>
 			<UserGroupIcon size={roomCard.chipIcon} color={colors.fucsia} />
-			<Text
-				style={styles.genresText}
-				numberOfLines={1}
-				ellipsizeMode="tail"
-			>
-				{genres.join(" · ")}
-			</Text>
+			<GenresTicker genres={genres} textStyle={styles.genresText} />
 		</View>
 	);
 }
 
-function MembersTray({ guests, emptySlots, label }) {
-	const slots = guests.length + emptySlots;
-
-	if (slots === 0) return null;
+function MembersTray({ guests, label }) {
+	if (guests.length === 0) return null;
 
 	return (
 		<View style={styles.tray} accessible accessibilityLabel={label}>
 			{guests.map((member, index) => (
 				<View
 					key={member.id ?? member.username}
-					style={[index > 0 && styles.overlap, { zIndex: slots - index }]}
+					style={[
+						index > 0 && styles.overlap,
+						{ zIndex: guests.length - index },
+					]}
 				>
 					<Avatar size={roomCard.guest} style={styles.guestAvatar}>
 						<AvatarImage uri={member.avatarUrl} name={member.username} />
 						<AvatarFallback name={member.username} />
 					</Avatar>
 				</View>
-			))}
-
-			{Array.from({ length: emptySlots }, (_, index) => (
-				<View
-					key={`empty-${index}`}
-					accessibilityElementsHidden
-					importantForAccessibility="no-hide-descendants"
-					style={[
-						styles.emptySlot,
-						index === 0 && guests.length > 0
-							? styles.emptyFirstGap
-							: index > 0 && styles.overlap,
-						{ zIndex: emptySlots - index },
-					]}
-				/>
 			))}
 		</View>
 	);

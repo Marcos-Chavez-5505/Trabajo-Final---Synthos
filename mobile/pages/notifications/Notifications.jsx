@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { useNavigation } from "@react-navigation/native";
 import {
 	ActivityIndicator,
 	Pressable,
@@ -8,6 +9,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useNotificationsContext } from "@synthos/shared";
+import BackButton from "../../components/ui/BackButton/BackButton";
 import { EmptyState } from "../../components/ui/EmptyState/EmptyState";
 import { ScreenHeader } from "../../components/ui/ScreenHeader/ScreenHeader";
 import { NotificationIcon } from "../../components/icons";
@@ -17,6 +19,7 @@ import { showActionError } from "../../lib/toastMessages";
 import NotificationRow from "./NotificationRow";
 
 export default function NotificationsScreen() {
+	const navigation = useNavigation();
 	const {
 		notifications,
 		unreadCount,
@@ -43,6 +46,8 @@ export default function NotificationsScreen() {
 	return (
 		<SafeAreaView style={styles.safe}>
 			<ScrollView contentContainerStyle={styles.scroll}>
+				<BackButton onPress={() => navigation.goBack()} />
+
 				<ScreenHeader
 					title="Notificaciones"
 					subtitle={subtitle}

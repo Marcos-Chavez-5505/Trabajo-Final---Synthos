@@ -18,39 +18,13 @@ export const ADD_TO_PLAYLIST_STYLES = StyleSheet.create({
 	pressed: {
 		opacity: 0.8,
 	},
-	overlay: {
-		flex: 1,
-		justifyContent: "flex-end",
-	},
-	backdrop: {
-		...StyleSheet.absoluteFillObject,
-		backgroundColor: "rgba(0, 0, 0, 0.55)", // web: overlay de idle bg-black/55
-	},
-	sheet: {
-		backgroundColor: colors.surfaceLight,
-		borderTopLeftRadius: radius.lg,
-		borderTopRightRadius: radius.lg,
-		paddingTop: spacing.lg,
-		paddingHorizontal: spacing.lg,
-		maxHeight: "70%",
-	},
-	title: {
-		...text.regular,
-		color: colors.textPrimary,
-		marginBottom: spacing.md,
-	},
 	message: {
 		...text.medium,
 		color: colors.textMuted,
 		paddingVertical: spacing.md,
 	},
-	error: {
-		...text.medium,
-		color: colors.danger,
-		paddingVertical: spacing.md,
-	},
 	list: {
-		flexGrow: 0,
+		gap: spacing.xs,
 	},
 	row: {
 		flexDirection: "row",
@@ -73,9 +47,5 @@ export const ADD_TO_PLAYLIST_STYLES = StyleSheet.create({
 		...text.regular,
 		color: colors.textPrimary,
 		flex: 1,
-	},
-	check: {
-		...text.regular,
-		color: colors.fucsia,
 	},
 });

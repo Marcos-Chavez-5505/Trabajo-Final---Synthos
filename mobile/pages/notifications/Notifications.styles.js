@@ -109,7 +109,7 @@ export const NOTIFICATIONS_STYLES = StyleSheet.create({
 	},
 	meta: {
 		color: colors.textMuted,
-		fontSize: fontSize.tiny,
+		fontSize: fontSize.medium,
 		lineHeight: lineHeight.tiny,
 		marginTop: spacing.xs,
 	},

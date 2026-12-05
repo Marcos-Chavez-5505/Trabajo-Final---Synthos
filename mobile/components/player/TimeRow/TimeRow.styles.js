@@ -9,7 +9,7 @@ export const TIME_ROW_STYLES = StyleSheet.create({
 		paddingHorizontal: 18,
 	},
 	time: {
-		...text.tiny,
+		...text.regular,
 		color: colors.lighter,
 		opacity: opacity.muted,
 	},

@@ -74,7 +74,7 @@ export const CREATE_ROOM_STYLES = StyleSheet.create({
 	},
 	hint: {
 		color: colors.textMuted,
-		fontSize: fontSize.tiny,
+		fontSize: fontSize.medium,
 		lineHeight: lineHeight.tiny,
 		marginBottom: spacing.lg,
 	},
@@ -95,7 +95,7 @@ export const CREATE_ROOM_STYLES = StyleSheet.create({
 	},
 	playlistMeta: {
 		color: colors.textMuted,
-		fontSize: fontSize.tiny,
+		fontSize: fontSize.medium,
 		marginTop: 2,
 	},
 	error: {

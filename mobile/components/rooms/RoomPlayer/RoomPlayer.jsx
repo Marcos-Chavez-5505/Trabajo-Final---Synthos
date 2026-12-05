@@ -1,7 +1,9 @@
-import { ImageBackground, Pressable, Text, View } from "react-native";
+import { useEffect, useState } from "react";
+import { AccessibilityInfo, ImageBackground, Pressable, Text, View } from "react-native";
 import { usePlayer } from "@synthos/shared";
 import ProgressBar from "../../player/ProgressBar/ProgressBar";
 import {
+	CheckIcon,
 	HeartIcon,
 	HeartOutlineIcon,
 	NextIcon,
@@ -20,8 +22,9 @@ const NOOP = () => {};
  * Reproductor de la sala. Presenta el estado del PlayerContext global (modo
  * sala): no crea un reproductor propio.
  *
- * - Anfitriona: controles (detener, play/pausa, siguiente) y barra con seek.
- * - Resto: "Votar para saltar", barra de solo lectura y calificación.
+ * - Anfitrión: controles (detener, play/pausa, siguiente).
+ * - Resto: "Votar para saltar" y calificación.
+ * - Todos: barra de progreso de solo lectura (la sala suena sincronizada).
  */
 export default function RoomPlayer({
 	isHost,
@@ -43,7 +46,15 @@ export default function RoomPlayer({
 	ratingValue,
 	setRatingValue,
 }) {
-	const { song, seek, isMuted, toggleMute } = usePlayer();
+	const { song, isMuted, toggleMute } = usePlayer();
+	const missingVotes = Math.max(required - votes, 0);
+	const songTitle = song?.title;
+	const songArtist = song?.artist;
+
+	useEffect(() => {
+		if (!songTitle) return;
+		AccessibilityInfo.announceForAccessibility(`Sonando: ${songTitle}, de ${songArtist}`);
+	}, [songTitle, songArtist]);
 
 	return (
 		<View style={styles.container}>
@@ -82,6 +93,7 @@ export default function RoomPlayer({
 
 				<Pressable
 					onPress={toggleMute}
+					hitSlop={4}
 					style={({ pressed }) => [
 						styles.muteButton,
 						pressed && styles.pressed,
@@ -98,11 +110,14 @@ export default function RoomPlayer({
 				</Pressable>
 			</View>
 
-			<ProgressBar
-				onSeek={isHost ? seek : NOOP}
-				disabled={!isHost}
-				style={styles.progress}
-			/>
+			<ProgressBar onSeek={NOOP} disabled style={styles.progress} />
+			<Text
+				style={styles.progressHint}
+				importantForAccessibility="no"
+				accessibilityElementsHidden
+			>
+				La sala suena sincronizada: no se puede adelantar ni retroceder
+			</Text>
 
 			{isBlocked ? (
 				<Pressable
@@ -145,7 +160,15 @@ export default function RoomPlayer({
 				)}
 			</View>
 
-			<Text style={styles.votes}>
+			<Text
+				style={styles.votes}
+				accessibilityLiveRegion="polite"
+				accessibilityLabel={`Votos para saltar: ${votes} de ${required}${
+					hasSong && missingVotes > 0
+						? `. ${missingVotes === 1 ? "Falta 1 voto" : `Faltan ${missingVotes} votos`} para saltar`
+						: ""
+				}`}
+			>
 				Votos para saltar:{" "}
 				<Text style={styles.votesValue}>
 					{votes} / {required}
@@ -225,6 +248,10 @@ function HostControls({ playing, canPlay, hasSong, disabled, onControl }) {
 }
 
 function RateHost({ rated, rating, onRate, ratingValue, setRatingValue }) {
+	const [selected, setSelected] = useState(0);
+	const shown = ratingValue || selected;
+	const heartsLabel = (value) => `${value} ${value === 1 ? "corazón" : "corazones"}`;
+
 	if (rated) {
 		return (
 			<View style={styles.ratedRow}>
@@ -236,16 +263,16 @@ function RateHost({ rated, rating, onRate, ratingValue, setRatingValue }) {
 
 	return (
 		<View style={styles.rateRow}>
-			<Text style={styles.rateLabel}>Calificá al anfitrión</Text>
+			<Text style={styles.rateLabel}>{"Califica al\nanfitrión"}</Text>
 
 			<View style={styles.hearts}>
 				{[1, 2, 3, 4, 5].map((star) => {
-					const Icon = star <= ratingValue ? HeartIcon : HeartOutlineIcon;
+					const Icon = star <= shown ? HeartIcon : HeartOutlineIcon;
 
 					return (
 						<Pressable
 							key={star}
-							onPress={() => onRate(star)}
+							onPress={() => setSelected(star)}
 							onPressIn={() => setRatingValue(star)}
 							onPressOut={() => setRatingValue(0)}
 							disabled={rating}
@@ -255,15 +282,33 @@ function RateHost({ rated, rating, onRate, ratingValue, setRatingValue }) {
 								rating && styles.disabled,
 							]}
 							accessibilityRole="button"
-							accessibilityLabel={`Calificar con ${star} ${
-								star === 1 ? "corazón" : "corazones"
-							}`}
-							accessibilityState={{ disabled: rating }}
+							accessibilityLabel={heartsLabel(star)}
+							accessibilityState={{ disabled: rating, selected: star === selected }}
 						>
 							<Icon size={20} color={colors.salmon} />
 						</Pressable>
 					);
 				})}
+			</View>
+
+			<View style={styles.checkSlot}>
+				{selected > 0 ? (
+					<Pressable
+						onPress={() => onRate(selected)}
+						disabled={rating}
+						hitSlop={8}
+						style={({ pressed }) => [
+							styles.checkButton,
+							pressed && styles.pressed,
+							rating && styles.disabled,
+						]}
+						accessibilityRole="button"
+						accessibilityLabel={`Enviar calificación: ${heartsLabel(selected)}`}
+						accessibilityState={{ disabled: rating }}
+					>
+						<CheckIcon size={18} color={colors.lighter} />
+					</Pressable>
+				) : null}
 			</View>
 		</View>
 	);

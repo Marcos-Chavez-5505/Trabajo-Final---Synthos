@@ -68,6 +68,7 @@ export default function PlaylistCover({
   onMenuOpenChange,
   onUpload,
   onRemove,
+  label = "Portada de la playlist",
 }) {
   const canRemove = hasUploadedCover;
 
@@ -105,7 +106,7 @@ export default function PlaylistCover({
         }}
         disabled={!canEdit || busy}
         accessibilityRole={canEdit ? "button" : "image"}
-        accessibilityLabel={canEdit ? "Cambiar portada" : "Portada de la playlist"}
+        accessibilityLabel={canEdit ? "Cambiar portada" : label}
         style={styles.cover}
       >
         {uri ? (

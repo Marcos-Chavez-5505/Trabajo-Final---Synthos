@@ -28,6 +28,7 @@ import {
 	removePlaylistMember,
 	removeSongFromPlaylist,
 	sendInvitation,
+	subscribeToPlaylists,
 	updateFavoritesOrder,
 	updatePlaylist,
 	updatePlaylistSongsOrder,
@@ -44,7 +45,9 @@ import PlaylistSongRow from "../../components/playlists/PlaylistSongRow/Playlist
 import InviteUserSheet from "../../components/playlists/InviteUserSheet/InviteUserSheet";
 import PlaylistEditSheet from "../../components/playlists/PlaylistEditSheet/PlaylistEditSheet";
 import MenuSheet from "../../components/ui/MenuSheet";
+import BackButton from "../../components/ui/BackButton/BackButton";
 import {
+	AddToQueueIcon,
 	EllipsisIcon,
 	MusicNoteIcon,
 	PencilLineIcon,
@@ -79,7 +82,7 @@ export default function PlaylistDetailScreen({ route }) {
 	const { id } = route.params ?? {};
 	const { user } = useAuth();
 	const userId = user?.id ?? null;
-	const { playSongs, addToQueue, removeFromPlaylistQueue, removeFromFavoritesQueue, clearQueueIfSource } =
+	const { playSongs, addToQueue, roomMode, removeFromPlaylistQueue, removeFromFavoritesQueue, clearQueueIfSource } =
 		usePlayer();
 	const { isFavorite } = useFavorites();
 
@@ -130,6 +133,21 @@ export default function PlaylistDetailScreen({ route }) {
 	useEffect(() => {
 		loadPlaylist();
 	}, [loadPlaylist, loadVersion]);
+
+	const isFavoritesPlaylist = Boolean(playlist?.isFavorites);
+
+	useEffect(
+		() =>
+			subscribeToPlaylists((change) => {
+				if (change?.type !== "songAdded" && change?.type !== "songRemoved") return;
+				if (change.type === "songRemoved" && removingIds.has(String(change.songId))) return;
+				const isThisPlaylist = change.favorites
+					? isFavoritesPlaylist
+					: String(change.playlistId) === String(id);
+				if (isThisPlaylist) loadPlaylist();
+			}),
+		[id, isFavoritesPlaylist, loadPlaylist, removingIds],
+	);
 
 	// Solo el creador de una colaborativa administra invitaciones. Las
 	// personales no pueden tenerlas: invitar las convierte en colaborativas.
@@ -752,6 +770,7 @@ export default function PlaylistDetailScreen({ route }) {
 	}
 
 	const canManage = isCreator && !playlist.isFavorites;
+	const canQueue = playable.length > 0 && !roomMode;
 	const playIndexFor = (index) =>
 		visibleRows.slice(0, index).filter(({ song }) => song).length;
 
@@ -802,6 +821,11 @@ export default function PlaylistDetailScreen({ route }) {
 								/>
 							</View>
 						) : null}
+
+						<BackButton
+							onPress={() => navigation.goBack()}
+							style={styles.backButton}
+						/>
 
 						<View style={styles.header}>
 							<View
@@ -885,7 +909,7 @@ export default function PlaylistDetailScreen({ route }) {
 										<PlayIcon size={22} color={colors.lighter} />
 									</ScalePressable>
 
-									{canManage ? (
+									{canManage || canQueue ? (
 										<Pressable
 											onPress={() => setMenuOpen(true)}
 											style={({ pressed }) => [
@@ -1036,38 +1060,58 @@ export default function PlaylistDetailScreen({ route }) {
 				/>
 			) : null}
 
-			{canManage ? (
+			{canManage || canQueue ? (
 				<MenuSheet
 					open={menuOpen}
 					onClose={() => setMenuOpen(false)}
 					onDismissed={handleMenuDismissed}
 					title="Opciones de la playlist"
 					actions={[
-						{
-							key: "invite",
-							label: "Invitar colaboradores",
-							Icon: UserGroupIcon,
-							onPress: () => {
-								pendingMenuActionRef.current = "invite";
-							},
-						},
-						{
-							key: "edit",
-							label: "Editar playlist",
-							Icon: PencilLineIcon,
-							onPress: () => {
-								pendingMenuActionRef.current = "edit";
-							},
-						},
-						{
-							key: "delete",
-							label: "Borrar playlist",
-							Icon: TrashIcon,
-							destructive: true,
-							onPress: () => {
-								pendingMenuActionRef.current = "delete";
-							},
-						},
+						...(canManage
+							? [
+								{
+									key: "invite",
+									label: "Invitar colaboradores",
+									Icon: UserGroupIcon,
+									onPress: () => {
+										pendingMenuActionRef.current = "invite";
+									},
+								},
+								]
+							: []),
+						...(canQueue
+							? [
+								{
+									key: "queue",
+									label: "Añadir a la cola",
+									Icon: AddToQueueIcon,
+									onPress: () => {
+										if (addToQueue(playable)) showSuccess("playlist:queue");
+									},
+								},
+								]
+							: []),
+						...(canManage
+							? [
+								{
+									key: "edit",
+									label: "Editar playlist",
+									Icon: PencilLineIcon,
+									onPress: () => {
+										pendingMenuActionRef.current = "edit";
+									},
+								},
+								{
+									key: "delete",
+									label: "Borrar playlist",
+									Icon: TrashIcon,
+									destructive: true,
+									onPress: () => {
+										pendingMenuActionRef.current = "delete";
+									},
+								},
+								]
+							: []),
 					]}
 				/>
 			) : null}

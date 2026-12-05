@@ -5,6 +5,7 @@ export const ARTISTS_PAGE_STYLES = StyleSheet.create({
 	container: {
 		backgroundColor: colors.background,
 		flex: 1,
+		paddingTop: 60,
 	},
 	topBar: {
 		paddingHorizontal: spacing.lg,
@@ -25,13 +26,27 @@ export const ARTISTS_PAGE_STYLES = StyleSheet.create({
 	},
 	searchPill: {
 		alignItems: "center",
-		backgroundColor: colors.volume,
+		backgroundColor: colors.surfaceLight,
 		borderRadius: radius.full,
 		flexDirection: "row",
 		gap: spacing.sm,
 		marginTop: spacing.md,
-		paddingHorizontal: spacing.md,
-		paddingVertical: spacing.sm,
+		paddingHorizontal: spacing.lg,
+		paddingVertical: spacing.xs,
+	},
+	searchButton: {
+		width: 52,
+		height: 40,
+		marginLeft: -spacing.md,
+		borderRadius: radius.full,
+		alignItems: "center",
+		justifyContent: "center",
+	},
+	searchButtonActive: {
+		backgroundColor: colors.fucsia,
+	},
+	searchButtonPressed: {
+		opacity: 0.8,
 	},
 	searchInput: {
 		...text.regular,

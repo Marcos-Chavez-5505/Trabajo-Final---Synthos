@@ -25,6 +25,7 @@ export default function SearchTabs({ tab, filter, onSelect }) {
 			showsHorizontalScrollIndicator={false}
 			style={{ flexGrow: 0, marginTop: spacing.md }}
 			contentContainerStyle={{ flexDirection: "row", gap: 8, marginBottom: 16 }}
+			accessibilityRole="tablist"
 			accessibilityLabel="Parámetros de búsqueda"
 		>
 			{CHIPS.map((chip) => {
@@ -37,8 +38,9 @@ export default function SearchTabs({ tab, filter, onSelect }) {
 					<Pressable
 						key={chip.key}
 						onPress={() => onSelect?.(chip)}
-						accessibilityRole="button"
+						accessibilityRole="tab"
 						accessibilityState={{ selected: isActive }}
+						hitSlop={{ top: 9, bottom: 9 }}
 						style={{
 							borderRadius: radius.full,
 							paddingHorizontal: spacing.md,

@@ -26,6 +26,9 @@ export default function PlaylistEditSheet({
 	initialName = "",
 	initialDescription = "",
 	onSave,
+	title = "Editar playlist",
+	submitLabel = "Guardar",
+	maxName = MAX_NAME,
 }) {
 	const [name, setName] = useState(initialName);
 	const [description, setDescription] = useState(initialDescription);
@@ -84,7 +87,7 @@ export default function PlaylistEditSheet({
 			snapPoints={SNAP_POINTS}
 			enableDynamicSizing={false}
 			onDismiss={handleDismiss}
-			accessibilityLabel="Editar playlist"
+			accessibilityLabel={title}
 		>
 			<BottomSheetScrollContent
 				keyboardShouldPersistTaps="handled"
@@ -92,7 +95,7 @@ export default function PlaylistEditSheet({
 				contentContainerStyle={styles.content}
 			>
 				<View style={styles.header}>
-					<Text style={styles.title}>Editar playlist</Text>
+					<Text style={styles.title}>{title}</Text>
 					<Pressable
 						onPress={onClose}
 						disabled={saving}
@@ -111,7 +114,7 @@ export default function PlaylistEditSheet({
 						value={name}
 						onChangeText={setName}
 						placeholder="Nombre"
-						maxLength={MAX_NAME}
+						maxLength={maxName}
 						autoFocus
 						accessibilityLabel="Nombre de la playlist"
 						style={styles.input}
@@ -176,7 +179,7 @@ export default function PlaylistEditSheet({
 						{saving ? (
 							<ActivityIndicator size="small" color={colors.lighter} />
 						) : (
-							<Text style={styles.buttonText}>Guardar</Text>
+							<Text style={styles.buttonText}>{submitLabel}</Text>
 						)}
 					</Pressable>
 				</View>

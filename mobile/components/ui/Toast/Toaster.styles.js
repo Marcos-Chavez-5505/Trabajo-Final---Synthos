@@ -127,7 +127,7 @@ export const TOASTER_STYLES = StyleSheet.create({
 		fontWeight: fontWeight.medium,
 	},
 	description: {
-		...text.tiny,
+		...text.medium,
 		color: colors.textMuted,
 		marginTop: 2,
 	},
@@ -142,7 +142,7 @@ export const TOASTER_STYLES = StyleSheet.create({
 	},
 	actionPressed: { opacity: 0.8 },
 	actionLabel: {
-		...text.tiny,
+		...text.medium,
 		color: colors.lighter,
 		fontWeight: fontWeight.medium,
 	},

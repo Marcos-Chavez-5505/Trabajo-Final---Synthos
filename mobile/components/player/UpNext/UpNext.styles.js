@@ -18,7 +18,7 @@ export const UP_NEXT_STYLES = StyleSheet.create({
 		color: colors.lighter,
 	},
 	count: {
-		...text.tiny,
+		...text.medium,
 		color: colors.lighter,
 		opacity: 0.6,
 		textTransform: "uppercase",
@@ -73,7 +73,7 @@ export const UP_NEXT_STYLES = StyleSheet.create({
 		paddingVertical: 2,
 	},
 	queuedText: {
-		...text.tiny,
+		...text.medium,
 		color: colors.lighter,
 		textTransform: "uppercase",
 	},

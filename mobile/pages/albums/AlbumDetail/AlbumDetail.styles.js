@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { colors, radius, spacing, text } from "../../../theme";
+import { colors, fontWeight, radius, spacing, text } from "../../../theme";
 
 export const ALBUM_DETAIL_STYLES = StyleSheet.create({
 	container: {
@@ -28,102 +28,89 @@ export const ALBUM_DETAIL_STYLES = StyleSheet.create({
 		width: 40,
 	},
 
+	headerGlow: {
+		position: "absolute",
+		top: 0,
+		left: -spacing.lg,
+		right: -spacing.lg,
+		bottom: 0,
+	},
+
 	// ── Cover ──────────────────────────────────────────────────────────
 	coverWrapper: {
 		alignSelf: "center",
-		aspectRatio: 1,
-		borderRadius: radius.card,
-		marginBottom: spacing.lg,
-		marginTop: spacing.sm,
-		overflow: "hidden",
-		width: "70%",
-	},
-	cover: {
-		height: "100%",
-		width: "100%",
+		marginBottom: spacing.xl,
+		marginTop: spacing.lg,
 	},
 	coverFallback: {
 		alignItems: "center",
 		backgroundColor: colors.surfaceLight,
-		flex: 1,
+		borderRadius: radius.card,
+		height: 200,
 		justifyContent: "center",
+		width: 200,
 	},
 
 	// ── Meta del álbum ─────────────────────────────────────────────────
 	kicker: {
-		...text.tiny,
+		...text.medium,
 		color: colors.fucsia,
-		textAlign: "center",
+		fontWeight: fontWeight.bold,
 		textTransform: "uppercase",
 	},
 	name: {
-		...text.header3,
+		...text.header2,
 		color: colors.textPrimary,
 		marginTop: spacing.xs,
-		textAlign: "center",
 	},
 	artistRow: {
-		alignSelf: "center",
-		marginTop: spacing.xs,
+		alignItems: "center",
+		alignSelf: "flex-start",
+		flexDirection: "row",
+		gap: spacing.sm,
+		marginTop: spacing.sm,
+		maxWidth: "100%",
 	},
 	artistName: {
 		...text.regular,
 		color: colors.textMuted,
-		textAlign: "center",
+		flexShrink: 1,
+	},
+	artistNameLink: {
+		color: colors.textPrimary,
+	},
+	actionsRow: {
+		alignItems: "center",
+		flexDirection: "row",
+		justifyContent: "space-between",
+		marginBottom: spacing.lg,
+		marginTop: spacing.lg,
 	},
 	meta: {
 		...text.medium,
 		color: colors.textMuted,
-		marginTop: spacing.xs,
-		textAlign: "center",
+	},
+	actionButtons: {
+		alignItems: "center",
+		flexDirection: "row",
+		gap: spacing.sm,
+	},
+	queueButton: {
+		backgroundColor: colors.volume,
 	},
 	playButton: {
 		alignItems: "center",
-		alignSelf: "center",
 		backgroundColor: colors.fucsia,
 		borderRadius: radius.full,
-		flexDirection: "row",
-		gap: spacing.sm,
-		marginTop: spacing.lg,
-		paddingHorizontal: spacing.lg,
-		paddingVertical: spacing.sm,
-	},
-	playButtonText: {
-		...text.button,
-		color: colors.lighter,
+		height: 48,
+		justifyContent: "center",
+		width: 48,
 	},
 
-	// ── Track list ─────────────────────────────────────────────────────
-	trackRow: {
-		alignItems: "center",
-		borderBottomColor: colors.border,
-		borderBottomWidth: 1,
-		flexDirection: "row",
+	// ── Canciones ──────────────────────────────────────────────────────
+	songsRow: {
 		gap: spacing.md,
-		paddingVertical: spacing.md,
-	},
-	trackNumber: {
-		...text.medium,
-		color: colors.textMuted,
-		minWidth: 24,
-		textAlign: "right",
-	},
-	trackText: {
-		flex: 1,
-		minWidth: 0,
-	},
-	trackTitle: {
-		...text.regular,
-		color: colors.textPrimary,
-	},
-	trackArtist: {
-		...text.medium,
-		color: colors.textMuted,
-		marginTop: 2,
-	},
-	trackDuration: {
-		...text.medium,
-		color: colors.textMuted,
+		marginBottom: spacing.lg,
 	},
 
 	// ── Estados ────────────────────────────────────────────────────────

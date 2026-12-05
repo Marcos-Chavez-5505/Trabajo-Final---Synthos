@@ -12,6 +12,7 @@ import {
 	useRoomsList,
 } from "@synthos/shared";
 import RoomCard from "../../components/cards/RoomCard/RoomCard";
+import Pagination from "../../components/ui/Pagination/Pagination";
 import TopBar from "../../components/layout/TopBar/TopBar";
 import RoomSortMenu from "../../components/rooms/RoomSortMenu/RoomSortMenu";
 import { CloseIcon, HeadphonesIcon } from "../../components/icons";
@@ -116,37 +117,11 @@ function RoomsContent({ input, setInput, retry }) {
 				contentContainerStyle={styles.listContainer}
 				ListFooterComponent={
 					totalPages > 1 ? (
-						<View style={styles.pagination}>
-							<Pressable
-								style={[
-									styles.pageButton,
-									currentPage <= 1 && styles.pageButtonDisabled,
-								]}
-								onPress={() => goToPage(currentPage - 1)}
-								disabled={currentPage <= 1}
-								accessibilityRole="button"
-								accessibilityLabel="Ir a la página anterior"
-							>
-								<Text style={styles.pageButtonText}>Anterior</Text>
-							</Pressable>
-
-							<Text style={styles.pageLabel}>
-								Página {currentPage} de {totalPages}
-							</Text>
-
-							<Pressable
-								style={[
-									styles.pageButton,
-									currentPage >= totalPages && styles.pageButtonDisabled,
-								]}
-								onPress={() => goToPage(currentPage + 1)}
-								disabled={currentPage >= totalPages}
-								accessibilityRole="button"
-								accessibilityLabel="Ir a la página siguiente"
-							>
-								<Text style={styles.pageButtonText}>Siguiente</Text>
-							</Pressable>
-						</View>
+						<Pagination
+							page={currentPage}
+							totalPages={totalPages}
+							onPageChange={goToPage}
+						/>
 					) : null
 				}
 				ListHeaderComponent={
@@ -173,7 +148,7 @@ function RoomsContent({ input, setInput, retry }) {
 								style={styles.searchInput}
 								value={input}
 								onChangeText={handleSearchChange}
-								placeholder="Buscar sala o anfitriona"
+								placeholder="Buscar sala o anfitrión"
 								placeholderTextColor={colors.textMuted}
 								autoCapitalize="none"
 							/>
@@ -281,11 +256,17 @@ function JoinButton({ room, navigation, currentRoom, isCurrentHost }) {
 			accessibilityRole="button"
 			accessibilityState={{ disabled }}
 			accessibilityLabel={
-				blockedByHost
-					? "Cerrá tu sala para entrar a otra"
-					: full
-						? "Sala llena"
-						: undefined
+				isCurrent
+					? `Ir a mi sala ${room.name}`
+					: blockedByHost
+						? `Cerrá tu sala para entrar a ${room.name}`
+						: full
+							? `Sala ${room.name} llena`
+							: pending
+								? `Uniéndote a ${room.name}`
+								: currentRoom
+									? `Cambiar a la sala ${room.name}`
+									: `Unirme a ${room.name}`
 			}
 		>
 			<Text style={styles.joinButtonText}>{label}</Text>
@@ -301,7 +282,7 @@ function EmptyState({ hasQuery }) {
 				<>
 					<Text style={styles.emptyTitle}>No encontramos salas con ese criterio</Text>
 					<Text style={styles.emptyText}>
-						Probá con otro nombre de sala o de anfitriona.
+						Probá con otro nombre de sala o de anfitrión.
 					</Text>
 				</>
 			) : (

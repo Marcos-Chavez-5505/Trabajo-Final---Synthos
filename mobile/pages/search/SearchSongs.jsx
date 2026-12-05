@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, ScrollView, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
 import { usePlayer, useSearchSongs } from "@synthos/shared";
-import { colors } from "../../theme";
+import { colors, radius } from "../../theme";
 import SongRow from "../../components/cards/SongRow/SongRow";
 import Pagination from "../../components/ui/Pagination/Pagination";
 import { showActionError } from "../../lib/toastMessages";
+import useSearchAnnouncement from "./useSearchAnnouncement";
 
 export default function SearchSongs(props) {
 	const [retryKey, setRetryKey] = useState(0);
@@ -22,6 +23,8 @@ function SearchSongsContent({ query, filter, retry }) {
 		if (error) showActionError(error, "search:songs", { retry });
 	}, [error, retry]);
 
+	useSearchAnnouncement({ query, isLoading, error, total: results.total });
+
 	const goToPage = (nextPage) => {
 		if (nextPage < 1 || nextPage > results.totalPages) return;
 		setPage(nextPage);
@@ -38,7 +41,7 @@ function SearchSongsContent({ query, filter, retry }) {
 			) : null}
 
 			{!query ? (
-				<Text style={{ color: colors.textPrimary, opacity: 0.5 }}>
+				<Text style={{ color: colors.textMuted }}>
 					Sin búsqueda
 				</Text>
 			) : isLoading ? (
@@ -61,8 +64,21 @@ function SearchSongsContent({ query, filter, retry }) {
 								addToQueueDisabled={roomMode}
 							/>
 						))
+					) : error ? (
+						<View style={{ alignItems: "flex-start", gap: 12 }}>
+							<Text style={{ color: colors.textPrimary }}>
+								No pudimos completar la búsqueda
+							</Text>
+							<Pressable
+								onPress={retry}
+								accessibilityRole="button"
+								style={{ minHeight: 48, justifyContent: "center", paddingHorizontal: 16, borderRadius: radius.full, backgroundColor: colors.surfaceLight }}
+							>
+								<Text style={{ color: colors.textPrimary }}>Reintentar</Text>
+							</Pressable>
+						</View>
 					) : (
-						<Text style={{ color: colors.textPrimary, opacity: 0.5 }}>
+						<Text style={{ color: colors.textMuted }}>
 							Sin resultados
 						</Text>
 					)}

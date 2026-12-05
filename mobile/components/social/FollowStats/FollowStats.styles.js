@@ -21,7 +21,7 @@ export const FOLLOW_STATS_STYLES = StyleSheet.create({
 		fontWeight: fontWeight.medium,
 	},
 	label: {
-		...text.tiny,
+		...text.medium,
 		color: colors.textMuted,
 		marginTop: 2,
 	},

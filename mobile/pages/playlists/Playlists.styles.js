@@ -11,12 +11,14 @@ export const PLAYLISTS_STYLES = StyleSheet.create({
 	container: {
 		flex: 1,
 		backgroundColor: colors.surface,
+		paddingTop: 60,
 	},
 	topBar: {
 		paddingHorizontal: spacing.lg,
 	},
 	header: {
 		paddingHorizontal: spacing.lg,
+		marginBottom: spacing.xs,
 	},
 	titleRow: {
 		flexDirection: "row",
@@ -28,14 +30,24 @@ export const PLAYLISTS_STYLES = StyleSheet.create({
 		...text.header3,
 		color: colors.textPrimary,
 	},
-	createButton: {
+	floatingCreateButton: {
+		position: "absolute",
+		right: spacing.lg,
+		bottom: spacing.lg,
+		flexDirection: "row",
+		alignItems: "center",
+		gap: spacing.sm,
 		backgroundColor: colors.fucsia,
-		borderRadius: 8,
-		paddingHorizontal: spacing.md,
-		paddingVertical: spacing.sm,
+		borderRadius: radius.full,
+		paddingVertical: spacing.md + spacing.xs,
+		paddingHorizontal: spacing.xl,
+		zIndex: 1,
 	},
-	createButtonText: {
-		...text.button,
+	floatingCreateIcon: {
+		transform: [{ rotate: "45deg" }],
+	},
+	floatingCreateButtonText: {
+		...text.large,
 		color: colors.textPrimary,
 		fontWeight: fontWeight.medium,
 	},
@@ -48,9 +60,9 @@ export const PLAYLISTS_STYLES = StyleSheet.create({
 	},
 	tab: {
 		backgroundColor: colors.volume,
-		borderRadius: 8,
+		borderRadius: radius.full,
 		paddingHorizontal: spacing.md,
-		paddingVertical: spacing.sm,
+		paddingVertical: spacing.xs + 2,
 	},
 	tabActive: {
 		backgroundColor: colors.fucsia,
@@ -58,9 +70,6 @@ export const PLAYLISTS_STYLES = StyleSheet.create({
 	tabText: {
 		...text.button,
 		color: colors.textPrimary,
-	},
-	formWrapper: {
-		marginTop: spacing.lg,
 	},
 	error: {
 		...text.medium,
@@ -72,8 +81,7 @@ export const PLAYLISTS_STYLES = StyleSheet.create({
 		marginTop: spacing.md,
 	},
 	list: {
-		paddingHorizontal: spacing.lg,
-		paddingTop: spacing.lg,
+		flexGrow: 1,
 		paddingBottom: spacing.xxl,
 		gap: spacing.md,
 	},
@@ -82,6 +90,7 @@ export const PLAYLISTS_STYLES = StyleSheet.create({
 	},
 	gridRow: {
 		gap: spacing.md,
+		paddingHorizontal: spacing.lg,
 	},
 	cardCell: {
 		flexBasis: "48%",

@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { colors, spacing } from "../../../theme";
+import { colors, fontSize, spacing } from "../../../theme";
 
 export const TOP_BAR_STYLES = StyleSheet.create({
 	container: {
@@ -30,18 +30,18 @@ export const TOP_BAR_STYLES = StyleSheet.create({
 	badge: {
 		alignItems: "center",
 		backgroundColor: colors.fucsia,
-		borderRadius: 7,
-		height: 14,
+		borderRadius: 10,
+		height: 20,
 		justifyContent: "center",
-		minWidth: 14,
-		paddingHorizontal: 2,
+		minWidth: 20,
+		paddingHorizontal: 4,
 		position: "absolute",
-		right: -4,
-		top: -4,
+		left: -4,
+		bottom: -4,
 	},
 	badgeText: {
 		color: "#fff",
-		fontSize: 9,
+		fontSize: fontSize.medium,
 		fontWeight: "700",
 	},
 });

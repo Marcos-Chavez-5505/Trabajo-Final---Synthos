@@ -59,7 +59,7 @@ export const ROOM_CARD_STYLES = StyleSheet.create({
 		backgroundColor: colors.fucsia,
 	},
 	chipText: {
-		...text.tiny,
+		...text.medium,
 		color: colors.fucsia,
 		fontWeight: fontWeight.bold,
 	},
@@ -69,7 +69,7 @@ export const ROOM_CARD_STYLES = StyleSheet.create({
 		minWidth: 0,
 	},
 	genresText: {
-		...text.tiny,
+		...text.medium,
 		color: colors.fucsia,
 		fontWeight: fontWeight.bold,
 		flexShrink: 1,
@@ -118,19 +118,7 @@ export const ROOM_CARD_STYLES = StyleSheet.create({
 	overlap: {
 		marginLeft: -roomCard.guestOverlap,
 	},
-	// Entre el último avatar y el primer hueco el solape se reduce 4px.
-	emptyFirstGap: {
-		marginLeft: -(roomCard.guestOverlap - spacing.xs),
-	},
 	guestAvatar: {
-		borderWidth: borderWidth.md,
-		borderColor: colors.volume,
-	},
-	emptySlot: {
-		width: roomCard.guest,
-		height: roomCard.guest,
-		borderRadius: radius.full,
-		backgroundColor: colors.wall,
 		borderWidth: borderWidth.md,
 		borderColor: colors.volume,
 	},
@@ -142,6 +130,7 @@ export const ROOM_CARD_STYLES = StyleSheet.create({
 		gap: spacing.md,
 		flexShrink: 1,
 		minWidth: 0,
+		marginLeft: "auto",
 	},
 	hostAvatar: {
 		flexShrink: 0,

@@ -5,7 +5,8 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#1e1e1e",
     "ios": {
       "supportsTablet": true
     },
@@ -36,6 +37,13 @@
           "enableBackgroundPlayback": true,
           "recordAudioAndroid": false,
           "microphonePermission": false
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Synthos usa la cámara para detectar tu estado de ánimo. La imagen se analiza en tu dispositivo.",
+          "recordAudioAndroid": false
         }
       ],
       "expo-secure-store",

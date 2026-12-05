@@ -8,6 +8,8 @@ import MiniPlayerBar from "../components/layout/MiniPlayerBar/MiniPlayerBar";
 // se muestra como pestaña.
 const HIDDEN_TABS = new Set(["Notifications"]);
 
+const CATALOG_SCREENS = new Set(["Albums", "Artists"]);
+
 export default function BottomTabBar({ state, descriptors, navigation }) {
 	const items = state.routes
 		.filter((route) => !HIDDEN_TABS.has(route.name))
@@ -19,6 +21,13 @@ export default function BottomTabBar({ state, descriptors, navigation }) {
 				Icon: options.tabBarIcon,
 			};
 		});
+
+	const searchStack = state.routes.find((r) => r.name === "Search")?.state;
+	const inCatalog =
+		state.routes[state.index]?.name === "Search" &&
+		(searchStack?.routes ?? [])
+			.slice(0, (searchStack?.index ?? 0) + 1)
+			.some((r) => CATALOG_SCREENS.has(r.name));
 
 	const onSelect = (key) => {
 		const route = state.routes.find((r) => r.key === key);
@@ -34,18 +43,6 @@ export default function BottomTabBar({ state, descriptors, navigation }) {
 
 		if (route.name === "Search") {
 			const nested = state.routes.find((r) => r.name === "Search")?.state;
-			const currentScreen = nested?.routes?.[nested.index ?? 0]?.name;
-			const isSearchFocused = state.routes[state.index]?.name === "Search";
-
-			// Si ya estamos viendo un catálogo dentro del tab, el toque no hace
-			// nada: respetamos Álbumes/Artistas.
-			if (
-				isSearchFocused &&
-				(currentScreen === "Albums" || currentScreen === "Artists")
-			) {
-				return;
-			}
-
 			// Desde cualquier otro origen (otro tab, SearchHome,
 			// detalles...) se vuelve a la búsqueda global. `navigate` sin params
 			// limpia el `screen` que dejaron las pills; el popToTop apunta al
@@ -67,7 +64,7 @@ export default function BottomTabBar({ state, descriptors, navigation }) {
 			<MiniPlayerBar />
 			<BottomNav
 				items={items}
-				selectedKey={state.routes[state.index].key}
+				selectedKey={inCatalog ? null : state.routes[state.index].key}
 				onSelect={onSelect}
 			/>
 		</View>

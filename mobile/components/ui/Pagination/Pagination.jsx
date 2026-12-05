@@ -43,6 +43,7 @@ export default function Pagination({
 			<ScrollView
 				horizontal
 				showsHorizontalScrollIndicator={false}
+				style={styles.pagesScroll}
 				contentContainerStyle={styles.pages}
 			>
 				{range.map((value, index) => {

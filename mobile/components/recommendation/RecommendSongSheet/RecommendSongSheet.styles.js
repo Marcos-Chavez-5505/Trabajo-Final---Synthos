@@ -126,7 +126,7 @@ export const RECOMMEND_SONG_STYLES = StyleSheet.create({
 		textAlignVertical: "top",
 	},
 	counter: {
-		...text.tiny,
+		...text.medium,
 		color: colors.textMuted,
 		textAlign: "right",
 	},

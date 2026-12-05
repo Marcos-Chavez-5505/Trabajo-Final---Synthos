@@ -34,6 +34,7 @@ export default function AlbumsPage() {
 function AlbumsPageContent({ onRetry }) {
 	const navigation = useNavigation();
 	const [query, setQuery] = useState("");
+	const [text, setText] = useState("");
 	const [page, setPage] = useState(1);
 	const insets = useSafeAreaInsets();
 
@@ -52,6 +53,15 @@ function AlbumsPageContent({ onRetry }) {
 	const handleQueryChange = (value) => {
 		setQuery(value);
 		setPage(1);
+	};
+
+	const canSearch = text.trim() !== "";
+
+	const submit = () => handleQueryChange(text.trim());
+
+	const clear = () => {
+		setText("");
+		handleQueryChange("");
 	};
 
 	const goToPage = (next) => {
@@ -77,7 +87,7 @@ function AlbumsPageContent({ onRetry }) {
 		<View
 			style={[
 				styles.container,
-				{ paddingTop: insets.top, paddingBottom: insets.bottom },
+				{ paddingBottom: insets.bottom },
 			]}
 		>
 			<TopBar style={styles.topBar} />
@@ -87,22 +97,41 @@ function AlbumsPageContent({ onRetry }) {
 				subtitle="El catálogo completo. Abrí un álbum para ver sus canciones."
 			>
 				<View style={styles.searchPill}>
-					<SearchIcon size={16} color={colors.textMuted} />
+					<Pressable
+						onPress={submit}
+						disabled={!canSearch}
+						accessibilityRole="button"
+						accessibilityLabel="Buscar"
+						accessibilityState={{ disabled: !canSearch }}
+						hitSlop={{ top: 4, bottom: 4 }}
+						style={({ pressed }) => [
+							styles.searchButton,
+							canSearch && styles.searchButtonActive,
+							pressed && styles.searchButtonPressed,
+						]}
+					>
+						<SearchIcon size={22} color={colors.textPrimary} />
+					</Pressable>
 					<TextInput
-						value={query}
-						onChangeText={handleQueryChange}
+						value={text}
+						onChangeText={setText}
+						onSubmitEditing={submit}
 						placeholder="Buscar álbumes"
 						placeholderTextColor={styles.placeholderColor.color}
 						style={styles.searchInput}
 						autoCorrect={false}
 						autoCapitalize="none"
 						returnKeyType="search"
-						clearButtonMode="while-editing"
 						accessibilityLabel="Buscar álbumes"
 					/>
-					{query ? (
-						<Pressable onPress={() => handleQueryChange("")}>
-							<CloseIcon size={16} color={colors.textMuted} />
+					{text || query ? (
+						<Pressable
+							onPress={clear}
+							hitSlop={13}
+							accessibilityRole="button"
+							accessibilityLabel="Borrar búsqueda"
+						>
+							<CloseIcon size={22} color={colors.textMuted} />
 						</Pressable>
 					) : null}
 				</View>

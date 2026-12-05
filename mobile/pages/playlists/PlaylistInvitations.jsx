@@ -30,7 +30,7 @@ import { PLAYLIST_INVITATIONS_STYLES as styles } from "./PlaylistInvitations.sty
  * Solo trae las pendientes: al aceptar o rechazar desaparecen de acá y el
  * `subscribeToPlaylists` que dispara la mutación vuelve a pedir la lista.
  */
-export default function PlaylistInvitations() {
+export default function PlaylistInvitations({ header }) {
 	const navigation = useNavigation();
 	const { user } = useAuth();
 	const userId = user?.id ?? null;
@@ -108,38 +108,47 @@ export default function PlaylistInvitations() {
 
 	if (!isCurrent) {
 		return (
-			<View style={styles.state}>
-				<ActivityIndicator color={colors.textMuted} />
-				<Text style={styles.message}>Cargando tus invitaciones…</Text>
-			</View>
+			<>
+				{header}
+				<View style={styles.state}>
+					<ActivityIndicator color={colors.textMuted} />
+					<Text style={styles.message}>Cargando tus invitaciones…</Text>
+				</View>
+			</>
 		);
 	}
 
 	if (error) {
 		return (
-			<View style={styles.state}>
-				<Text style={styles.error}>No hay invitaciones por ahora.</Text>
-				<Pressable
-					onPress={retryLoad}
-					style={styles.retryButton}
-					accessibilityRole="button"
-				>
-					<Text style={styles.retryText}>Reintentar</Text>
-				</Pressable>
-			</View>
+			<>
+				{header}
+				<View style={styles.state}>
+					<Text style={styles.error}>No hay invitaciones por ahora.</Text>
+					<Pressable
+						onPress={retryLoad}
+						style={styles.retryButton}
+						accessibilityRole="button"
+					>
+						<Text style={styles.retryText}>Reintentar</Text>
+					</Pressable>
+				</View>
+			</>
 		);
 	}
 
 	if (invitations.length === 0) {
 		return (
-			<View style={styles.state}>
-				<PlaylistIcon size={40} color={colors.textMuted} />
-				<Text style={styles.emptyTitle}>No tenés invitaciones</Text>
-				<Text style={styles.message}>
-					Cuando alguien te invite a una playlist colaborativa, aparece acá
-					para aceptarla.
-				</Text>
-			</View>
+			<>
+				{header}
+				<View style={styles.state}>
+					<PlaylistIcon size={40} color={colors.textMuted} />
+					<Text style={styles.emptyTitle}>No tenés invitaciones</Text>
+					<Text style={styles.message}>
+						Cuando alguien te invite a una playlist colaborativa, aparece acá
+						para aceptarla.
+					</Text>
+				</View>
+			</>
 		);
 	}
 
@@ -149,6 +158,7 @@ export default function PlaylistInvitations() {
 			contentContainerStyle={styles.list}
 			showsVerticalScrollIndicator={false}
 		>
+			{header}
 			{invitations.map((invitation) => (
 				<View key={invitation.playlistId} style={styles.card}>
 					<View style={styles.cover}>

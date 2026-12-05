@@ -38,7 +38,7 @@ export const FOLLOW_BUTTON_STYLES = StyleSheet.create({
 		fontWeight: fontWeight.medium,
 	},
 	compactLabel: {
-		...text.tiny,
+		...text.medium,
 		fontWeight: fontWeight.medium,
 	},
 	pressed: {
