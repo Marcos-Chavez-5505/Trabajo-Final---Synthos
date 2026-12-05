@@ -83,8 +83,9 @@ export const ALBUM_DETAIL_STYLES = StyleSheet.create({
 		alignItems: "center",
 		flexDirection: "row",
 		justifyContent: "space-between",
-		marginBottom: spacing.lg,
+		marginBottom: spacing.xxl,
 		marginTop: spacing.lg,
+		paddingRight: spacing.lg,
 	},
 	meta: {
 		...text.medium,
@@ -96,15 +97,15 @@ export const ALBUM_DETAIL_STYLES = StyleSheet.create({
 		gap: spacing.sm,
 	},
 	queueButton: {
-		backgroundColor: colors.volume,
+		backgroundColor: "transparent",
 	},
 	playButton: {
 		alignItems: "center",
 		backgroundColor: colors.fucsia,
 		borderRadius: radius.full,
-		height: 48,
+		height: 56,
 		justifyContent: "center",
-		width: 48,
+		width: 56,
 	},
 
 	// ── Canciones ──────────────────────────────────────────────────────

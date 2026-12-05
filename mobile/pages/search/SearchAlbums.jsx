@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
 import { useSearchAlbums } from "@synthos/shared";
-import { colors, radius } from "../../theme";
+import { colors, radius, spacing } from "../../theme";
 import AlbumRow from "../../components/cards/AlbumRow/AlbumRow";
 import Pagination from "../../components/ui/Pagination/Pagination";
+import { EmptyState } from "../../components/ui/EmptyState/EmptyState";
+import { AlbumIcon } from "../../components/icons";
 import { showActionError } from "../../lib/toastMessages";
 import useSearchAnnouncement from "./useSearchAnnouncement";
 
@@ -40,9 +42,12 @@ function SearchAlbumsContent({ query, retry }) {
 			) : null}
 
 			{!query ? (
-				<Text style={{ color: colors.textMuted }}>
-					Sin búsqueda
-				</Text>
+				<EmptyState
+					style={{ marginTop: spacing.xxl * 2 }}
+					icon={<AlbumIcon size={40} color={colors.textMuted} />}
+					title="Encontrá álbumes"
+					message="Escribí el nombre de un disco para ver sus resultados."
+				/>
 			) : isLoading ? (
 				<ActivityIndicator
 					color={colors.textPrimary}

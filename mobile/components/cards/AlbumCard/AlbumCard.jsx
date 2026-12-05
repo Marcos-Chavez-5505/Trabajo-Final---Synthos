@@ -32,6 +32,7 @@ export default function AlbumCard({ album, subtitle = "artist" }) {
                                 navigation.navigate("Search", {
                                         screen: "AlbumDetail",
                                         params: { id: album.id },
+                                        initial: false,
                                 })
                         }
                 />

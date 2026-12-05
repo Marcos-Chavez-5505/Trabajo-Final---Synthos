@@ -89,13 +89,14 @@ export const PLAYLIST_DETAIL_STYLES = StyleSheet.create({
 	actionsRow: {
 		flexDirection: "row",
 		alignItems: "center",
+		justifyContent: "flex-end",
 		flexWrap: "wrap",
 		gap: spacing.sm,
 		marginTop: spacing.xs,
 	},
 	playButton: {
-		width: 48,
-		height: 48,
+		width: 56,
+		height: 56,
 		borderRadius: radius.full,
 		backgroundColor: colors.fucsia,
 		alignItems: "center",
@@ -105,7 +106,7 @@ export const PLAYLIST_DETAIL_STYLES = StyleSheet.create({
 		width: 40,
 		height: 40,
 		borderRadius: radius.full,
-		backgroundColor: colors.volume,
+		backgroundColor: "transparent",
 		alignItems: "center",
 		justifyContent: "center",
 	},
@@ -134,12 +135,6 @@ export const PLAYLIST_DETAIL_STYLES = StyleSheet.create({
 	},
 	pressed: { opacity: 0.8 },
 	disabled: { opacity: 0.5 },
-	favoritesNote: {
-		...text.medium,
-		color: colors.textMuted,
-		marginHorizontal: spacing.lg,
-		marginBottom: spacing.md,
-	},
 	stateRow: {
 		flexDirection: "row",
 		alignItems: "center",

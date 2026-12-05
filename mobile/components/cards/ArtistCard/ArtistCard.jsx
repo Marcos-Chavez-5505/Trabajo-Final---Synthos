@@ -17,6 +17,7 @@ export default function ArtistCard({ artist }) {
                                         navigation.navigate("Search", {
                                                 screen: "ArtistDetail",
                                                 params: { id: artist.id },
+                                                initial: false,
                                         })
                                 }
                                 accessibilityRole="button"

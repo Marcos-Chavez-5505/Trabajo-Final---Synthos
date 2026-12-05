@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
 import { usePlayer, useSearchSongs } from "@synthos/shared";
-import { colors, radius } from "../../theme";
+import { colors, radius, spacing } from "../../theme";
 import SongRow from "../../components/cards/SongRow/SongRow";
 import Pagination from "../../components/ui/Pagination/Pagination";
+import { EmptyState } from "../../components/ui/EmptyState/EmptyState";
+import { MusicNoteIcon } from "../../components/icons";
 import { showActionError } from "../../lib/toastMessages";
 import useSearchAnnouncement from "./useSearchAnnouncement";
 
@@ -41,9 +43,12 @@ function SearchSongsContent({ query, filter, retry }) {
 			) : null}
 
 			{!query ? (
-				<Text style={{ color: colors.textMuted }}>
-					Sin búsqueda
-				</Text>
+				<EmptyState
+					style={{ marginTop: spacing.xxl * 2 }}
+					icon={<MusicNoteIcon size={40} color={colors.textMuted} />}
+					title="Buscá tu próxima canción"
+					message="Escribí un título, artista, género o álbum."
+				/>
 			) : isLoading ? (
 				<ActivityIndicator
 					color={colors.textPrimary}

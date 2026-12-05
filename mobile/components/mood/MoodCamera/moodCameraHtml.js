@@ -39,13 +39,10 @@ const MISSES_BEFORE_LOST = 3;
  * Arma el HTML con los colores del tema (vienen de los tokens: este archivo no
  * tiene literales de color).
  *
- * @param {{ accent: string, accentSoft: string, accentStrong: string, highlight: string, faceRadius: number }} theme
+ * @param {{ accent: string, faceRadius: number }} theme
  */
 export function buildMoodCameraHtml({
 	accent,
-	accentSoft,
-	accentStrong,
-	highlight,
 	faceRadius,
 }) {
 	return `<!DOCTYPE html>
@@ -64,7 +61,7 @@ export function buildMoodCameraHtml({
 	#scan {
 		display: none; position: absolute; left: 0; right: 0; top: 0; height: 33.333%;
 		pointer-events: none;
-		background: linear-gradient(180deg, transparent 46%, ${accentSoft} 48%, ${accentStrong} 49%, ${highlight} 50%, ${accentStrong} 51%, ${accentSoft} 52%, transparent 54%);
+		background: linear-gradient(180deg, transparent 49%, ${accent} 49%, ${accent} 51%, transparent 51%);
 		filter: blur(1px) drop-shadow(0 0 6px ${accent});
 		animation: scan 1.5s linear infinite;
 	}

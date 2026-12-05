@@ -52,24 +52,30 @@ export const PLAYLISTS_STYLES = StyleSheet.create({
 		fontWeight: fontWeight.medium,
 	},
 	pressed: { opacity: 0.85 },
-	tabs: {
-		flexDirection: "row",
-		flexWrap: "wrap",
-		gap: spacing.sm,
+	tabsScroll: {
+		flexGrow: 0,
 		marginTop: spacing.md,
 	},
+	tabs: {
+		flexDirection: "row",
+		gap: spacing.sm,
+	},
 	tab: {
-		backgroundColor: colors.volume,
+		backgroundColor: colors.surfaceLight,
 		borderRadius: radius.full,
 		paddingHorizontal: spacing.md,
-		paddingVertical: spacing.xs + 2,
+		paddingVertical: 6,
 	},
 	tabActive: {
-		backgroundColor: colors.fucsia,
+		backgroundColor: colors.primary,
 	},
 	tabText: {
-		...text.button,
 		color: colors.textPrimary,
+		fontWeight: fontWeight.regular,
+		opacity: 0.7,
+	},
+	tabTextActive: {
+		opacity: 1,
 	},
 	error: {
 		...text.medium,

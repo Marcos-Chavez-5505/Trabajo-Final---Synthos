@@ -887,6 +887,35 @@ export default function PlaylistDetailScreen({ route }) {
 								) : null}
 
 								<View style={styles.actionsRow}>
+									{!hasMembers && canManage ? (
+										<Pressable
+											onPress={openInvite}
+											style={({ pressed }) => [
+												styles.inviteButton,
+												pressed && styles.pressed,
+											]}
+											accessibilityRole="button"
+											accessibilityLabel="Invitar personas"
+										>
+											<Text style={styles.inviteButtonText}>+</Text>
+										</Pressable>
+									) : null}
+
+									{canManage || canQueue ? (
+										<Pressable
+											onPress={() => setMenuOpen(true)}
+											style={({ pressed }) => [
+												styles.menuButton,
+												pressed && styles.pressed,
+											]}
+											accessibilityRole="button"
+											accessibilityLabel="Opciones de la playlist"
+											hitSlop={8}
+										>
+											<EllipsisIcon size={22} color={colors.textPrimary} />
+										</Pressable>
+									) : null}
+
 									<ScalePressable
 										onPress={() => {
 											setOpenRowId(null);
@@ -906,48 +935,12 @@ export default function PlaylistDetailScreen({ route }) {
 										accessibilityRole="button"
 										accessibilityLabel={`Reproducir ${playlist.name}`}
 									>
-										<PlayIcon size={22} color={colors.lighter} />
+										<PlayIcon size={26} color={colors.lighter} />
 									</ScalePressable>
-
-									{canManage || canQueue ? (
-										<Pressable
-											onPress={() => setMenuOpen(true)}
-											style={({ pressed }) => [
-												styles.menuButton,
-												pressed && styles.pressed,
-											]}
-											accessibilityRole="button"
-											accessibilityLabel="Opciones de la playlist"
-											hitSlop={8}
-										>
-											<EllipsisIcon size={22} color={colors.textPrimary} />
-										</Pressable>
-									) : null}
-
-									{!hasMembers && canManage ? (
-										<Pressable
-											onPress={openInvite}
-											style={({ pressed }) => [
-												styles.inviteButton,
-												pressed && styles.pressed,
-											]}
-											accessibilityRole="button"
-											accessibilityLabel="Invitar personas"
-										>
-											<Text style={styles.inviteButtonText}>+</Text>
-										</Pressable>
-									) : null}
 								</View>
 							</View>
 						</View>
 					</View>
-
-					{playlist.isFavorites ? (
-						<Text style={styles.favoritesNote}>
-							Se creó sola cuando marcaste tu primera canción favorita. Para
-							cambiarla, usá el corazón en cada canción.
-						</Text>
-					) : null}
 
 					{resolving ? (
 						<View style={styles.stateRow}>

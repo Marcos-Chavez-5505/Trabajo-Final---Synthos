@@ -3,6 +3,7 @@ import {
 	ActivityIndicator,
 	FlatList,
 	Pressable,
+	ScrollView,
 	Text,
 	View,
 } from "react-native";
@@ -19,6 +20,7 @@ import PlaylistInvitations from "./PlaylistInvitations";
 import { PLAYLISTS_STYLES as styles } from "./Playlists.styles";
 
 const TABS = [
+	{ key: "todos", label: "Todos" },
 	{ key: "mis", label: "Mis playlists" },
 	{ key: "colaborativas", label: "Colaborativas" },
 	{ key: "invitaciones", label: "Invitaciones" },
@@ -36,7 +38,7 @@ function PlaylistsScreenContent({ onRetry }) {
 	const { playlists, error, loading } = usePlaylistList();
 	const { creating, setCreating, handleCreate } = usePlaylistsPage();
 	const route = useRoute();
-	const [selectedTab, setSelectedTab] = useState("mis");
+	const [selectedTab, setSelectedTab] = useState("todos");
 	const [createSession, setCreateSession] = useState(0);
 	const tab = route.params?.tab ?? selectedTab;
 
@@ -49,11 +51,15 @@ function PlaylistsScreenContent({ onRetry }) {
 		if (route.params?.tab) navigation.setParams({ tab: undefined });
 	}
 
+	const allPlaylists = playlists.filter(
+		(playlist) => playlist.role === "creator" || playlist.role === "colaborator",
+	);
 	const mine = playlists.filter((playlist) => playlist.role === "creator");
 	const collaborative = playlists.filter(
 		(playlist) => playlist.isCollaborative && playlist.role !== "creator",
 	);
-	const shown = tab === "colaborativas" ? collaborative : mine;
+	const shown =
+		tab === "colaborativas" ? collaborative : tab === "mis" ? mine : allPlaylists;
 
 	async function onSubmitCreate(values) {
 		try {
@@ -78,7 +84,12 @@ function PlaylistsScreenContent({ onRetry }) {
 				<Text style={styles.title}>Playlists</Text>
 			</View>
 
-			<View style={styles.tabs}>
+			<ScrollView
+				horizontal
+				showsHorizontalScrollIndicator={false}
+				style={styles.tabsScroll}
+				contentContainerStyle={styles.tabs}
+			>
 				{TABS.map((item) => (
 					<Pressable
 						key={item.key}
@@ -87,10 +98,12 @@ function PlaylistsScreenContent({ onRetry }) {
 						accessibilityRole="button"
 						accessibilityState={{ selected: tab === item.key }}
 					>
-						<Text style={styles.tabText}>{item.label}</Text>
+						<Text style={[styles.tabText, tab === item.key && styles.tabTextActive]}>
+							{item.label}
+						</Text>
 					</Pressable>
 				))}
-			</View>
+			</ScrollView>
 		</View>
 	);
 
@@ -134,7 +147,7 @@ function PlaylistsScreenContent({ onRetry }) {
 				/>
 			)}
 
-			{tab === "mis" ? (
+			{tab === "todos" || tab === "mis" ? (
 				<Pressable
 					onPress={openCreate}
 					style={({ pressed }) => [

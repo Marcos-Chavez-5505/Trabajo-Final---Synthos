@@ -2,8 +2,10 @@ import { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { useSearchPeople } from "@synthos/shared";
-import { colors, radius } from "../../theme";
+import { colors, radius, spacing } from "../../theme";
 import Pagination from "../../components/ui/Pagination/Pagination";
+import { EmptyState } from "../../components/ui/EmptyState/EmptyState";
+import { UserGroupIcon } from "../../components/icons";
 import SearchPersonRow from "./SearchPersonRow";
 import { showActionError } from "../../lib/toastMessages";
 import useSearchAnnouncement from "./useSearchAnnouncement";
@@ -42,9 +44,12 @@ function SearchPeopleContent({ query, retry }) {
 			) : null}
 
 			{!query ? (
-				<Text style={{ color: colors.textMuted }}>
-					Sin búsqueda
-				</Text>
+				<EmptyState
+					style={{ marginTop: spacing.xxl * 2 }}
+					icon={<UserGroupIcon size={40} color={colors.textMuted} />}
+					title="Encontrá personas"
+					message="Buscá por nombre de usuario para ver su perfil y seguirlas."
+				/>
 			) : isLoading ? (
 				<ActivityIndicator
 					color={colors.textPrimary}

@@ -214,7 +214,7 @@ export default function AlbumDetailPage() {
 						accessibilityRole="button"
 						accessibilityLabel={`Reproducir ${album.name}`}
 					>
-						<PlayIcon size={22} color={colors.lighter} />
+						<PlayIcon size={26} color={colors.lighter} />
 					</ScalePressable>
 				</View>
 			</View>

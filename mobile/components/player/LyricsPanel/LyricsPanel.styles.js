@@ -21,7 +21,7 @@ export const LYRICS_PANEL_STYLES = StyleSheet.create({
 		textAlign: "center",
 	},
 	lineActive: {
-		color: colors.lighter,
+		color: colors.pink,
 	},
 	notice: {
 		...text.regular,
