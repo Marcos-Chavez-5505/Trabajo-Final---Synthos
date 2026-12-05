@@ -74,7 +74,7 @@ function PlaylistsPageContent({ onRetry }) {
                 active={creating}
                 aria-label={creating ? 'Cancelar creación de playlist' : 'Crear playlist'}
               >
-                Crear
+                Crear playlist
               </CreateButton>
             }
           />
@@ -144,13 +144,16 @@ function PlaylistGrid({ tab, items, loading, onRetry }) {
   }
 
   return (
-    <ul className="mt-8 grid grid-cols-[repeat(auto-fill,minmax(160px,1fr))] sm:grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-6">
-      {items.map((playlist) => (
-        <li key={playlist.id}>
-          <PlaylistTile playlist={playlist} />
-        </li>
-      ))}
-    </ul>
+    <>
+      <h2 className="sr-only">{TABS.find((item) => item.key === tab)?.label}</h2>
+      <ul className="mt-8 grid grid-cols-[repeat(auto-fill,minmax(160px,1fr))] sm:grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-6">
+        {items.map((playlist) => (
+          <li key={playlist.id}>
+            <PlaylistTile playlist={playlist} />
+          </li>
+        ))}
+      </ul>
+    </>
   )
 }
 
@@ -176,7 +179,7 @@ function EmptyState({ tab, onRetry }) {
         src={playlistIcon}
         alt=""
         aria-hidden="true"
-        className="mx-auto h-10 w-10 invert opacity-50"
+        className="mx-auto h-10 w-10"
       />
       <p className="text-foreground Header4 mt-4">{copy.title}</p>
       <p className="text-muted-foreground TextRegluar mt-1">{copy.body}</p>

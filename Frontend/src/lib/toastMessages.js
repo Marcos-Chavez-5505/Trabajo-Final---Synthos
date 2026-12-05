@@ -24,6 +24,7 @@ export function showApiError(title, cause, id) {
   toast.add({
     id,
     type: "error",
+    priority: "high",
     title,
     description: describeError(cause),
   })
@@ -148,8 +149,27 @@ export const toastMessages = {
     toast.add({
       id: "room-code-copy-error",
       type: "error",
+      priority: "high",
       title: "No se pudo copiar el código",
       description: `Copialo a mano: ${code}`,
+    })
+  },
+
+  playlistQueued(name) {
+    toast.add({
+      id: "playlist-queued",
+      type: "success",
+      title: "Añadida a la cola",
+      description: name ? `Las canciones de ${name} se suman a la cola.` : undefined,
+    })
+  },
+
+  playbackBlocked() {
+    toast.add({
+      id: "playback-blocked",
+      priority: "high",
+      title: "No se pudo reproducir automáticamente",
+      description: "Tocá reproducir para escuchar.",
     })
   },
 

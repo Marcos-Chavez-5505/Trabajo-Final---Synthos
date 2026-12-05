@@ -1,6 +1,8 @@
+import { useState } from "react";
 import { usePlayer, usePlayerTime } from "@synthos/shared";
 import MaskIcon from "@/components/ui/MaskIcon.jsx";
 import ProgressBar from "@/features/player/components/ProgressBar.jsx";
+import checkIcon from "@synthos/shared/assets/icons/check.svg";
 import emptyHeartIcon from "@synthos/shared/assets/icons/empty_heart.svg";
 import fullHeartIcon from "@synthos/shared/assets/icons/full_heart.svg";
 import nextTrackIcon from "@synthos/shared/assets/icons/next_track.svg";
@@ -19,8 +21,9 @@ const CONTROL_BUTTON =
  * Reproductor de la sala. Presenta el estado del PlayerContext global (modo
  * sala): no crea un reproductor propio.
  *
- * - Anfitriona: controles (detener, play/pausa, siguiente) y barra con seek.
- * - Resto: botón "Votar para saltar", barra de solo lectura y calificación.
+ * - Anfitrión: controles (detener, play/pausa, siguiente).
+ * - Resto: botón "Votar para saltar" y calificación.
+ * - Todos: barra de progreso de solo lectura (la sala suena sincronizada).
  */
 export default function RoomPlayer({
   isHost,
@@ -42,14 +45,18 @@ export default function RoomPlayer({
   ratingValue,
   setRatingValue,
 }) {
-  const { song, seek, isMuted, toggleMute } = usePlayer();
+  const { song, isMuted, toggleMute } = usePlayer();
   const { currentTime, duration } = usePlayerTime();
+  const missingVotes = Math.max(required - votes, 0);
 
   return (
     <section
       aria-label="Reproductor de la sala"
       className="SurfaceLight rounded-(--ds-radius-lg) p-6"
     >
+      <p className="sr-only" role="status">
+        {song ? `Sonando: ${song.title}, de ${song.artist}` : ""}
+      </p>
       <div className="flex items-center gap-4">
         <div className="Light relative flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-(--ds-radius-lg)">
           {song?.coverUrl && (
@@ -98,13 +105,21 @@ export default function RoomPlayer({
         </button>
       </div>
 
-      <div className={`mt-4 ${isHost ? "" : "pointer-events-none"}`}>
+      <div className="mt-4">
         <ProgressBar
           currentTime={currentTime}
           duration={duration}
-          onSeek={isHost ? seek : NOOP}
+          onSeek={NOOP}
           size="sm"
+          disabled
+          describedBy="room-progress-hint"
         />
+        <p
+          id="room-progress-hint"
+          className="text-muted-foreground TextMedium mt-1 text-center"
+        >
+          La sala suena sincronizada: no se puede adelantar ni retroceder
+        </p>
       </div>
 
       {isBlocked && (
@@ -138,11 +153,20 @@ export default function RoomPlayer({
         )}
       </div>
 
-      <p className="text-foreground TextRegluar mt-4 text-center">
+      <p
+        className="text-foreground TextRegluar mt-4 text-center"
+        aria-live="polite"
+        aria-atomic="true"
+      >
         Votos para saltar:{" "}
         <span className="TextFucsia">
           {votes} / {required}
         </span>
+        {hasSong && missingVotes > 0 && (
+          <span className="sr-only">
+            . {missingVotes === 1 ? "Falta 1 voto" : `Faltan ${missingVotes} votos`} para saltar
+          </span>
+        )}
       </p>
 
       {!isHost && (
@@ -205,6 +229,10 @@ function HostControls({ playing, canPlay, hasSong, disabled, onControl }) {
 }
 
 function RateHost({ rated, rating, onRate, ratingValue, setRatingValue }) {
+  const [selected, setSelected] = useState(0);
+  const shown = ratingValue || selected;
+  const heartsLabel = (value) => `${value} ${value === 1 ? "corazón" : "corazones"}`;
+
   if (rated) {
     return (
       <p className="text-muted-foreground TextMedium mt-3 flex items-center justify-center gap-2">
@@ -219,28 +247,53 @@ function RateHost({ rated, rating, onRate, ratingValue, setRatingValue }) {
 
   return (
     <div className="mt-3 flex items-center justify-center gap-2">
-      <span className="text-muted-foreground TextMedium">
-        Calificá al anfitrión
+      <span id="rate-host-label" className="text-muted-foreground TextMedium">
+        Califica al anfitrión
       </span>
 
-      <div className="flex items-center gap-1" onMouseLeave={() => setRatingValue(0)}>
+      <div
+        role="group"
+        aria-labelledby="rate-host-label"
+        className="flex items-center gap-1"
+        onMouseLeave={() => setRatingValue(0)}
+        onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget)) setRatingValue(0);
+        }}
+      >
         {[1, 2, 3, 4, 5].map((star) => (
           <button
             key={star}
             type="button"
-            onClick={() => onRate(star)}
+            onClick={() => setSelected(star)}
             onMouseEnter={() => setRatingValue(star)}
+            onFocus={() => setRatingValue(star)}
             disabled={rating}
-            title={`Calificar con ${star} ${star === 1 ? "corazón" : "corazones"}`}
-            aria-label={`Calificar con ${star} ${star === 1 ? "corazón" : "corazones"}`}
+            aria-pressed={star === selected}
+            title={heartsLabel(star)}
+            aria-label={heartsLabel(star)}
             className="rounded p-1 hover:brightness-110 disabled:opacity-50"
           >
             <MaskIcon
-              src={star <= ratingValue ? fullHeartIcon : emptyHeartIcon}
+              src={star <= shown ? fullHeartIcon : emptyHeartIcon}
               className="h-4 w-4 text-(--ds-salmon)"
             />
           </button>
         ))}
+      </div>
+
+      <div className="flex h-8 w-8 shrink-0 items-center justify-center">
+        {selected > 0 && (
+          <button
+            type="button"
+            onClick={() => onRate(selected)}
+            disabled={rating}
+            title={`Enviar calificación: ${heartsLabel(selected)}`}
+            aria-label={`Enviar calificación: ${heartsLabel(selected)}`}
+            className="Fucsia flex h-8 w-8 items-center justify-center rounded-full hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <img src={checkIcon} alt="" aria-hidden="true" className="h-4 w-4" />
+          </button>
+        )}
       </div>
     </div>
   );

@@ -107,9 +107,9 @@ function Chevron({ direction }) {
 
 /**
  * Botón de borde a todo lo alto de la fila. Solo se monta cuando hay hacia
- * dónde desplazarse. Mientras no esté "visible" (sin hover ni foco de teclado)
- * sigue en el orden de tabulación, pero transparente y con `pointer-events-none`
- * para no interceptar clics sobre las tarjetas.
+ * dónde desplazarse. Desde `md` se ve siempre. Por debajo, mientras no esté
+ * "visible" (sin hover ni foco de teclado), sigue en el orden de tabulación,
+ * pero transparente y con `pointer-events-none` para no interceptar toques.
  */
 function EdgeButton({ direction, visible, onClick, label, buttonRef }) {
 	const isLeft = direction === "left";
@@ -123,7 +123,9 @@ function EdgeButton({ direction, visible, onClick, label, buttonRef }) {
 			className={`absolute inset-y-0 z-10 flex items-center justify-center ${EDGE_WIDTH} ${
 				isLeft ? "left-0" : "right-0"
 			} bg-background/70 text-foreground transition-opacity duration-200 hover:bg-background/90 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring ${
-				visible ? "opacity-100" : "pointer-events-none opacity-0"
+				visible
+					? "opacity-100"
+					: "pointer-events-none opacity-0 md:pointer-events-auto md:opacity-100"
 			}`}
 		>
 			<Chevron direction={direction} />

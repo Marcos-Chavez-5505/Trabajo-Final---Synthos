@@ -1,8 +1,10 @@
 import { Link } from "react-router-dom";
 import Avatar from "@/components/ui/Avatar.jsx";
+import MaskIcon from "@/components/ui/MaskIcon.jsx";
 import userIcon from "@synthos/shared/assets/icons/user.svg";
 import musicNoteIcon from "@synthos/shared/assets/icons/music_note.svg";
 import playlistIcon from "@synthos/shared/assets/icons/playlist.svg";
+import chevronRightIcon from "@synthos/shared/assets/icons/chevron_right.svg";
 import { formatRelativeTime } from '@/features/notifications/lib/formatRelativeTime.js';
 
 const TYPE_META = {
@@ -92,7 +94,7 @@ export default function NotificationRow({ notification, onRead }) {
 				to={meta.href(notification)}
 				onClick={() => onRead(notification.id)}
 				className={`group relative flex gap-3 rounded-md p-3 transition-colors sm:gap-4 sm:p-4 ${
-					unread ? "SurfaceLight Elevation1" : "bg-card/50 hover:bg-card"
+					unread ? "SurfaceLight" : "bg-card/50 hover:bg-card"
 				}`}
 			>
 				{unread && (
@@ -129,8 +131,9 @@ export default function NotificationRow({ notification, onRead }) {
 					</p>
 				</div>
 
-				<span className="Button hidden shrink-0 items-center self-center text-muted-foreground transition-colors group-hover:text-foreground sm:flex">
-					{meta.action} →
+				<span className="Button hidden shrink-0 items-center gap-1 self-center text-muted-foreground transition-colors group-hover:text-foreground sm:flex">
+					{meta.action}
+					<MaskIcon src={chevronRightIcon} className="h-4 w-4" />
 				</span>
 			</Link>
 		</li>

@@ -53,6 +53,7 @@ function RecommendSongForm({ onClose, onSent }) {
 		items,
 		loading: loadingSongs,
 		error: searchError,
+		retry: retrySearch,
 	} = useSongSearch(query);
 	const { send, submitting, sendError, reset } = useRecommendationContext();
 
@@ -115,6 +116,7 @@ function RecommendSongForm({ onClose, onSent }) {
 					items={items}
 					loading={loadingSongs}
 					error={searchError}
+					onRetry={retrySearch}
 					onPick={setSelectedSong}
 				/>
 			) : (
@@ -163,7 +165,7 @@ function RecommendSongForm({ onClose, onSent }) {
 						onChange={(e) => setText(e.target.value)}
 						className="TextRegluar mt-1 w-full resize-none rounded bg-(--ds-volume) px-4 py-2 outline-none focus-visible:ring-1 focus-visible:ring-ring"
 					/>
-					<div className="TextTiny mt-1 px-1 text-right text-muted-foreground font-bold">
+					<div className="TextMedium mt-1 px-1 text-right text-muted-foreground font-bold">
 						{text.length}<span className="text-accent"> / </span>{MAX_TEXT}
 					</div>
 

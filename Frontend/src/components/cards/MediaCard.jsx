@@ -1,6 +1,8 @@
+import { useMemo } from 'react'
 import playIcon from '@synthos/shared/assets/icons/play.svg'
 import musicNoteIcon from '@synthos/shared/assets/icons/music_note.svg'
 import QueueActionButton from '@/components/actions/QueueActionButton.jsx'
+import GenresTicker from '@/components/cards/GenresTicker.jsx'
 
 /**
  * Tarjeta de canción con overlay inferior (label/título/artista) y botón play
@@ -15,6 +17,8 @@ import QueueActionButton from '@/components/actions/QueueActionButton.jsx'
  * siempre visibles (no hay hover); desde `md` aparecen al pasar el mouse.
  */
 export default function MediaCard({ title, artist, label, coverUrl = null, onPlay, onAddToQueue }) {
+  const genres = useMemo(() => (label ? label.split(' · ') : []), [label])
+
   return (
     <article className="group relative MediaCardWidth shrink-0 cursor-pointer overflow-hidden CardRadius">
       <div className="Light flex aspect-3/4 w-full items-center justify-center">
@@ -22,6 +26,8 @@ export default function MediaCard({ title, artist, label, coverUrl = null, onPla
           <img
             src={coverUrl}
             alt={`Carátula de ${title}`}
+            loading="lazy"
+            decoding="async"
             className="h-full w-full object-cover"
           />
         ) : (
@@ -32,7 +38,9 @@ export default function MediaCard({ title, artist, label, coverUrl = null, onPla
       </div>
 
       <div className="Volume absolute inset-x-0 bottom-0 px-3 py-2.5 opacity-92">
-        <p className="text-accent TextTiny mb-0.5 truncate uppercase">{label}</p>
+        <div className="text-accent TextMedium mb-0.5 font-bold uppercase">
+          <GenresTicker genres={genres} />
+        </div>
         <p className="text-foreground TextRegluar truncate">{title}</p>
         <p className="text-muted-foreground TextMedium truncate">{artist}</p>
       </div>

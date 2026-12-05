@@ -9,6 +9,7 @@ export default function SongSearchStep({
 	items,
 	loading,
 	error,
+	onRetry,
 	onPick,
 }) {
 	const inputRef = useRef(null);
@@ -112,7 +113,7 @@ export default function SongSearchStep({
 								<span>No hay canciones por ahora.</span>
 								<button
 									type="button"
-									onClick={() => window.location.reload()}
+									onClick={onRetry}
 									className="TextRegluar Volume cursor-pointer rounded px-4 py-2 text-foreground hover:brightness-110"
 								>
 									Reintentar

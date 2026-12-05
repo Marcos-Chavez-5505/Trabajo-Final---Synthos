@@ -38,9 +38,9 @@ function ArtistDetailContent({ onRetry }) {
 
   if (error) {
     return (
-      <section className="px-6 py-4 md:px-10">
-        <p className="text-foreground Header4 mt-8">No hay un artista para mostrar</p>
-        <div className="mt-6 flex flex-wrap gap-2">
+      <section className="px-6 py-16 text-center md:px-10">
+        <h1 className="text-foreground Header4">No hay un artista para mostrar</h1>
+        <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
             type="button"
             onClick={onRetry}
@@ -58,8 +58,9 @@ function ArtistDetailContent({ onRetry }) {
 
   if (!artist) {
     return (
-      <section className="px-6 py-4 md:px-10">
-        <p className="text-muted-foreground TextRegluar mt-8">Cargando artista…</p>
+      <section className="px-6 py-16 text-center md:px-10">
+        <h1 className="sr-only">Artista</h1>
+        <p className="text-muted-foreground TextRegluar">Cargando artista…</p>
       </section>
     )
   }
@@ -81,7 +82,7 @@ function ArtistDetailContent({ onRetry }) {
         />
 
         <div className="min-w-0 flex-1">
-          <p className="text-accent TextTiny uppercase">Artista</p>
+          <p className="text-accent TextMedium uppercase">Artista</p>
           <h1 className="Header3 mt-1 truncate">{artist.name}</h1>
           <p className="text-muted-foreground TextRegluar mt-1">
             {albumsLabel} · {songsLabel}
@@ -115,6 +116,7 @@ function ArtistDetailContent({ onRetry }) {
                 }`}
                 coverUrl={album.coverUrl}
                 onPlay={() => navigate(`/albums/${album.id}`)}
+                dimOnHover
               />
             </li>
           ))}

@@ -1,66 +1,73 @@
-
+import { motion, useReducedMotion } from "motion/react";
+import MaskIcon from "@/components/ui/MaskIcon.jsx";
 import { MOODS, MOOD_LABELS } from "@/features/mood/lib/moodDetection.js";
+import faceGrinning from "@synthos/shared/assets/icons/face-grinning.svg";
+import faceNeutral from "@synthos/shared/assets/icons/face-neutral.svg";
+import faceFrowning from "@synthos/shared/assets/icons/face-slightly-frowning.svg";
+import faceAngry from "@synthos/shared/assets/icons/face-angry.svg";
 
-const MOOD_EMOJIS = {
-	happy: "😀",
-	sad: "😢",
-	angry: "😡",
-	neutral: "😐",
+const MOOD_ICONS = {
+	happy: faceGrinning,
+	neutral: faceNeutral,
+	sad: faceFrowning,
+	angry: faceAngry,
 };
 
+/**
+ * Fila de estados de ánimo: muestra el elegido resaltado y deja corregirlo
+ * con un toque.
+ */
 export default function MoodPicker({
 	onPick,
 	disabled = false,
-	title = "Elegí a mano",
+	title = null,
 	selectedMood = null,
 }) {
+	const reduce = useReducedMotion() ?? false;
+
 	return (
-		<div className="SurfaceLight rounded p-4">
-			<p className="TextMedium opacity-70">{title}</p>
+		<motion.div
+			initial={reduce ? false : { opacity: 0, y: 8 }}
+			animate={{ opacity: 1, y: 0 }}
+			transition={{ duration: 0.3 }}
+			className="mx-auto mt-6 w-full max-w-md text-center"
+		>
+			{title && <p className="TextMedium text-(--ds-light-muted)">{title}</p>}
 
-			<div className="Volume mt-3 flex aspect-3/2 w-full items-center justify-center rounded p-3">
-				<div className="grid w-full grid-cols-4 items-center gap-2 sm:gap-4">
-					{MOODS.map((mood) => {
-						const selected = selectedMood === mood;
+			<ul className="mt-3 flex items-end justify-center gap-3 sm:gap-4">
+				{MOODS.map((mood) => {
+					const selected = mood === selectedMood;
 
-						return (
+					return (
+						<li key={mood}>
 							<button
-								key={mood}
 								type="button"
 								disabled={disabled}
-								onClick={() => onPick(mood)}
-								aria-label={MOOD_LABELS[mood]}
+								onClick={() => {
+									if (!selected) onPick(mood);
+								}}
 								aria-pressed={selected}
 								title={MOOD_LABELS[mood]}
-								className={`
-									flex aspect-square w-full items-center justify-center
-									rounded-xl border transition-all duration-200
-									disabled:cursor-not-allowed disabled:opacity-50
-									${selected
-										? "border-pink-400 bg-pink-500/10"
-										: "border-transparent bg-black/10 hover:border-pink-400/40 hover:bg-pink-500/10"
-									}
-								`}
-								style={
+								className={`flex flex-col items-center gap-2 rounded-xl border px-2 py-3 transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50 ${
 									selected
-										? {
-												boxShadow: "none"
-											}
-										: undefined
-								}
+										? "w-24 cursor-default border-accent bg-(--ds-volume) text-accent sm:w-28"
+										: "w-20 border-transparent bg-(--ds-volume)/60 text-(--ds-light) hover:border-accent hover:text-accent sm:w-24"
+								}`}
 							>
-								<span
-									className={`text-3xl transition-all duration-200 sm:text-5xl ${
-										selected ? "scale-105" : ""
+								<MaskIcon
+									src={MOOD_ICONS[mood]}
+									className={`${
+										selected
+											? "size-12 sm:size-14"
+											: "size-9 sm:size-11"
 									}`}
-								>
-									{MOOD_EMOJIS[mood]}
-								</span>
+								/>
+								<span className="TextMedium">{MOOD_LABELS[mood]}</span>
 							</button>
-						);
-					})}
-				</div>
-			</div>
-		</div>
+						</li>
+					);
+				})}
+			</ul>
+		</motion.div>
 	);
 }

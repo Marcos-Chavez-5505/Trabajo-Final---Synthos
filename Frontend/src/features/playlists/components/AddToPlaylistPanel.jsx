@@ -46,6 +46,7 @@ export default function AddToPlaylistPanel({ songId, className = '', tooltip = f
     error,
     contains,
     inAnyPlaylist,
+    retry,
   } = useSongPlaylists(songId)
   const [pendingId, setPendingId] = useState(null)
   // El reproductor pinta el "+" activo mientras el menú está abierto y también
@@ -130,7 +131,7 @@ export default function AddToPlaylistPanel({ songId, className = '', tooltip = f
                   </p>
                   <button
                     type="button"
-                    onClick={() => window.location.reload()}
+                    onClick={retry}
                     className="TextRegluar Volume mt-1 rounded px-3 py-1"
                   >
                     Reintentar

@@ -137,7 +137,7 @@ export default function LandingPage() {
 
       <footer className="px-6 py-8 md:px-12">
         {/* TODO: reemplazar por el nombre real de la app */}
-        <p className="TextTiny text-neutral-500">© {new Date().getFullYear()} App</p>
+        <p className="TextMedium text-neutral-500">© {new Date().getFullYear()} App</p>
       </footer>
     </div>
   )

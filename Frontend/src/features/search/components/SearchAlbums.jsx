@@ -21,7 +21,7 @@ export default function SearchAlbums() {
   const page = Math.max(Number(searchParams.get('page')) || 1, 1)
   const filtro = searchParams.get('filtro')
 
-  const { isLoading, error, results } = useSearchAlbums(query, page)
+  const { isLoading, error, results, retry } = useSearchAlbums(query, page)
 
   useEffect(() => {
     if (error) toastMessages.searchAlbumsError(error)
@@ -54,17 +54,28 @@ export default function SearchAlbums() {
     [results.page, results.totalPages],
   )
 
+  const statusMessage = isLoading
+    ? 'Buscando…'
+    : error
+      ? 'No pudimos completar la búsqueda'
+      : query
+        ? `${results.total} ${results.total === 1 ? 'resultado' : 'resultados'} para "${query}"`
+        : ''
+
   return (
-    <section className="px-6 py-4">
+    <section className="px-6 py-4" aria-busy={isLoading}>
+      <p className="sr-only" role="status">
+        {statusMessage}
+      </p>
       {isLoading ? (
         <p className="text-muted-foreground TextRegluar">Buscando…</p>
       ) : error ? (
         <div className="py-12 text-center">
-          <p className="text-foreground Header4 mb-1">Sin resultados por ahora</p>
-          <p className="text-muted-foreground TextRegluar">Probá con otro término o reintentá.</p>
+          <p className="text-foreground Header4 mb-1">No pudimos completar la búsqueda</p>
+          <p className="text-muted-foreground TextRegluar">Revisá tu conexión y reintentá.</p>
           <button
             type="button"
-            onClick={() => window.location.reload()}
+            onClick={retry}
             className="TextRegluar Volume mt-3 rounded px-4 py-2"
           >
             Reintentar
@@ -90,6 +101,7 @@ export default function SearchAlbums() {
                   label={ALBUM_TYPE_LABELS[album.type] ?? album.type}
                   coverUrl={album.coverUrl}
                   onPlay={() => navigate(`/albums/${album.id}`)}
+                  dimOnHover
                 />
               </li>
             ))}

@@ -203,13 +203,13 @@ function PublicProfileContent({ onRetry }) {
                 )}
 
                 {recToast ? (
-                  <p className="TextTiny absolute top-full left-1/2 mt-2 -translate-x-1/2 whitespace-nowrap text-accent">
+                  <p className="TextMedium absolute top-full left-1/2 mt-2 -translate-x-1/2 whitespace-nowrap text-accent">
                     {recToast}
                   </p>
                 ) : (
                   !follow.loading &&
                   !follow.isMutual && (
-                    <p className="TextTiny absolute top-full left-1/2 mt-2 -translate-x-1/2 whitespace-nowrap text-muted-foreground">
+                    <p className="TextMedium absolute top-full left-1/2 mt-2 -translate-x-1/2 whitespace-nowrap text-muted-foreground">
                       Necesitás seguirse mutuamente para recomendarle una
                       canción.
                     </p>

@@ -107,14 +107,14 @@ export default function RoomMembers({
                       className={`absolute -right-0.5 -bottom-0.5 h-3 w-3 rounded-full border-2 border-(--ds-surface-light) ${
                         online ? "bg-green-500" : "bg-(--ds-plaster)"
                       }`}
-                      aria-label={online ? "En línea" : "Desconectado"}
+                      aria-hidden="true"
                       title={online ? "En línea" : "Desconectado"}
                     />
                   </div>
 
                   <p
-                    className={`text-foreground TextRegluar min-w-0 flex-1 truncate ${
-                      online ? "" : "opacity-60"
+                    className={`TextRegluar min-w-0 flex-1 truncate ${
+                      online ? "text-foreground" : "text-muted-foreground"
                     }`}
                   >
                     <Link
@@ -123,8 +123,11 @@ export default function RoomMembers({
                     >
                       {name}
                     </Link>
+                    <span className="sr-only">
+                      , {online ? "en línea" : "desconectado"}
+                    </span>
                     {member.userId === viewerId && (
-                      <span className="text-muted-foreground TextTiny">
+                      <span className="text-muted-foreground TextMedium">
                         {" "}
                         (vos)
                       </span>
@@ -172,7 +175,7 @@ function FreeSlots({ count }) {
           className="h-10 w-10 rounded-full border-2 border-dashed border-(--ds-wall)"
         />
       ))}
-      <span className="text-muted-foreground TextTiny ml-1">{label}</span>
+      <span className="text-muted-foreground TextMedium ml-1">{label}</span>
     </div>
   );
 }

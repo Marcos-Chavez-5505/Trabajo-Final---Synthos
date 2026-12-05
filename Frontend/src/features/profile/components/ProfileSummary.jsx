@@ -95,7 +95,7 @@ export default function ProfileSummary() {
 						<DropdownMenuGroupLabel>
 							<span className="truncate TextMedium">{user.username}</span>
 							{user.email && (
-								<span className="truncate TextTiny text-muted-foreground">
+								<span className="truncate TextMedium text-muted-foreground">
 									{user.email}
 								</span>
 							)}
@@ -166,7 +166,7 @@ export default function ProfileSummary() {
 							}
 						>
 							<p className="truncate TextMedium">{user.username}</p>
-							<p className="truncate TextTiny text-muted-foreground">
+							<p className="truncate TextMedium text-muted-foreground">
 								{followerCount}{" "}
 								{followerCount === 1 ? "seguidor" : "seguidores"} ·{" "}
 								{followingCount} {followingCount === 1 ? "seguido" : "seguidos"}

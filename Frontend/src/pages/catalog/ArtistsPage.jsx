@@ -4,7 +4,6 @@ import { buildPageRange, useArtists } from '@synthos/shared'
 import { toastMessages } from '@/lib/toastMessages.js'
 import ArtistCard from '@/components/cards/ArtistCard.jsx'
 import microphoneIcon from '@synthos/shared/assets/icons/microphone.svg'
-import searchIcon from '@synthos/shared/assets/icons/search.svg'
 import {
   Pagination,
   PaginationContent,
@@ -56,15 +55,6 @@ function ArtistsPageContent({ onRetry }) {
     }
   }, [results, page, query, setSearchParams])
 
-  const handleQueryChange = (event) => {
-    const value = event.target.value
-    const params = new URLSearchParams()
-
-    if (value) params.set('q', value)
-
-    setSearchParams(params, { replace: true })
-  }
-
   const pageHref = (target) => {
     const params = new URLSearchParams()
 
@@ -90,18 +80,6 @@ function ArtistsPageContent({ onRetry }) {
       <p className="text-muted-foreground TextRegluar mt-1">
         El catálogo completo. Abrí un artista para ver sus álbumes.
       </p>
-
-      <div className="Volume mt-4 flex max-w-md items-center gap-2 rounded-full px-4 py-2">
-        <img src={searchIcon} alt="" aria-hidden="true" className="h-4 w-4 shrink-0" />
-        <input
-          type="search"
-          value={query}
-          onChange={handleQueryChange}
-          placeholder="Buscar artistas"
-          aria-label="Buscar artistas"
-          className="text-foreground TextRegluar placeholder-muted-foreground/60 w-full bg-transparent outline-none"
-        />
-      </div>
 
       {results.items.length === 0 ? (
         <EmptyState
@@ -174,7 +152,7 @@ function EmptyState({ isLoading, query, onRetry }) {
         src={microphoneIcon}
         alt=""
         aria-hidden="true"
-        className="mx-auto h-10 w-10 opacity-50"
+        className="mx-auto h-10 w-10"
       />
       <p className="text-foreground Header4 mt-4">
         {query ? 'Sin resultados' : 'Todavía no hay artistas'}

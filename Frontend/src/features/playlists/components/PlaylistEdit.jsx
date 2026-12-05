@@ -115,7 +115,7 @@ export default function PlaylistEdit({
               />
               <div
                 id="playlist-description-count"
-                className={`TextTiny mt-1 shrink-0 px-1 text-right font-bold ${
+                className={`TextMedium mt-1 shrink-0 px-1 text-right font-bold ${
                   descriptionTooLong ? 'text-destructive' : 'text-muted-foreground'
                 }`}
               >

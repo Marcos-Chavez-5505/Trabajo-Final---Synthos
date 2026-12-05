@@ -32,25 +32,35 @@ export default function PlaylistCreateForm({ onCreate, onCancel }) {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-3">
-      <input
-        type="text"
-        value={name}
-        onChange={(event) => setName(event.target.value)}
-        placeholder="Nombre"
-        aria-label="Nombre de la playlist"
-        maxLength={50}
-        className="w-full rounded px-3 py-2 Volume TextRegluar outline-none bg-(--ds-surface)/20 ring-0 ring-transparent focus-visible:ring-2 focus-visible:ring-ring placeholder:opacity-60"
-      />
+      <div className="space-y-1">
+        <label htmlFor="playlist-create-name" className="block TextMedium text-muted-foreground">
+          Nombre
+        </label>
+        <input
+          id="playlist-create-name"
+          type="text"
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+          placeholder="Nombre"
+          maxLength={50}
+          className="w-full rounded px-3 py-2 Volume TextRegluar outline-none bg-(--ds-surface)/20 ring-0 ring-transparent focus-visible:ring-2 focus-visible:ring-ring Placeholder"
+        />
+      </div>
 
-      <textarea
-        value={description}
-        onChange={(event) => setDescription(event.target.value)}
-        placeholder="Descripción"
-        aria-label="Descripción de la playlist"
-        rows={6}
-        maxLength={200}
-        className="TextRegluar mt-1 w-full rounded bg-(--ds-surface)/20 px-3 py-2 outline-none ring-0 ring-transparent focus-visible:ring-2 focus-visible:ring-ring resize-none placeholder:opacity-60"
-      />
+      <div className="space-y-1">
+        <label htmlFor="playlist-create-description" className="block TextMedium text-muted-foreground">
+          Descripción
+        </label>
+        <textarea
+          id="playlist-create-description"
+          value={description}
+          onChange={(event) => setDescription(event.target.value)}
+          placeholder="Descripción"
+          rows={6}
+          maxLength={200}
+          className="TextRegluar w-full rounded bg-(--ds-surface)/20 px-3 py-2 outline-none ring-0 ring-transparent focus-visible:ring-2 focus-visible:ring-ring resize-none Placeholder"
+        />
+      </div>
 
       <div className="flex gap-2">
         <button

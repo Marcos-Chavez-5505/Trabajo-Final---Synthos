@@ -15,6 +15,7 @@ export default function AlbumCard({ album, onClick }) {
 			label={typeLabel}
 			coverUrl={album.coverUrl}
 			onPlay={onClick}
+			dimOnHover
 		/>
 	);
 }

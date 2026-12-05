@@ -56,7 +56,7 @@ export default function PlayerBar() {
                 <p className="truncate TextRegluar">{song?.title ?? 'Nada reproduciendo'}</p>
                 <p className="truncate TextMedium opacity-70">{song?.artist ?? '—'}</p>
                 {song?.source ? (
-                  <p className="truncate TextTiny uppercase opacity-60">
+                  <p className="truncate TextMedium uppercase opacity-60">
                     Reproduciéndose desde: {song.source}
                   </p>
                 ) : null}

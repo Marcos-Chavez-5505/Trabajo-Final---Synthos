@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import {
-	useAuth,
 	useHomeSongs,
 	useLatestAlbums,
 	useNewArtists,
@@ -25,7 +24,6 @@ export default function HomeDesktop() {
 
 function HomeDesktopContent({ onRetry }) {
 	const navigate = useNavigate();
-	const { user } = useAuth();
 	const {
 		songs,
 		error: songsError,
@@ -57,8 +55,8 @@ function HomeDesktopContent({ onRetry }) {
 	}, [albumError]);
 
 	return (
-		<div className="p-6 md:p-10 flex flex-col gap-4">
-			<h1 className="Header2">Hola, {user?.username}</h1>
+		<div className="px-6 pb-6 md:px-10 md:pb-10 flex flex-col gap-4">
+			<h1 className="sr-only">Inicio</h1>
 
 			{songsError ? (
 				<SectionRetry title="Novedades" onRetry={onRetry} />
@@ -100,10 +98,10 @@ function HomeDesktopContent({ onRetry }) {
 			)}
 
 			{albumError ? (
-				<SectionRetry title="Nuevos lanzamientos" onRetry={onRetry} />
+				<SectionRetry title="Nuevos álbumes" onRetry={onRetry} />
 			) : (
 				<HomeSection
-					title="Nuevos lanzamientos"
+					title="Nuevos álbumes"
 					loading={albumLoading}
 					items={albums}
 					skeleton={

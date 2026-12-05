@@ -1,4 +1,6 @@
+import { useEffect, useRef } from 'react'
 import { usePlayer, usePlayerTime } from '@synthos/shared'
+import { toastMessages } from '@/lib/toastMessages.js'
 import Sidebar from './Sidebar.jsx'
 import TopBar from './TopBar.jsx'
 import PlayerBar from '@/features/player/components/PlayerBar.jsx'
@@ -18,8 +20,16 @@ function getDefaultSidebarOpen() {
 }
 
 export default function AppLayout({ children }) {
-  const { song, isPlaying, seek, isExpanded, expandedOrigin, collapse } = usePlayer()
+  const { song, seek, isExpanded, expandedOrigin, collapse, playRejections, roomMode } = usePlayer()
   const { currentTime, duration } = usePlayerTime()
+
+  const seenRejectionsRef = useRef(playRejections)
+
+  useEffect(() => {
+    if (playRejections === seenRejectionsRef.current) return
+    seenRejectionsRef.current = playRejections
+    if (!roomMode) toastMessages.playbackBlocked()
+  }, [playRejections, roomMode])
 
   const expandedPlayer = (
     <ExpandedPlayer
@@ -29,7 +39,6 @@ export default function AppLayout({ children }) {
       coverUrl={song?.coverUrl ?? ''}
       title={song?.title ?? 'Nada reproduciendo'}
       artist={song?.artist ?? '—'}
-      isPlaying={isPlaying}
       progressSlot={
         <ProgressBar currentTime={currentTime} duration={duration} onSeek={seek} />
       }

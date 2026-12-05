@@ -26,7 +26,7 @@ export default function UpNext() {
     <section className="w-full px-[18px] pb-10 pt-[clamp(8px,2vh,20px)]">
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="Header4">A continuación</h2>
-        <span className="TextTiny uppercase opacity-60">
+        <span className="TextMedium uppercase opacity-60">
           {upcoming.length} {upcoming.length === 1 ? 'canción' : 'canciones'}
         </span>
       </div>
@@ -65,7 +65,7 @@ export default function UpNext() {
                 </span>
 
                 {song.queued && (
-                  <span className="Fucsia TextTiny shrink-0 rounded-full px-2 py-0.5 uppercase">
+                  <span className="Fucsia TextMedium shrink-0 rounded-full px-2 py-0.5 uppercase">
                     En cola
                   </span>
                 )}
