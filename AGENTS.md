@@ -51,6 +51,7 @@ Si un doc contradice el código, manda el código y se actualiza el doc.
     - hacer `reset --hard`/`rebase` sobre ramas ya publicadas.
     - Sí se puede: `status`, `diff`, `log`, `show` y commits locales.
     - Stagear con rutas explícitas. Nunca `git add .` ni `git add -A`.
+    - Ninguna herramienta de IA figura como coautora, contribuidora ni implicada en commits, pushes o pull requests: sin `Co-Authored-By`, sin "Generated with …", sin `--author` y sin tocar `user.name`/`user.email`. Las ramas, los tags y los títulos de PR tampoco mencionan a la IA.
     - Ante la duda, preguntar antes.
 13. No salir del proyecto:
     - Leer y escribir solo dentro de la raíz del repo.
