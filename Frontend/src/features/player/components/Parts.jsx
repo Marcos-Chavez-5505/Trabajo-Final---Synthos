@@ -40,7 +40,7 @@ export function PlayingFrom({ prefix, name, href, onNavigate }) {
   if (!name) return null
 
   return (
-    <p className="TextMedium max-w-full truncate pt-4 text-center text-(--ds-light-muted)">
+    <p className="TextMedium max-w-full truncate pt-4 text-center font-bold text-(--ds-light-muted)">
       <span>Reproduciendo desde: </span>
       {prefix ? <span>{`${prefix} · `}</span> : null}
       {href ? (
