@@ -150,8 +150,8 @@ export default function AlbumDetailPage() {
             onAdd={() => addToQueue(album.songs)}
             label={`Añadir ${album.name} a la cola`}
             disabled={album.songs.length === 0 || roomMode}
-            className="Volume h-12 w-12"
-            iconClassName="h-6 w-6"
+            className="h-10 w-10 bg-transparent"
+            iconClassName="h-5 w-5"
           />
           <button
             type="button"
