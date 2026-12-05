@@ -23,7 +23,7 @@ export const PROFILE_EDIT_STYLES = StyleSheet.create({
 		gap: spacing.sm,
 	},
 	hint: {
-		...text.tiny,
+		...text.medium,
 		color: colors.textMuted,
 	},
 	field: {
@@ -53,7 +53,7 @@ export const PROFILE_EDIT_STYLES = StyleSheet.create({
 		paddingHorizontal: spacing.xs,
 	},
 	counter: {
-		...text.tiny,
+		...text.medium,
 		color: colors.textMuted,
 		textAlign: "right",
 	},

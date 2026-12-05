@@ -9,6 +9,7 @@ import {
 	AvatarImage,
 } from "../../components/ui/Avatar/Avatar";
 import UserRow from "../../components/cards/UserRow/UserRow";
+import Pagination from "../../components/ui/Pagination/Pagination";
 import { FOLLOW_LIST_STYLES as styles } from "./FollowList.styles";
 import { colors } from "../../theme";
 import { showActionError } from "../../lib/toastMessages";
@@ -41,10 +42,17 @@ function FollowListContent({ route, retry }) {
 	const isOwn =
 		Boolean(user?.id) && String(personId) === String(user?.id);
 
-	const { isCurrent, people, person, error } = useFollowList(
+	const [page, setPage] = useState(1);
+	const { isCurrent, people, results, person, error } = useFollowList(
 		personId,
 		relation,
+		page,
 	);
+
+	const goToPage = (nextPage) => {
+		if (nextPage < 1 || nextPage > results.totalPages) return;
+		setPage(nextPage);
+	};
 
 	useEffect(() => {
 		if (error) showActionError(error, "follow:list:load", { retry });
@@ -152,11 +160,19 @@ function FollowListContent({ route, retry }) {
 					<View style={styles.list}>
 						{people.map((entry) => (
 							<UserRow
-								key={entry.id}
+								key={`${results.page}-${entry.id}`}
 								person={entry}
 								onPress={() => openPerson(entry.id)}
 							/>
 						))}
+
+						{results.totalPages > 1 ? (
+							<Pagination
+								page={results.page}
+								totalPages={results.totalPages}
+								onPageChange={goToPage}
+							/>
+						) : null}
 					</View>
 				)}
 

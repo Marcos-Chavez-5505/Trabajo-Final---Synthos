@@ -19,6 +19,8 @@ export default function ArtistCard({ artist }) {
                                                 params: { id: artist.id },
                                         })
                                 }
+                                accessibilityRole="button"
+                                accessibilityLabel={`${artist.name}, ${albumsLabel}`}
                                 style={({ pressed }) => [styles.link, pressed && styles.pressed]}
                         >
                                 <Avatar size={120} style={styles.avatar}>

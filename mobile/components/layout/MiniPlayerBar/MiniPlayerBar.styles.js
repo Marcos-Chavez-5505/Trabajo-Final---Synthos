@@ -70,9 +70,8 @@ export const MINI_PLAYER_STYLES = StyleSheet.create({
 	playButton: {
 		backgroundColor: colors.lighter,
 	},
-	// tone="soft" del ControlButton web: fondo Light, ícono oscuro.
 	nextButton: {
-		backgroundColor: colors.light,
+		backgroundColor: colors.surfaceLight,
 	},
 	expandButton: {
 		width: sizes.mediaCardPlay,

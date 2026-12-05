@@ -73,7 +73,7 @@ export const ROOM_MEMBERS_STYLES = StyleSheet.create({
 		minWidth: 0,
 	},
 	self: {
-		...text.tiny,
+		...text.medium,
 		color: colors.textMuted,
 	},
 	offline: {
@@ -100,7 +100,7 @@ export const ROOM_MEMBERS_STYLES = StyleSheet.create({
 		borderColor: colors.wall,
 	},
 	freeSlotsLabel: {
-		...text.tiny,
+		...text.medium,
 		color: colors.textMuted,
 		marginLeft: spacing.xs,
 	},

@@ -81,8 +81,8 @@ export default function RoomHeader({
 							accessibilityRole={onHostPress ? "button" : undefined}
 							accessibilityLabel={
 								onHostPress
-									? `Ver perfil de ${host.username}`
-									: undefined
+									? `Anfitrión: ${host.username}. Ver perfil`
+									: `Anfitrión: ${host.username}`
 							}
 						>
 							<View style={styles.hostAvatar}>
@@ -121,7 +121,7 @@ export default function RoomHeader({
 					]}
 					accessibilityRole="button"
 					accessibilityLabel="Opciones de la sala"
-					hitSlop={spacing.sm}
+					hitSlop={spacing.md}
 				>
 					<EllipsisIcon size={20} color={colors.textPrimary} />
 				</Pressable>

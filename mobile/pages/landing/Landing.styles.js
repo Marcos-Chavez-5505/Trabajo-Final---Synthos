@@ -119,7 +119,7 @@ export const LANDING_STYLES = StyleSheet.create({
 		alignItems: "center",
 	},
 	footerText: {
-		...text.tiny,
+		...text.medium,
 		color: colors.textMuted,
 	},
 });

@@ -1,7 +1,7 @@
 import { StyleSheet } from "react-native";
 import { colors, opacity, radius, shadows, sizes, spacing, text } from "../../../theme";
 
-// Composición: cabecera (minimizar + título), carátula cuadrada a todo el ancho,
+// Composición: cabecera (minimizar), carátula cuadrada a todo el ancho,
 // título/artista alineados a la izquierda, barra ondulada con tiempos,
 // transporte, píldora de acciones y "A continuación".
 export const EXPANDED_PLAYER_STYLES = StyleSheet.create({
@@ -12,7 +12,6 @@ export const EXPANDED_PLAYER_STYLES = StyleSheet.create({
 	header: {
 		flexDirection: "row",
 		alignItems: "center",
-		justifyContent: "space-between",
 		paddingHorizontal: spacing.lg,
 		paddingBottom: spacing.sm,
 	},
@@ -24,13 +23,6 @@ export const EXPANDED_PLAYER_STYLES = StyleSheet.create({
 		alignItems: "center",
 		justifyContent: "center",
 	},
-	headerTitle: {
-		...text.medium,
-		color: colors.lighter,
-	},
-	headerSpacer: {
-		width: sizes.buttonHeight,
-	},
 	scroll: {
 		flexGrow: 1,
 		alignItems: "center",
@@ -40,7 +32,8 @@ export const EXPANDED_PLAYER_STYLES = StyleSheet.create({
 		flexGrow: 1,
 	},
 	cover: {
-		width: "100%",
+		width: "85%",
+		alignSelf: "center",
 		aspectRatio: 1,
 		borderRadius: radius.lg,
 		backgroundColor: colors.surfaceLight,
@@ -66,7 +59,7 @@ export const EXPANDED_PLAYER_STYLES = StyleSheet.create({
 		color: colors.textMuted,
 	},
 	playingFrom: {
-		...text.medium,
+		...text.regular,
 		color: colors.textMuted,
 		textAlign: "center",
 		paddingTop: spacing.lg,

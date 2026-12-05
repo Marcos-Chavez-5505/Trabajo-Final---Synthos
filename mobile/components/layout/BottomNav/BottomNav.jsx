@@ -4,14 +4,21 @@ import { NavigationBar } from "expo-navigation-bar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { navigationBarStyle, sizes } from "../../../theme";
 import { BOTTOM_NAV_STYLES as styles, NAV_COLORS } from "./Bottomnav.styles";
+import { useReducedMotionPreference } from "../../ui/Toast/useReducedMotionPreference";
 
 const ENTER_SPRING = { friction: 5, tension: 120 };
 const EXIT_MS = 150;
 
 function NavItem({ item, selected, onPress }) {
 	const progress = useRef(new Animated.Value(selected ? 1 : 0)).current;
+	const reducedMotion = useReducedMotionPreference();
 
 	useEffect(() => {
+		if (reducedMotion) {
+			progress.setValue(selected ? 1 : 0);
+			return undefined;
+		}
+
 		const animation = selected
 			? Animated.spring(progress, { toValue: 1, ...ENTER_SPRING, useNativeDriver: true })
 			: Animated.timing(progress, {
@@ -22,7 +29,7 @@ function NavItem({ item, selected, onPress }) {
 				});
 		animation.start();
 		return () => animation.stop();
-	}, [selected, progress]);
+	}, [selected, progress, reducedMotion]);
 
 	const indicatorOpacity = progress.interpolate({
 		inputRange: [0, 1],

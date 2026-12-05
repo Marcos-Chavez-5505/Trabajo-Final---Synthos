@@ -147,6 +147,7 @@ function ProfileEditForm({
 						variant="secondary"
 						onPress={pickImage}
 						disabled={saving}
+						accessibilityLabel="Elegir foto de perfil"
 					>
 						Elegir foto
 					</Button>

@@ -32,7 +32,7 @@ export const MEMBER_ROW_STYLES = StyleSheet.create({
 		minWidth: 0,
 	},
 	role: {
-		...text.tiny,
+		...text.medium,
 		color: colors.textMuted,
 	},
 	menuButton: {

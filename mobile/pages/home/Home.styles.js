@@ -15,13 +15,6 @@ export const HOME_STYLES = StyleSheet.create({
                 paddingTop: 60,
                 paddingHorizontal: spacing.lg,
         },
-        greeting: {
-                color: colors.textPrimary,
-                fontSize: fontSize.header2,
-                lineHeight: lineHeight.header2,
-                fontWeight: fontWeight.bold,
-                marginTop: spacing.lg,
-        },
         sectionTitle: {
                 color: colors.textPrimary,
                 fontSize: fontSize.header4,

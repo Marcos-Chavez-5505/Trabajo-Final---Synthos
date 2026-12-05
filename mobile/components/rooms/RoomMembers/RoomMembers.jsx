@@ -137,7 +137,7 @@ export default function RoomMembers({
 											]}
 											accessibilityRole="button"
 											accessibilityLabel={`Opciones de ${name}`}
-											hitSlop={spacing.sm}
+											hitSlop={spacing.md}
 										>
 											<EllipsisIcon size={20} color={colors.textPrimary} />
 										</Pressable>

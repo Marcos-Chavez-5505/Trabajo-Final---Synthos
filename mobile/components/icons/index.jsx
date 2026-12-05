@@ -112,6 +112,12 @@ export const MicrophoneIcon = fromCatalog("microphone");
 export const CloseIcon = fromCatalog("close");
 export const GlobeIcon = fromCatalog("globe");
 export const AlbumIcon = fromCatalog("album");
+export const LockIcon = fromCatalog("lock");
+// Estados de ánimo (pantalla Mood): mismas caras que la web.
+export const FaceHappyIcon = fromCatalog("face-grinning");
+export const FaceNeutralIcon = fromCatalog("face-neutral");
+export const FaceSadIcon = fromCatalog("face-slightly-frowning");
+export const FaceAngryIcon = fromCatalog("face-angry");
 
 // ── Pendiente de migrar al catálogo ────────────────────────────────────────
 // `LibraryIcon` quedó como placeholder de carátula (MiniPlayerBar,

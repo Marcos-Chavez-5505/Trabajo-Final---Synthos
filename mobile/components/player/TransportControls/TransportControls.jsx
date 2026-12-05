@@ -4,6 +4,7 @@ import { usePlayer } from "@synthos/shared";
 import { colors } from "../../../theme";
 import { NextIcon, PauseIcon, PlayIcon, PreviousIcon } from "../../icons";
 import { TRANSPORT_STYLES as styles } from "./TransportControls.styles";
+import { useReducedMotionPreference } from "../../ui/Toast/useReducedMotionPreference";
 
 // Valores de expansión originales (iguales a la versión web).
 const SPRING = { stiffness: 300, damping: 20, mass: 0.6, useNativeDriver: false };
@@ -35,6 +36,7 @@ export default function TransportControls() {
 	const progress = useRef(new Animated.Value(0)).current;
 	const radius = useRef(new Animated.Value(isPlaying ? RADIUS_PLAYING : RADIUS_PAUSED)).current;
 	const iconFade = useRef(new Animated.Value(isPlaying ? 1 : 0)).current;
+	const reducedMotion = useReducedMotionPreference();
 
 	useEffect(() => () => clearTimeout(timer.current), []);
 
@@ -57,6 +59,11 @@ export default function TransportControls() {
 
 	// Un solo spring para los tres slots: 0 = reposo, 1 = pulsado.
 	useEffect(() => {
+		if (reducedMotion) {
+			progress.setValue(0);
+			return;
+		}
+
 		Animated.spring(progress, {
 			toValue: press.down ? 1 : 0,
 			stiffness: 300,
@@ -64,9 +71,15 @@ export default function TransportControls() {
 			mass: 0.6,
 			useNativeDriver: false,
 		}).start();
-	}, [press.down, progress]);
+	}, [press.down, progress, reducedMotion]);
 
 	useEffect(() => {
+		if (reducedMotion) {
+			radius.setValue(isPlaying ? RADIUS_PLAYING : RADIUS_PAUSED);
+			iconFade.setValue(isPlaying ? 1 : 0);
+			return;
+		}
+
 		Animated.parallel([
 			Animated.spring(radius, {
 				toValue: isPlaying ? RADIUS_PLAYING : RADIUS_PAUSED,
@@ -78,7 +91,7 @@ export default function TransportControls() {
 				useNativeDriver: false,
 			}),
 		]).start();
-	}, [isPlaying, radius, iconFade]);
+	}, [isPlaying, radius, iconFade, reducedMotion]);
 
 	const growOf = (type) =>
 		progress.interpolate({

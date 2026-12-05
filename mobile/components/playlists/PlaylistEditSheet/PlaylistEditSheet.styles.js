@@ -44,7 +44,7 @@ export const PLAYLIST_EDIT_SHEET_STYLES = StyleSheet.create({
 		textAlignVertical: "top",
 	},
 	counter: {
-		...text.tiny,
+		...text.medium,
 		color: colors.textMuted,
 		textAlign: "right",
 		fontWeight: fontWeight.bold,

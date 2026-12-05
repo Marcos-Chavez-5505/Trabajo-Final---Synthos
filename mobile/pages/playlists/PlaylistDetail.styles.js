@@ -27,6 +27,13 @@ export const PLAYLIST_DETAIL_STYLES = StyleSheet.create({
 		marginHorizontal: spacing.lg,
 		marginBottom: spacing.lg,
 	},
+	backButton: {
+		position: "absolute",
+		top: spacing.sm,
+		left: 0,
+		marginBottom: 0,
+		zIndex: 1,
+	},
 	// El glow de la cabecera llega a los bordes de la pantalla: el contenedor
 	// tiene margen lateral, así que la capa lo compensa y se dibuja fuera de
 	// sus límites (la cabecera ya no recorta).

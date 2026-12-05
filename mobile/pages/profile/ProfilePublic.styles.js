@@ -40,7 +40,7 @@ export const PROFILE_PUBLIC_STYLES = StyleSheet.create({
 		paddingHorizontal: spacing.xs,
 	},
 	notice: {
-		...text.tiny,
+		...text.medium,
 		color: colors.textMuted,
 		textAlign: "center",
 	},

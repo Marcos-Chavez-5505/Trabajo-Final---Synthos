@@ -95,7 +95,7 @@ export default function ProfileScreen() {
                         ]}
                         accessibilityRole="button"
                         accessibilityLabel="Opciones del perfil"
-                        hitSlop={spacing.sm}
+                        hitSlop={spacing.md}
                 >
                         <EllipsisIcon size={20} color={colors.textPrimary} />
                 </Pressable>

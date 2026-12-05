@@ -52,7 +52,8 @@ export const MINI_MEDIA_CARD_STYLES = StyleSheet.create({
 	},
 	label: {
 		color: colors.fucsia,
-		fontSize: fontSize.tiny,
+		fontWeight: fontWeight.bold,
+		fontSize: fontSize.medium,
 		lineHeight: lineHeight.tiny,
 		marginTop: 2,
 		textTransform: "uppercase",

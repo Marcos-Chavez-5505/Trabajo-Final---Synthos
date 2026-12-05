@@ -26,6 +26,9 @@ const CATALOG = {
 		title: TOAST_TITLES.playlistCreate,
 		success: "Playlist creada",
 	},
+	"playlist:queue": {
+		success: "Añadida a la cola",
+	},
 	"playlist:update": {
 		title: TOAST_TITLES.playlistUpdate,
 		success: "Playlist actualizada",
@@ -106,6 +109,7 @@ const CATALOG = {
 
 	// Recomendaciones
 	"recommendations:load": { title: TOAST_TITLES.recommendationsLoad },
+	"mood:songs:load": { title: TOAST_TITLES.moodSongs },
 	"recommendation:send": {
 		title: TOAST_TITLES.recSong,
 		success: "Recomendación enviada",

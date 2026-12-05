@@ -12,7 +12,6 @@ export const PAGINATION_STYLES = StyleSheet.create({
 	},
 	arrowButton: {
 		alignItems: "center",
-		backgroundColor: colors.surfaceLight,
 		borderRadius: radius.full,
 		flexDirection: "row",
 		gap: spacing.xs,
@@ -22,6 +21,10 @@ export const PAGINATION_STYLES = StyleSheet.create({
 	arrowLabel: {
 		...text.button,
 		color: colors.textPrimary,
+	},
+	pagesScroll: {
+		flexGrow: 0,
+		flexShrink: 1,
 	},
 	pages: {
 		alignItems: "center",

@@ -1,4 +1,4 @@
-import { useNavigation } from "@react-navigation/native";
+import { useNavigation, useRoute } from "@react-navigation/native";
 import { Pressable, Text, View } from "react-native";
 import { HOME_PILLS_STYLES as styles } from "./HomePills.styles";
 
@@ -9,6 +9,7 @@ const PILLS = [
 
 export default function HomePills() {
 	const navigation = useNavigation();
+	const route = useRoute();
 
 	return (
 		<View style={styles.content}>
@@ -18,7 +19,10 @@ export default function HomePills() {
 				<Pressable
 					key={screen}
 					onPress={() => navigation.navigate("Search", { screen, initial: false })}
-					style={styles.pill}
+					style={[styles.pill, route.name === screen && styles.pillActive]}
+					hitSlop={{ top: 10, bottom: 10 }}
+					accessibilityRole="button"
+					accessibilityState={{ selected: route.name === screen }}
 				>
 					<Text style={styles.pillText}>{label}</Text>
 				</Pressable>

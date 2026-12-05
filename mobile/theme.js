@@ -31,6 +31,7 @@ export const colors = {
 	lighterMuted: str("--ds-lighter-muted"),
 	lightMuted: str("--ds-light-muted"),
 	fucsia: str("--ds-fucsia"),
+	yellow: str("--ds-yellow"),
 	placeholder: str("--ds-placeholder"),
 	warning: str("--ds-warning"),
 

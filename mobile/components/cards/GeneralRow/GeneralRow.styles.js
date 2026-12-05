@@ -38,7 +38,7 @@ export const GENERAL_ROW_STYLES = StyleSheet.create({
 		marginTop: 2,
 	},
 	label: {
-		...text.tiny,
+		...text.medium,
 		color: colors.fucsia,
 		marginTop: 2,
 		textTransform: "uppercase",

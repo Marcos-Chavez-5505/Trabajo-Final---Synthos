@@ -8,14 +8,13 @@ import {
 } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { useNavigation, useRoute } from "@react-navigation/native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { usePlaylistList, usePlaylistsPage } from "@synthos/shared";
 import PlaylistCard from "../../components/cards/PlaylistCard/PlaylistCard";
 import TopBar from "../../components/layout/TopBar/TopBar";
-import { PlaylistIcon } from "../../components/icons";
-import { colors, spacing } from "../../theme";
+import { CloseIcon, PlaylistIcon } from "../../components/icons";
+import { colors } from "../../theme";
 import { showActionError, showSuccess } from "../../lib/toastMessages";
-import CreatePlaylistForm from "./CreatePlaylistForm";
+import PlaylistEditSheet from "../../components/playlists/PlaylistEditSheet/PlaylistEditSheet";
 import PlaylistInvitations from "./PlaylistInvitations";
 import { PLAYLISTS_STYLES as styles } from "./Playlists.styles";
 
@@ -34,11 +33,11 @@ export default function PlaylistsScreen() {
 
 function PlaylistsScreenContent({ onRetry }) {
 	const navigation = useNavigation();
-	const insets = useSafeAreaInsets();
 	const { playlists, error, loading } = usePlaylistList();
 	const { creating, setCreating, handleCreate } = usePlaylistsPage();
 	const route = useRoute();
 	const [selectedTab, setSelectedTab] = useState("mis");
+	const [createSession, setCreateSession] = useState(0);
 	const tab = route.params?.tab ?? selectedTab;
 
 	useEffect(() => {
@@ -57,74 +56,66 @@ function PlaylistsScreenContent({ onRetry }) {
 	const shown = tab === "colaborativas" ? collaborative : mine;
 
 	async function onSubmitCreate(values) {
-		const created = await handleCreate(values);
-		showSuccess("playlist:create");
-		navigation.navigate("PlaylistDetail", { id: created.id });
+		try {
+			const created = await handleCreate(values);
+			showSuccess("playlist:create");
+			navigation.navigate("PlaylistDetail", { id: created.id });
+			return true;
+		} catch (cause) {
+			showActionError(cause, "playlist:create");
+			return false;
+		}
 	}
 
-	return (
-		<View style={[styles.container, { paddingTop: insets.top + spacing.md }]}>
-			<TopBar style={styles.topBar} />
+	function openCreate() {
+		setCreateSession((prev) => prev + 1);
+		setCreating(true);
+	}
 
-			<View style={styles.header}>
-				<View style={styles.titleRow}>
-					<Text style={styles.title}>Playlists</Text>
-
-					{tab === "mis" ? (
-						<Pressable
-							onPress={() => setCreating((prev) => !prev)}
-							style={({ pressed }) => [
-								styles.createButton,
-								pressed && styles.pressed,
-							]}
-							accessibilityRole="button"
-						>
-							<Text style={styles.createButtonText}>
-								{creating ? "Cancelar" : "Crear playlist"}
-							</Text>
-						</Pressable>
-					) : null}
-				</View>
-
-				<View style={styles.tabs}>
-					{TABS.map((item) => (
-						<Pressable
-							key={item.key}
-							onPress={() => handleTabPress(item.key)}
-							style={[styles.tab, tab === item.key && styles.tabActive]}
-							accessibilityRole="button"
-							accessibilityState={{ selected: tab === item.key }}
-						>
-							<Text style={styles.tabText}>{item.label}</Text>
-						</Pressable>
-					))}
-				</View>
-
-				{creating && tab === "mis" ? (
-					<View style={styles.formWrapper}>
-						<CreatePlaylistForm
-							onCreate={onSubmitCreate}
-							onCancel={() => setCreating(false)}
-						/>
-					</View>
-				) : null}
-
+	const header = (
+		<View style={styles.header}>
+			<View style={styles.titleRow}>
+				<Text style={styles.title}>Playlists</Text>
 			</View>
 
+			<View style={styles.tabs}>
+				{TABS.map((item) => (
+					<Pressable
+						key={item.key}
+						onPress={() => handleTabPress(item.key)}
+						style={[styles.tab, tab === item.key && styles.tabActive]}
+						accessibilityRole="button"
+						accessibilityState={{ selected: tab === item.key }}
+					>
+						<Text style={styles.tabText}>{item.label}</Text>
+					</Pressable>
+				))}
+			</View>
+		</View>
+	);
+
+	return (
+		<View style={styles.container}>
+			<TopBar style={styles.topBar} />
+
 			{tab === "invitaciones" ? (
-				<PlaylistInvitations />
-			) : loading ? (
-				<View style={styles.state}>
-					<ActivityIndicator color={colors.textMuted} />
-					<Text style={styles.message}>Cargando tus playlists…</Text>
-				</View>
-			) : shown.length === 0 ? (
-				<EmptyState tab={tab} error={Boolean(error)} />
+				<PlaylistInvitations header={header} />
 			) : (
 				<FlatList
 					key={tab}
-					data={shown}
+					data={loading ? [] : shown}
 					style={styles.listFlex}
+					ListHeaderComponent={header}
+					ListEmptyComponent={
+						loading ? (
+							<View style={styles.state}>
+								<ActivityIndicator color={colors.textMuted} />
+								<Text style={styles.message}>Cargando tus playlists…</Text>
+							</View>
+						) : (
+							<EmptyState tab={tab} error={Boolean(error)} />
+						)
+					}
 					keyExtractor={(item) => String(item.id)}
 					numColumns={2}
 					columnWrapperStyle={styles.gridRow}
@@ -142,6 +133,33 @@ function PlaylistsScreenContent({ onRetry }) {
 					)}
 				/>
 			)}
+
+			{tab === "mis" ? (
+				<Pressable
+					onPress={openCreate}
+					style={({ pressed }) => [
+						styles.floatingCreateButton,
+						pressed && styles.pressed,
+					]}
+					accessibilityRole="button"
+					accessibilityLabel="Crear playlist"
+				>
+					<View style={styles.floatingCreateIcon}>
+						<CloseIcon size={20} color={colors.textPrimary} />
+					</View>
+					<Text style={styles.floatingCreateButtonText}>Crear playlist</Text>
+				</Pressable>
+			) : null}
+
+			<PlaylistEditSheet
+				key={createSession}
+				open={creating}
+				onClose={() => setCreating(false)}
+				onSave={onSubmitCreate}
+				title="Nueva playlist"
+				submitLabel="Crear"
+				maxName={50}
+			/>
 
 			<StatusBar style="light" />
 		</View>

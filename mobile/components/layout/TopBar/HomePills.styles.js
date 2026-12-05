@@ -19,6 +19,9 @@ export const HOME_PILLS_STYLES = StyleSheet.create({
 		paddingHorizontal: spacing.lg,
 		borderRadius: radius.full,
 	},
+	pillActive: {
+		backgroundColor: colors.fucsia,
+	},
 	pillText: {
 		color: colors.textPrimary,
 		fontSize: fontSize.sm,

@@ -41,7 +41,7 @@ export const PLAYLIST_CARD_STYLES = StyleSheet.create({
 		marginTop: 2,
 	},
 	collaborative: {
-		...text.tiny,
+		...text.medium,
 		color: colors.fucsia,
 		fontWeight: fontWeight.bold,
 		marginTop: 4,

@@ -56,6 +56,7 @@ function LoginScreen() {
                                         <View style={LOGIN_STYLES.field}>
                                                 <Text style={LOGIN_STYLES.labelText}>Email</Text>
                                                 <TextInput
+                                                        accessibilityLabel="Email"
                                                         style={LOGIN_STYLES.input}
                                                         placeholder="correo@ejemplo.com"
                                                         placeholderTextColor={LOGIN_STYLES.placeholderTextColor}
@@ -70,6 +71,7 @@ function LoginScreen() {
                                         <View style={LOGIN_STYLES.field}>
                                                 <Text style={LOGIN_STYLES.labelText}>Contraseña</Text>
                                                 <TextInput
+                                                        accessibilityLabel="Contraseña"
                                                         style={LOGIN_STYLES.input}
                                                         placeholder="••••••••"
                                                         placeholderTextColor={LOGIN_STYLES.placeholderTextColor}
@@ -81,7 +83,11 @@ function LoginScreen() {
                                         </View>
 
                                         {error ? (
-                                                <View style={LOGIN_STYLES.errorContainer}>
+                                                <View
+                                                        style={LOGIN_STYLES.errorContainer}
+                                                        accessibilityRole="alert"
+                                                        accessibilityLiveRegion="assertive"
+                                                >
                                                         <Text style={LOGIN_STYLES.errorText}>{error}</Text>
                                                 </View>
                                         ) : null}
@@ -93,6 +99,8 @@ function LoginScreen() {
                                                 ]}
                                                 onPress={onSubmit}
                                                 disabled={submitting}
+                                                accessibilityRole="button"
+                                                accessibilityState={{ disabled: submitting, busy: submitting }}
                                         >
                                                 <Text style={LOGIN_STYLES.buttonText}>
                                                         {submitting ? "Ingresando…" : "Ingresar"}
@@ -102,7 +110,7 @@ function LoginScreen() {
 
                                 <View style={LOGIN_STYLES.linkContainer}>
                                         <Text style={LOGIN_STYLES.linkText}>¿No tenés cuenta?</Text>
-                                        <Pressable onPress={() => navigation.navigate("Register")}>
+                                        <Pressable accessibilityRole="link" onPress={() => navigation.navigate("Register")}>
                                                 <Text style={LOGIN_STYLES.linkAction}>Creá una</Text>
                                         </Pressable>
                                 </View>

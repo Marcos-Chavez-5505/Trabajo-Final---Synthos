@@ -99,7 +99,7 @@ export default function MiniPlayerBar() {
 					accessibilityState={{ disabled: nextDisabled }}
 					hitSlop={8}
 				>
-					<NextIcon size={20} color={colors.surface} />
+					<NextIcon size={20} color={colors.light} />
 				</Pressable>
 
 				<Pressable

@@ -221,6 +221,12 @@ export default function WavyProgressBar({ onSeek, isPlaying = false, disabled = 
 			accessible
 			accessibilityRole="adjustable"
 			accessibilityLabel="Progreso de la canción"
+			accessibilityState={{ disabled }}
+			accessibilityHint={
+				disabled
+					? "La sala suena sincronizada: no se puede adelantar ni retroceder"
+					: undefined
+			}
 			accessibilityValue={{
 				min: 0,
 				max: Math.round(safeDuration),

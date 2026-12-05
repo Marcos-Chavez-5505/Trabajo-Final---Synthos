@@ -99,6 +99,8 @@ export default function PlaylistSongRow({
 		value: String(index + 1),
 	});
 	const committedRef = useRef(false);
+	const indexInputRef = useRef(null);
+	const focusIndexRef = useRef(false);
 
 	const shouldBeOpen = openRowId !== null && String(openRowId) === String(song.id);
 	const draft =
@@ -155,6 +157,28 @@ export default function PlaylistSongRow({
 		},
 		[applySide, x],
 	);
+
+	useEffect(() => {
+		if (openSide !== "index" || !focusIndexRef.current) return;
+		focusIndexRef.current = false;
+		indexInputRef.current?.focus();
+	}, [openSide]);
+
+	function handleMovePress() {
+		if (openSide === "index") {
+			close();
+			return;
+		}
+		focusIndexRef.current = true;
+		openRail("index");
+	}
+
+	function handleMoveAction(event) {
+		const step = event.nativeEvent.actionName === "moveUp" ? -1 : 1;
+		const target = index + 1 + step;
+		if (target < 1 || target > Math.max(1, total)) return;
+		onMoveTo?.(target);
+	}
 
 	const swipeGesture = useMemo(
 		() =>
@@ -330,6 +354,7 @@ export default function PlaylistSongRow({
 					style={[styles.rail, styles.railLeft, leftRailOpacity]}
 				>
 					<TextInput
+						ref={indexInputRef}
 						value={draft}
 						onChangeText={(text) =>
 							setDraftState({ index, value: text.replace(/\D/g, "") })
@@ -378,10 +403,17 @@ export default function PlaylistSongRow({
 					{canReorder ? (
 						<GestureDetector gesture={dragGesture}>
 							<Pressable
+								onPress={handleMovePress}
 								style={styles.dragHandle}
 								accessibilityRole="button"
 								accessibilityLabel={`Mover ${song.title}`}
-								hitSlop={6}
+								accessibilityHint="Abre el campo para elegir la posición. También podés usar las acciones Subir y Bajar."
+								accessibilityActions={[
+									{ name: "moveUp", label: "Subir" },
+									{ name: "moveDown", label: "Bajar" },
+								]}
+								onAccessibilityAction={handleMoveAction}
+								hitSlop={{ top: 8, bottom: 8, left: 12, right: 12 }}
 							>
 								<HamburgerMenuIcon size={16} color={colors.textMuted} />
 							</Pressable>

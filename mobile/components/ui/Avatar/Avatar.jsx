@@ -18,6 +18,7 @@ export function Avatar({
 	children,
 	onPress,
 	accessibilityLabel,
+	hitSlop,
 }) {
 	const containerStyle = [
 		AVATAR_STYLES.container,
@@ -34,6 +35,7 @@ export function Avatar({
 			onPress={onPress}
 			accessibilityRole="button"
 			accessibilityLabel={accessibilityLabel}
+			hitSlop={hitSlop}
 			style={({ pressed }) => [
 				containerStyle,
 				pressed && AVATAR_STYLES.pressed,

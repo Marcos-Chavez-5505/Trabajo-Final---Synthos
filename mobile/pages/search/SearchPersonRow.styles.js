@@ -14,11 +14,11 @@ export const SEARCH_PERSON_ROW_STYLES = StyleSheet.create({
 		paddingVertical: 2,
 	},
 	badgeText: {
-		...text.tiny,
+		...text.medium,
 		color: colors.textPrimary,
 	},
 	error: {
-		...text.tiny,
+		...text.medium,
 		color: colors.textMuted,
 		textAlign: "right",
 	},

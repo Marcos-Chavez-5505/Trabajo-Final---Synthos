@@ -75,6 +75,7 @@ function RegisterScreen() {
                                         <View style={REGISTER_STYLES.field}>
                                                 <Text style={REGISTER_STYLES.labelText}>Nombre de usuario</Text>
                                                 <TextInput
+                                                        accessibilityLabel="Nombre de usuario"
                                                         style={REGISTER_STYLES.input}
                                                         placeholder="Tu nombre"
                                                         placeholderTextColor={REGISTER_STYLES.placeholderTextColor}
@@ -87,6 +88,7 @@ function RegisterScreen() {
                                         <View style={REGISTER_STYLES.field}>
                                                 <Text style={REGISTER_STYLES.labelText}>Email</Text>
                                                 <TextInput
+                                                        accessibilityLabel="Email"
                                                         style={REGISTER_STYLES.input}
                                                         placeholder="correo@ejemplo.com"
                                                         placeholderTextColor={REGISTER_STYLES.placeholderTextColor}
@@ -101,6 +103,7 @@ function RegisterScreen() {
                                         <View style={REGISTER_STYLES.field}>
                                                 <Text style={REGISTER_STYLES.labelText}>Contraseña</Text>
                                                 <TextInput
+                                                        accessibilityLabel="Contraseña"
                                                         style={REGISTER_STYLES.input}
                                                         placeholder="••••••••"
                                                         placeholderTextColor={REGISTER_STYLES.placeholderTextColor}
@@ -114,6 +117,7 @@ function RegisterScreen() {
                                         <View style={REGISTER_STYLES.field}>
                                                 <Text style={REGISTER_STYLES.labelText}>Confirmar contraseña</Text>
                                                 <TextInput
+                                                        accessibilityLabel="Confirmar contraseña"
                                                         style={REGISTER_STYLES.input}
                                                         placeholder="••••••••"
                                                         placeholderTextColor={REGISTER_STYLES.placeholderTextColor}
@@ -125,7 +129,11 @@ function RegisterScreen() {
                                         </View>
 
                                         {error ? (
-                                                <View style={REGISTER_STYLES.errorContainer}>
+                                                <View
+                                                        style={REGISTER_STYLES.errorContainer}
+                                                        accessibilityRole="alert"
+                                                        accessibilityLiveRegion="assertive"
+                                                >
                                                         <Text style={REGISTER_STYLES.errorText}>{error}</Text>
                                                 </View>
                                         ) : null}
@@ -137,6 +145,8 @@ function RegisterScreen() {
                                                 ]}
                                                 onPress={onSubmit}
                                                 disabled={submitting}
+                                                accessibilityRole="button"
+                                                accessibilityState={{ disabled: submitting, busy: submitting }}
                                         >
                                                 <Text style={REGISTER_STYLES.buttonText}>
                                                         {submitting ? "Creando cuenta…" : "Crear cuenta"}
@@ -146,7 +156,7 @@ function RegisterScreen() {
 
                                 <View style={REGISTER_STYLES.linkContainer}>
                                         <Text style={REGISTER_STYLES.linkText}>¿Ya tenés cuenta?</Text>
-                                        <Pressable onPress={() => navigation.navigate("Login")}>
+                                        <Pressable accessibilityRole="link" onPress={() => navigation.navigate("Login")}>
                                                 <Text style={REGISTER_STYLES.linkAction}>Iniciá sesión</Text>
                                         </Pressable>
                                 </View>

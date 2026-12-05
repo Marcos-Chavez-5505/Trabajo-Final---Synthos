@@ -13,7 +13,6 @@ export const PLAYLIST_INVITATIONS_STYLES = StyleSheet.create({
 		flex: 1,
 	},
 	list: {
-		paddingTop: spacing.lg,
 		paddingBottom: spacing.xxl,
 		gap: spacing.md,
 	},

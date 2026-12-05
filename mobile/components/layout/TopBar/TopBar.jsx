@@ -26,6 +26,7 @@ export default function TopBar({ style }) {
 					size={40}
 					onPress={() => navigation.navigate("Profile")}
 					accessibilityLabel="Ir a mi perfil"
+					hitSlop={4}
 				>
 					<AvatarImage uri={user?.avatarUrl} name={user?.username} />
 					<AvatarFallback name={user?.username} />
@@ -37,6 +38,8 @@ export default function TopBar({ style }) {
 				<Pressable
 					onPress={() => navigation.navigate("Notifications")}
 					style={styles.actionButton}
+					hitSlop={4}
+					accessibilityRole="button"
 					accessibilityLabel={
 						unreadCount > 0
 							? `Notificaciones, ${unreadCount} sin leer`
@@ -55,6 +58,9 @@ export default function TopBar({ style }) {
 				<Pressable
 					onPress={() => navigation.navigate("Mood")}
 					style={styles.actionButton}
+					hitSlop={4}
+					accessibilityRole="button"
+					accessibilityLabel="Recomendaciones por estado de ánimo"
 				>
 					<CameraAIIcon size={22} color={colors.textPrimary} />
 				</Pressable>

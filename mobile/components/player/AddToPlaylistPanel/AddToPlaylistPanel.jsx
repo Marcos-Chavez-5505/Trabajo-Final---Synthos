@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useState } from "react";
-import { Modal, Pressable, ScrollView, Text, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Pressable, Text, View } from "react-native";
 import {
 	addSongToPlaylist,
 	removeSongFromPlaylist,
 	useAuth,
 	useSongPlaylists,
 } from "@synthos/shared";
-import { colors, spacing } from "../../../theme";
-import { AddToPlaylistIcon, PlaylistIcon } from "../../icons";
+import { colors } from "../../../theme";
+import { AddToPlaylistIcon, CheckIcon, PlaylistIcon } from "../../icons";
+import MenuSheet from "../../ui/MenuSheet";
 import { ADD_TO_PLAYLIST_STYLES as styles } from "./AddToPlaylistPanel.styles";
 import { showActionError } from "../../../lib/toastMessages";
 
@@ -35,7 +35,6 @@ function AddToPlaylistPanelContent({ songId, retry }) {
 		useSongPlaylists(songId);
 	const [open, setOpen] = useState(false);
 	const [pendingId, setPendingId] = useState(null);
-	const insets = useSafeAreaInsets();
 
 	useEffect(() => {
 		if (error) showActionError(error, "playlists:load", { retry });
@@ -85,64 +84,50 @@ function AddToPlaylistPanelContent({ songId, retry }) {
 				<AddToPlaylistIcon size={20} color={colors.lighter} />
 			</Pressable>
 
-			<Modal
-				visible={open}
-				transparent
-				animationType="slide"
-				statusBarTranslucent
-				onRequestClose={close}
+			<MenuSheet
+				open={open}
+				onClose={close}
+				title="Agregar a playlist"
+				scrollable
 			>
-				<View style={styles.overlay}>
-					<Pressable
-						style={styles.backdrop}
-						onPress={close}
-						accessibilityRole="button"
-						accessibilityLabel="Cerrar"
-					/>
+				{loading ? (
+					<Text style={styles.message}>Cargando…</Text>
+				) : playlists.length === 0 ? (
+					<Text style={styles.message}>Todavía no tenés playlists.</Text>
+				) : (
+					<View style={styles.list}>
+						{playlists.map((playlist) => {
+							const already = contains(playlist);
+							const pending = pendingId === playlist.id;
 
-					<View style={[styles.sheet, { paddingBottom: insets.bottom + spacing.lg }]}>
-						<Text style={styles.title}>Agregar a playlist</Text>
+							return (
+								<Pressable
+									key={playlist.id}
+									onPress={() => handleToggle(playlist)}
+									disabled={pending}
+									style={({ pressed }) => [
+										styles.row,
+										already && styles.rowActive,
+										pressed && styles.rowPressed,
+										pending && styles.rowDisabled,
+									]}
+									accessibilityRole="checkbox"
+									accessibilityLabel={playlist.name}
+									accessibilityState={{ checked: already, disabled: pending }}
+								>
+									<PlaylistIcon size={18} color={colors.textPrimary} />
 
-						{loading ? (
-							<Text style={styles.message}>Cargando…</Text>
-						) : playlists.length === 0 ? (
-							<Text style={styles.message}>Todavía no tenés playlists.</Text>
-						) : (
-							<ScrollView style={styles.list} showsVerticalScrollIndicator={false}>
-								{playlists.map((playlist) => {
-									const already = contains(playlist);
-									const pending = pendingId === playlist.id;
+									<Text style={styles.name} numberOfLines={1}>
+										{playlist.name}
+									</Text>
 
-									return (
-										<Pressable
-											key={playlist.id}
-											onPress={() => handleToggle(playlist)}
-											disabled={pending}
-											style={({ pressed }) => [
-												styles.row,
-												already && styles.rowActive,
-												pressed && styles.rowPressed,
-												pending && styles.rowDisabled,
-											]}
-											accessibilityRole="checkbox"
-											accessibilityLabel={playlist.name}
-											accessibilityState={{ checked: already, disabled: pending }}
-										>
-											<PlaylistIcon size={18} color={colors.textPrimary} />
-
-											<Text style={styles.name} numberOfLines={1}>
-												{playlist.name}
-											</Text>
-
-											{already ? <Text style={styles.check}>✓</Text> : null}
-										</Pressable>
-									);
-								})}
-							</ScrollView>
-						)}
+									{already ? <CheckIcon size={18} color={colors.fucsia} /> : null}
+								</Pressable>
+							);
+						})}
 					</View>
-				</View>
-			</Modal>
+				)}
+			</MenuSheet>
 		</>
 	);
 }

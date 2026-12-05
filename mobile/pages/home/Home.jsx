@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from "react";
 import { ScrollView, Text, View } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import {
-        useAuth,
         useHomeSongs,
         useLatestAlbums,
         useNewArtists,
@@ -22,7 +21,6 @@ export default function HomeScreen() {
 }
 
 function HomeScreenContent({ onRetry }) {
-        const { user } = useAuth();
         const { songs, error: songsError, playSongs, addToQueue } = useHomeSongs();
         const { artists, error: artistsError } = useNewArtists();
         const { albums, error: albumsError } = useLatestAlbums();
@@ -43,8 +41,6 @@ function HomeScreenContent({ onRetry }) {
                 <View style={HOME_STYLES.container}>
                         <ScrollView showsVerticalScrollIndicator={false}>
                                 <TopBar />
-
-                                <Text style={HOME_STYLES.greeting}>Hola, {user?.username}</Text>
 
                                 {songsError ? (
                                         <SectionRetry title="Novedades" onRetry={onRetry} />
@@ -77,9 +73,9 @@ function HomeScreenContent({ onRetry }) {
                                 ) : null}
 
                                 {albumsError ? (
-                                        <SectionRetry title="Nuevos lanzamientos" onRetry={onRetry} />
+                                        <SectionRetry title="Nuevos álbumes" onRetry={onRetry} />
                                 ) : albums.length > 0 ? (
-                                        <HomeSection title="Nuevos lanzamientos">
+                                        <HomeSection title="Nuevos álbumes">
                                                 {albums.map((album) => (
                                                         <AlbumCard key={album.id} album={album} />
                                                 ))}
@@ -95,7 +91,9 @@ function HomeScreenContent({ onRetry }) {
 function HomeSection({ title, children }) {
         return (
                 <View>
-                        <Text style={HOME_STYLES.sectionTitle}>{title}</Text>
+                        <Text style={HOME_STYLES.sectionTitle} accessibilityRole="header">
+                                {title}
+                        </Text>
                         <ScrollView
                                 horizontal
                                 showsHorizontalScrollIndicator={false}
@@ -111,9 +109,16 @@ function HomeSection({ title, children }) {
 function SectionRetry({ title, onRetry }) {
         return (
                 <View>
-                        <Text style={HOME_STYLES.sectionTitle}>{title}</Text>
+                        <Text style={HOME_STYLES.sectionTitle} accessibilityRole="header">
+                                {title}
+                        </Text>
                         <Text style={HOME_STYLES.errorText}>No hay contenido por ahora.</Text>
-                        <Text onPress={onRetry} style={HOME_STYLES.retryText}>
+                        <Text
+                                onPress={onRetry}
+                                style={HOME_STYLES.retryText}
+                                accessibilityRole="button"
+                                accessibilityLabel={`Reintentar ${title}`}
+                        >
                                 Reintentar
                         </Text>
                 </View>

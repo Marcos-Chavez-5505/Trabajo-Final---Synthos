@@ -8,7 +8,6 @@ import {
 	View,
 } from "react-native";
 import { useArtists } from "@synthos/shared";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
 	SearchIcon,
 	MicrophoneIcon,
@@ -32,8 +31,8 @@ export default function ArtistsPage() {
 
 function ArtistsPageContent({ onRetry }) {
 	const [query, setQuery] = useState("");
+	const [text, setText] = useState("");
 	const [page, setPage] = useState(1);
-	const insets = useSafeAreaInsets();
 
 	const { isCurrent, error, results } = useArtists(query, page);
 
@@ -50,6 +49,15 @@ function ArtistsPageContent({ onRetry }) {
 	const handleQueryChange = (value) => {
 		setQuery(value);
 		setPage(1);
+	};
+
+	const canSearch = text.trim() !== "";
+
+	const submit = () => handleQueryChange(text.trim());
+
+	const clear = () => {
+		setText("");
+		handleQueryChange("");
 	};
 
 	const goToPage = (next) => {
@@ -69,7 +77,7 @@ function ArtistsPageContent({ onRetry }) {
 	const keyExtractor = useCallback((item) => String(item.id), []);
 
 	return (
-		<View style={[styles.container, { paddingTop: insets.top }]}>
+		<View style={styles.container}>
 			<TopBar style={styles.topBar} />
 
 			<ScreenHeader
@@ -77,22 +85,41 @@ function ArtistsPageContent({ onRetry }) {
 				subtitle="El catálogo completo. Abrí un artista para ver sus álbumes."
 			>
 				<View style={styles.searchPill}>
-					<SearchIcon size={16} color={colors.textMuted} />
+					<Pressable
+						onPress={submit}
+						disabled={!canSearch}
+						accessibilityRole="button"
+						accessibilityLabel="Buscar"
+						accessibilityState={{ disabled: !canSearch }}
+						hitSlop={{ top: 4, bottom: 4 }}
+						style={({ pressed }) => [
+							styles.searchButton,
+							canSearch && styles.searchButtonActive,
+							pressed && styles.searchButtonPressed,
+						]}
+					>
+						<SearchIcon size={22} color={colors.textPrimary} />
+					</Pressable>
 					<TextInput
-						value={query}
-						onChangeText={handleQueryChange}
+						value={text}
+						onChangeText={setText}
+						onSubmitEditing={submit}
 						placeholder="Buscar artistas"
 						placeholderTextColor={styles.placeholderColor.color}
 						style={styles.searchInput}
 						autoCorrect={false}
 						autoCapitalize="none"
 						returnKeyType="search"
-						clearButtonMode="while-editing"
 						accessibilityLabel="Buscar artistas"
 					/>
-					{query ? (
-						<Pressable onPress={() => handleQueryChange("")}>
-							<CloseIcon size={16} color={colors.textMuted} />
+					{text || query ? (
+						<Pressable
+							onPress={clear}
+							hitSlop={13}
+							accessibilityRole="button"
+							accessibilityLabel="Borrar búsqueda"
+						>
+							<CloseIcon size={22} color={colors.textMuted} />
 						</Pressable>
 					) : null}
 				</View>

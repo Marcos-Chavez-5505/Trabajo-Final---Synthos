@@ -12,6 +12,7 @@ import {
 } from "react-native-safe-area-context";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import * as Haptics from "expo-haptics";
+import * as SystemUI from "expo-system-ui";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import { PortalHost } from "@rn-primitives/portal";
 import {
@@ -39,6 +40,7 @@ import MoodScreen from "./pages/mood/Mood";
 import { colors } from "./theme";
 
 initApi();
+SystemUI.setBackgroundColorAsync(colors.surface).catch(() => {});
 
 const Stack = createNativeStackNavigator();
 

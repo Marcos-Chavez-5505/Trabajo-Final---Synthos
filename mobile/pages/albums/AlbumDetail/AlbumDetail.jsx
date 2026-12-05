@@ -6,25 +6,39 @@ import {
 	FlatList,
 	Image,
 	Pressable,
+	StyleSheet,
 	Text,
 	View,
 } from "react-native";
+import { LinearGradient } from "expo-linear-gradient";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ALBUM_DETAIL_STYLES as styles } from "./AlbumDetail.styles";
-import { colors } from "../../../theme";
+import { colors, withAlpha } from "../../../theme";
 import {
 	ArrowLeftIcon,
 	MusicNoteIcon,
 	PlayIcon,
 } from "../../../components/icons";
+import {
+	Avatar,
+	AvatarFallback,
+	AvatarImage,
+} from "../../../components/ui/Avatar/Avatar";
 import { EmptyState } from "../../../components/ui/EmptyState/EmptyState";
+import MiniMediaCard from "../../../components/cards/MiniMediaCard/MiniMediaCard";
+import ScalePressable from "../../../components/ui/ScalePressable/ScalePressable";
+import QueueActionButton from "../../../components/ui/QueueActionButton/QueueActionButton";
+import PlaylistCover from "../../../components/playlists/PlaylistCover/PlaylistCover";
 import { showActionError } from "../../../lib/toastMessages";
+
+const TYPE_LABELS = { single: "Sencillo", ep: "EP", album: "Álbum" };
+const COVER_SIZE = 200;
 
 export default function AlbumDetailPage() {
 	const route = useRoute();
 	const navigation = useNavigation();
 	const insets = useSafeAreaInsets();
-	const { playSongs } = usePlayer();
+	const { playSongs, addToQueue, roomMode } = usePlayer();
 	const { id } = route.params ?? {};
 	const { album, songs, error, loading, resolving, retry } = useAlbumDetail(id);
 
@@ -98,8 +112,34 @@ export default function AlbumDetailPage() {
 		});
 	};
 
+	const kicker = `${TYPE_LABELS[album.type] ?? "Álbum"}${
+		album.releaseYear ? ` · ${album.releaseYear}` : ""
+	}`;
+	const artistName = album.artistName ?? "Artista desconocido";
+	const openArtist = album.artistId
+		? () => navigation.navigate("ArtistDetail", { id: album.artistId })
+		: undefined;
+
 	const header = (
 		<View>
+			{album.coverUrl ? (
+				<View pointerEvents="none" style={styles.headerGlow}>
+					<Image
+						source={{ uri: album.coverUrl }}
+						style={StyleSheet.absoluteFill}
+						blurRadius={50}
+						opacity={0.24}
+						resizeMode="cover"
+					/>
+					<LinearGradient
+						colors={[withAlpha(colors.background, 0), colors.background]}
+						start={{ x: 0.5, y: 0 }}
+						end={{ x: 0.5, y: 1 }}
+						style={StyleSheet.absoluteFill}
+					/>
+				</View>
+			) : null}
+
 			<View style={styles.topBar}>
 				<Pressable
 					onPress={() => navigation.goBack()}
@@ -116,10 +156,10 @@ export default function AlbumDetailPage() {
 
 			<View style={styles.coverWrapper}>
 				{album.coverUrl ? (
-					<Image
-						source={{ uri: album.coverUrl }}
-						style={styles.cover}
-						resizeMode="cover"
+					<PlaylistCover
+						uri={album.coverUrl}
+						size={COVER_SIZE}
+						label={`Carátula de ${album.name}`}
 					/>
 				) : (
 					<View style={styles.coverFallback}>
@@ -128,50 +168,56 @@ export default function AlbumDetailPage() {
 				)}
 			</View>
 
-			<Text style={styles.kicker}>Álbum</Text>
+			<Text style={styles.kicker}>{kicker}</Text>
 			<Text style={styles.name} numberOfLines={3}>
 				{album.name}
 			</Text>
 
-			{album.artistName ? (
-				<Pressable
-					onPress={() =>
-						album.artistId
-							? navigation.navigate("ArtistDetail", {
-									id: album.artistId,
-								})
-							: null
-					}
-					disabled={!album.artistId}
-					style={({ pressed }) => [
-						styles.artistRow,
-						pressed && album.artistId && styles.pressed,
-					]}
-					accessibilityRole="button"
-				>
-					<Text style={styles.artistName}>{album.artistName}</Text>
-				</Pressable>
-			) : null}
-
-			<Text style={styles.meta}>
-				{album.releaseYear ? `${album.releaseYear} · ` : ""}
-				{songsLabel}
-			</Text>
-
 			<Pressable
-				onPress={handlePlay}
-				disabled={songs.length === 0}
+				onPress={openArtist}
+				disabled={!openArtist}
 				style={({ pressed }) => [
-					styles.playButton,
-					songs.length === 0 && styles.disabled,
-					pressed && styles.pressed,
+					styles.artistRow,
+					pressed && openArtist && styles.pressed,
 				]}
-				accessibilityRole="button"
-				accessibilityLabel={`Reproducir ${album.name}`}
+				accessibilityRole={openArtist ? "button" : "text"}
+				accessibilityLabel={openArtist ? `Ver artista ${artistName}` : artistName}
 			>
-				<PlayIcon size={22} color={colors.lighter} />
-				<Text style={styles.playButtonText}>Reproducir</Text>
+				<Avatar size={32}>
+					<AvatarImage uri={album.artistPictureUrl} name={artistName} />
+					<AvatarFallback name={artistName} />
+				</Avatar>
+				<Text
+					style={[styles.artistName, openArtist && styles.artistNameLink]}
+					numberOfLines={1}
+				>
+					{artistName}
+				</Text>
 			</Pressable>
+
+			<View style={styles.actionsRow}>
+				<Text style={styles.meta}>{songsLabel}</Text>
+
+				<View style={styles.actionButtons}>
+					<QueueActionButton
+						onAdd={() => addToQueue(songs)}
+						label={`Añadir ${album.name} a la cola`}
+						disabled={songs.length === 0 || roomMode}
+						size={22}
+						buttonSize={48}
+						style={styles.queueButton}
+					/>
+					<ScalePressable
+						onPress={handlePlay}
+						disabled={songs.length === 0}
+						style={[styles.playButton, songs.length === 0 && styles.disabled]}
+						accessibilityRole="button"
+						accessibilityLabel={`Reproducir ${album.name}`}
+					>
+						<PlayIcon size={22} color={colors.lighter} />
+					</ScalePressable>
+				</View>
+			</View>
 		</View>
 	);
 
@@ -210,57 +256,30 @@ export default function AlbumDetailPage() {
 				data={songs}
 				keyExtractor={(item) => String(item.id)}
 				ListHeaderComponent={header}
+				numColumns={2}
+				columnWrapperStyle={styles.songsRow}
 				contentContainerStyle={[
 					styles.content,
 					{ paddingBottom: insets.bottom + 32 },
 				]}
 				showsVerticalScrollIndicator={false}
 				renderItem={({ item, index }) => (
-					<Pressable
-						onPress={() =>
+					<MiniMediaCard
+						title={item.title}
+						artist={item.artist ?? album.artistName ?? "Artista desconocido"}
+						label={item.genre}
+						coverUrl={item.coverUrl}
+						onPlay={() =>
 							playSongs(songs, index, {
 								type: "album",
 								id: album.id,
 								label: album.name,
 							})
 						}
-						style={({ pressed }) => [
-							styles.trackRow,
-							pressed && styles.pressed,
-						]}
-						accessibilityRole="button"
-					>
-						<Text style={styles.trackNumber}>
-							{String(index + 1).padStart(2, "0")}
-						</Text>
-
-						<View style={styles.trackText}>
-							<Text style={styles.trackTitle} numberOfLines={1}>
-								{item.title}
-							</Text>
-							{item.artistName && item.artistName !== album.artistName ? (
-								<Text style={styles.trackArtist} numberOfLines={1}>
-									{item.artistName}
-								</Text>
-							) : null}
-						</View>
-
-						{item.duration ? (
-							<Text style={styles.trackDuration}>
-								{formatDuration(item.duration)}
-							</Text>
-						) : null}
-					</Pressable>
+						onAddToQueue={() => addToQueue(item)}
+					/>
 				)}
 			/>
 		</View>
 	);
-}
-
-function formatDuration(seconds) {
-	if (!Number.isFinite(seconds)) return "";
-	const total = Math.round(seconds);
-	const m = Math.floor(total / 60);
-	const s = total % 60;
-	return `${m}:${String(s).padStart(2, "0")}`;
 }
