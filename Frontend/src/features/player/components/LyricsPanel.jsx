@@ -28,7 +28,9 @@ function SyncedLines({ lines, onSeekLine }) {
       >
         {lines.map((line, index) => {
           const isActive = index === activeIndex
-          const tone = isActive ? 'text-(--ds-lighter)' : 'text-(--ds-light-muted)'
+          const tone = isActive
+            ? 'text-(--ds-pink)'
+            : 'text-(--ds-light-muted) hover:text-(--ds-lighter)'
 
           return (
             <li
@@ -42,7 +44,7 @@ function SyncedLines({ lines, onSeekLine }) {
                 <button
                   type="button"
                   onClick={() => onSeekLine(line.timeMs / 1000)}
-                  className={`Header3 w-full cursor-pointer border-0 bg-transparent p-0 text-center hover:text-(--ds-lighter) focus-visible:outline-2 focus-visible:outline-offset-2 ${tone}`}
+                  className={`Header3 w-full cursor-pointer border-0 bg-transparent p-0 text-center focus-visible:outline-2 focus-visible:outline-offset-2 ${tone}`}
                 >
                   {line.text}
                 </button>

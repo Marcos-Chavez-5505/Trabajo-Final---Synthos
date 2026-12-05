@@ -26,16 +26,15 @@ import {
   useSidebarLabelMotion,
 } from '@/components/ui/sidebar.tsx'
 
-const NAV_ITEMS = [
-  { label: 'Home', to: '/home', src: houseIcon },
+const NAV_ITEMS = [{ label: 'Home', to: '/home', src: houseIcon }]
+
+const EXPLORAR_ITEMS = [
+  { label: 'Álbumes', to: '/albums', src: albumIcon },
+  { label: 'Artistas', to: '/artistas', src: microphoneIcon },
   { label: 'Salas', to: '/salas', src: roomIcon },
 ]
 
-const COLECCION_ITEMS = [
-  { label: 'Playlists', to: '/playlists', src: listMusicIcon },
-  { label: 'Álbumes', to: '/albums', src: albumIcon },
-  { label: 'Artistas', to: '/artistas', src: microphoneIcon },
-]
+const BIBLIOTECA_ITEMS = [{ label: 'Playlists', to: '/playlists', src: listMusicIcon }]
 
 function isActivePath(pathname, to) {
   if (to === '/') return pathname === '/'
@@ -115,9 +114,9 @@ export default function Sidebar() {
           </SidebarGroup>
 
           <SidebarGroup>
-            <SidebarGroupLabel>Mi Colección</SidebarGroupLabel>
+            <SidebarGroupLabel>Explorar</SidebarGroupLabel>
             <SidebarMenu>
-              {COLECCION_ITEMS.map((item) => (
+              {EXPLORAR_ITEMS.map((item) => (
                 <MenuItem
                   key={item.to}
                   item={item}
@@ -127,11 +126,24 @@ export default function Sidebar() {
             </SidebarMenu>
           </SidebarGroup>
 
-          <MyRooms />
+          <SidebarGroup>
+            <SidebarGroupLabel>Tu biblioteca</SidebarGroupLabel>
+            <SidebarMenu>
+              {BIBLIOTECA_ITEMS.map((item) => (
+                <MenuItem
+                  key={item.to}
+                  item={item}
+                  isActive={isActivePath(location.pathname, item.to)}
+                />
+              ))}
+            </SidebarMenu>
+          </SidebarGroup>
 
           <MisPlaylists />
 
           <CollabPlaylists />
+
+          <MyRooms />
         </nav>
       </SidebarContent>
 

@@ -15,7 +15,7 @@ import {
 } from '@/components/ui/pagination'
 
 /**
- * `/albums`: el catálogo de discos de la sección "Mi Colección" del Sidebar.
+ * `/albums`: el catálogo de discos de la sección "Explorar" del Sidebar.
  *
  * Acá solo se lista: la búsqueda de discos vive en la pestaña `?tipo=albumes` de
  * `/buscar`, junto a la de canciones y personas, así que esta pantalla no tiene

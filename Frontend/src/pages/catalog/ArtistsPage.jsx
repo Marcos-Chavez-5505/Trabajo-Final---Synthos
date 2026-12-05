@@ -15,7 +15,7 @@ import {
 } from '@/components/ui/pagination'
 
 /**
- * `/artistas`: catálogo de artistas de la sección "Mi Colección".
+ * `/artistas`: catálogo de artistas de la sección "Explorar".
  *
  * Lista paginada y ordenada por nombre, con búsqueda opcional por nombre. La
  * query y la página viven en la URL (`?q=&page=`) para que el resultado sea
