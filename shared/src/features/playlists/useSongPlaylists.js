@@ -12,7 +12,7 @@ import { listPlaylists, subscribeToPlaylists } from '../../services/playlistsSer
  *
  * @param {string|number} songId
  * @returns {{playlists: object[], loading: boolean, error: string|null,
- *   contains: (playlist: object) => boolean, inAnyPlaylist: boolean}}
+ *   contains: (playlist: object) => boolean, inAnyPlaylist: boolean, retry: () => void}}
  */
 export default function useSongPlaylists(songId) {
   const { user } = useAuth()
@@ -64,5 +64,6 @@ export default function useSongPlaylists(songId) {
     error: isCurrent ? response.error : null,
     contains,
     inAnyPlaylist,
+    retry: () => setVersion((prev) => prev + 1),
   }
 }

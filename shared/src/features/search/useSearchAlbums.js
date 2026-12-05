@@ -17,7 +17,8 @@ const PAGE_SIZE = 4;
 
 export default function useSearchAlbums(query, page) {
 	const debouncedQuery = useDebounce(query, 300);
-	const requestKey = `${debouncedQuery}::${page}`;
+	const [attempt, setAttempt] = useState(0);
+	const requestKey = `${debouncedQuery}::${page}::${attempt}`;
 	const [response, setResponse] = useState({
 		key: null,
 		data: null,
@@ -49,5 +50,7 @@ export default function useSearchAlbums(query, page) {
 	const error = isCurrent ? response.error : null;
 	const results = isCurrent ? (response.data ?? EMPTY_RESULTS) : EMPTY_RESULTS;
 
-	return { debouncedQuery, isCurrent, isLoading, error, results };
+	const retry = () => setAttempt((current) => current + 1);
+
+	return { debouncedQuery, isCurrent, isLoading, error, results, retry };
 }

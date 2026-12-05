@@ -31,6 +31,7 @@ export default function useRegister() {
     confirmPassword: '',
   })
   const [error, setError] = useState('')
+  const [errorFields, setErrorFields] = useState([])
   const [submitting, setSubmitting] = useState(false)
 
   const handleChange = (e) => {
@@ -41,14 +42,17 @@ export default function useRegister() {
   const handleSubmit = async (e) => {
     e.preventDefault()
     setError('')
+    setErrorFields([])
 
     if (!formData.username || !formData.email || !formData.password) {
       setError('Completá todos los campos.')
+      setErrorFields(['username', 'email', 'password'].filter((name) => !formData[name]))
       return { success: false }
     }
 
     if (formData.password !== formData.confirmPassword) {
       setError('Las contraseñas no coinciden.')
+      setErrorFields(['confirmPassword'])
       return { success: false }
     }
 
@@ -56,6 +60,7 @@ export default function useRegister() {
 
     if (passwordError) {
       setError(passwordError)
+      setErrorFields(['password'])
       return { success: false }
     }
 
@@ -77,5 +82,5 @@ export default function useRegister() {
     return result
   }
 
-  return { formData, error, submitting, handleChange, handleSubmit }
+  return { formData, error, errorFields, submitting, handleChange, handleSubmit }
 }

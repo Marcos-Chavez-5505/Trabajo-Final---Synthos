@@ -5,6 +5,8 @@ import { get, post, del, patch, postForm, ApiError } from './api.js'
 // `pageSize` de la query.
 export const SEARCH_PAGE_SIZE = 4
 
+export const FOLLOW_LIST_PAGE_SIZE = 10
+
 /**
  * Normaliza un usuario del backend al shape que usa el frontend.
  *
@@ -213,25 +215,49 @@ export async function followStatus(viewerId, personId, { signal } = {}) {
  * A quién sigue una persona.
  *
  * @param {string} userId
- * @returns {Promise<object[]>} Usuarios sin contraseña. El service no ordena: el
- *   endpoint trae su propio criterio (más reciente primero).
+ * @param {number} [page]
+ * @param {number} [pageSize]
+ * @returns {Promise<{items: object[], total: number, page: number, pageSize: number, totalPages: number}>}
+ *   Usuarios sin contraseña. El service no ordena: el endpoint trae su propio
+ *   criterio (más reciente primero).
  */
-export async function listFollowing(userId) {
-  const data = await get(`/users/${userId}/following`)
+export async function listFollowing(userId, page = 1, pageSize = FOLLOW_LIST_PAGE_SIZE) {
+  const data = await get(`/users/${userId}/following`, { params: { page, pageSize } })
 
-  return (data.following ?? []).map(toUser)
+  return toFollowListPage(data, pageSize)
+}
+
+function toFollowListUser(raw) {
+  return {
+    ...toUser(raw),
+    isFollowing: Boolean(raw.isFollowing),
+    followsMe: Boolean(raw.followsMe),
+  }
+}
+
+function toFollowListPage(data, pageSize) {
+  return {
+    items: (data.items ?? []).map(toFollowListUser),
+    total: data.total ?? 0,
+    page: data.page ?? 1,
+    pageSize: data.pageSize ?? pageSize,
+    totalPages: data.totalPages ?? 1,
+  }
 }
 
 /**
  * Quién sigue a una persona.
  *
  * @param {string} userId
- * @returns {Promise<object[]>} Usuarios sin contraseña.
+ * @param {number} [page]
+ * @param {number} [pageSize]
+ * @returns {Promise<{items: object[], total: number, page: number, pageSize: number, totalPages: number}>}
+ *   Usuarios sin contraseña.
  */
-export async function listFollowers(userId) {
-  const data = await get(`/users/${userId}/followers`)
+export async function listFollowers(userId, page = 1, pageSize = FOLLOW_LIST_PAGE_SIZE) {
+  const data = await get(`/users/${userId}/followers`, { params: { page, pageSize } })
 
-  return (data.followers ?? []).map(toUser)
+  return toFollowListPage(data, pageSize)
 }
 
 /**

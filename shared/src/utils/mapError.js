@@ -5,9 +5,21 @@
  * estable (ver `utils/errors.js` en el backend) y `message` es el texto en
  * español de ese momento. Se mapea **por `code`** y el `message` queda como
  * último recurso: si el backend cambia la redacción, la pantalla no se rompe.
- * Un `code` desconocido cae en el mensaje del servidor, que siempre es más
- * útil que un texto genérico.
+ * Un `code` desconocido cae en el mensaje del servidor solo si es legible:
+ * los textos técnicos y los fallos de red se reemplazan por uno genérico.
  */
+
+import { TOAST_COPY } from "../toast/catalog.js";
+
+const NETWORK_ERROR =
+	/failed to fetch|network ?error|network request failed|load failed|timeout|timed out/i;
+
+const TECHNICAL_ERROR =
+	/prisma|sql|stack|undefined|\bnull\b|boolean|TypeError|Cannot read|is not a function|at .+\(.+:\d+:\d+\)|^Error \d{3}\.?$/i;
+
+function readableMessage(message) {
+	return message && !TECHNICAL_ERROR.test(message) ? message : null;
+}
 
 const BY_CODE = {
 	// Sesión y registro
@@ -116,6 +128,9 @@ const BY_STATUS = {
 	401: "Necesitás iniciar sesión.",
 	403: "No tenés permiso para hacer eso.",
 	404: "No encontramos lo que buscabas.",
+	409: "Eso choca con el estado actual. Recargá e intentá de nuevo.",
+	422: "Revisá los datos enviados.",
+	429: "Hiciste demasiados intentos. Esperá un momento y probá de nuevo.",
 	500: "El servidor tuvo un problema. Probá de nuevo en un momento.",
 	502: "El servidor no está disponible. Probá de nuevo en un momento.",
 	503: "El servidor no está disponible. Probá de nuevo en un momento.",
@@ -135,15 +150,21 @@ export function mapApiError(cause, fallback = "Algo salió mal. Probá de nuevo.
 		return BY_CODE[code];
 	}
 
-	// Los 400 sin `code` conocido (por ejemplo un error de Prisma reenviado)
-	// suelen traer el detalle en el mensaje, que es más útil que un genérico.
+	if (!cause?.status && NETWORK_ERROR.test(cause?.message ?? "")) {
+		return TOAST_COPY.networkError;
+	}
+
 	if (cause?.status === 400) {
-		return cause?.message || "Revisá los datos enviados.";
+		return readableMessage(cause?.message) ?? "Revisá los datos enviados.";
 	}
 
 	if (cause?.status && BY_STATUS[cause.status]) {
 		return BY_STATUS[cause.status];
 	}
 
-	return cause?.message || fallback;
+	if (cause?.status >= 500) {
+		return BY_STATUS[500];
+	}
+
+	return readableMessage(cause?.message) ?? fallback;
 }

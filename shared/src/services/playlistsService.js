@@ -23,7 +23,7 @@ const listeners = new Set()
 /**
  * Suscribe un callback a los cambios de playlists del usuario.
  *
- * @param {() => void} listener
+ * @param {(change?: { type: string, playlistId?: number|string, songId?: number|string, favorites?: boolean }) => void} listener
  * @returns {() => void} Función para desuscribirse.
  */
 export function subscribeToPlaylists(listener) {
@@ -32,8 +32,8 @@ export function subscribeToPlaylists(listener) {
   return () => listeners.delete(listener)
 }
 
-function notifyPlaylistsChanged() {
-  listeners.forEach((listener) => listener())
+function notifyPlaylistsChanged(change) {
+  listeners.forEach((listener) => listener(change))
 }
 
 export async function listPlaylists(ownerId) {
@@ -137,7 +137,7 @@ export async function addSongToPlaylist(ownerId, playlistId, songId) {
     if (!(error instanceof ApiError && error.status === 409)) throw error
   }
 
-  notifyPlaylistsChanged()
+  notifyPlaylistsChanged({ type: 'songAdded', playlistId })
 
   return getPlaylistById(ownerId, playlistId)
 }
@@ -165,7 +165,7 @@ export async function removeSongFromPlaylist(ownerId, playlistId, songId, { isFa
     if (!(error instanceof ApiError && error.status === 404)) throw error
   }
 
-  notifyPlaylistsChanged()
+  notifyPlaylistsChanged({ type: 'songRemoved', playlistId, songId })
 
   return getPlaylistById(ownerId, playlistId)
 }
@@ -364,7 +364,7 @@ async function addFavoriteSong(songId) {
     if (!(error instanceof ApiError && error.status === 409)) throw error
   }
 
-  notifyPlaylistsChanged()
+  notifyPlaylistsChanged({ type: 'songAdded', favorites: true })
 }
 
 async function removeFavoriteSong(songId) {
@@ -375,5 +375,5 @@ async function removeFavoriteSong(songId) {
     if (!(error instanceof ApiError && error.status === 404)) throw error
   }
 
-  notifyPlaylistsChanged()
+  notifyPlaylistsChanged({ type: 'songRemoved', favorites: true, songId })
 }

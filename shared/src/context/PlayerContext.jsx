@@ -54,6 +54,7 @@ export default function PlayerProvider({ children, motor: injectedMotor }) {
   const [expandedOrigin, setExpandedOrigin] = useState(null)
   const [playPulse, setPlayPulse] = useState(0)
   const [playBlocked, setPlayBlocked] = useState(false)
+  const [playRejections, setPlayRejections] = useState(0)
   const [isMuted, setIsMuted] = useState(false)
 
   const song = queue[index] ?? null
@@ -107,7 +108,10 @@ export default function PlayerProvider({ children, motor: injectedMotor }) {
     if (!motor || !song) return
 
     if (isPlaying) {
-      motor.play().catch(() => setIsPlaying(false))
+      motor.play().catch((error) => {
+        setIsPlaying(false)
+        if (error?.name === 'NotAllowedError') setPlayRejections((count) => count + 1)
+      })
     } else {
       motor.pause()
     }
@@ -247,13 +251,17 @@ export default function PlayerProvider({ children, motor: injectedMotor }) {
     setIsPlaying(autoplay)
   }, [])
 
-  const addToQueue = useCallback((songToQueue) => {
-    if (!songToQueue?.id || roomMode) return false
+  const addToQueue = useCallback((songOrSongs) => {
+    const toQueue = (Array.isArray(songOrSongs) ? songOrSongs : [songOrSongs])
+      .filter((item) => item?.id)
+      .map((item) => ({ ...item, queued: true }))
+
+    if (!toQueue.length || roomMode) return false
 
     if (!song) {
       // No había cola: la que se arma acá es "Tu cola". Con una canción ya
       // sonando, encolar no cambia el origen.
-      playSongs([{ ...songToQueue, queued: true }], 0, { type: 'queue' })
+      playSongs(toQueue, 0, { type: 'queue' })
       return true
     }
 
@@ -262,7 +270,7 @@ export default function PlayerProvider({ children, motor: injectedMotor }) {
       while (insertAt < current.length && current[insertAt].queued) insertAt += 1
 
       const nextQueue = current.slice()
-      nextQueue.splice(insertAt, 0, { ...songToQueue, queued: true })
+      nextQueue.splice(insertAt, 0, ...toQueue)
       return nextQueue
     })
 
@@ -460,6 +468,7 @@ export default function PlayerProvider({ children, motor: injectedMotor }) {
     roomMode,
     queueSource,
     playBlocked,
+    playRejections,
     isMuted,
     isIdle,
     isExpanded,
@@ -499,6 +508,7 @@ export default function PlayerProvider({ children, motor: injectedMotor }) {
     roomMode,
     queueSource,
     playBlocked,
+    playRejections,
     isMuted,
     isIdle,
     isExpanded,
