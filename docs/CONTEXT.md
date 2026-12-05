@@ -96,9 +96,9 @@ GET    /api/users/search?query=&page=&pageSize=  â†’ { items, total, page, 
 GET    /api/users/me                   â†’ authenticate
 PATCH  /api/users/me                   â†’ authenticate (username/biography/pictureUrl; pictureUrl solo URL http(s), una data URL da 400)
 POST   /api/users/me/picture           â†’ authenticate, multipart campo `picture` (JPG/PNG/WEBP, â‰¤2MB) â†’ usuario con la URL de ImageKit (400 archivo/tipo/tamaÃ±o, 500 si falla la subida)
-GET    /api/users/:id                  â†’ usuario + followers[] + following[] + followerCount + followingCount
-GET    /api/users/:id/followers        â†’ { followers: [user] }
-GET    /api/users/:id/following        â†’ { following: [user] }
+GET    /api/users/:id                  â†’ usuario + followerCount + followingCount
+GET    /api/users/:id/followers        â†’ optionalAuthenticate, ?page&pageSize â†’ { items: [user], total, page, pageSize, totalPages }
+GET    /api/users/:id/following        â†’ igual que /followers
 POST   /api/users/:id/follow           â†’ authenticate (idempotente, 200 aunque ya siga)
 DELETE /api/users/:id/follow           â†’ authenticate (404 si no seguÃ­as)
 GET    /api/users/:id/follow-status    â†’ authenticate â†’ { viewerFollows, targetFollows, isMutual } (el frontend no lo consume hoy)

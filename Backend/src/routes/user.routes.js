@@ -14,8 +14,8 @@ router.patch("/me", authenticate, userController.updateMe);
 router.post("/me/picture", authenticate, uploadAvatar, userController.uploadMyPicture);
 router.get("/:id", userController.getUserById);
 
-router.get("/:id/followers", followController.getFollowers);
-router.get("/:id/following", followController.getFollowing);
+router.get("/:id/followers", optionalAuthenticate, followController.getFollowers);
+router.get("/:id/following", optionalAuthenticate, followController.getFollowing);
 
 router.use(authenticate);
 

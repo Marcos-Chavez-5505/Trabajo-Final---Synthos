@@ -65,7 +65,7 @@ const ROOMS = [
 		playlistName: "Electro 404 (fuente)",
 		songs: [0, 1],
 		host: "electro_pura",
-		maxCapacity: 20,
+		maxCapacity: 10,
 		ratings: [5, 5, 5],
 	},
 	{
@@ -75,7 +75,7 @@ const ROOMS = [
 		playlistName: "Jazz de la calle (fuente)",
 		songs: [2],
 		host: "jazz_callejero",
-		maxCapacity: 12,
+		maxCapacity: 10,
 		ratings: [5, 4, 4],
 	},
 	{
@@ -85,7 +85,7 @@ const ROOMS = [
 		playlistName: "Rock total (fuente)",
 		songs: [0, 3, 4],
 		host: "rock_total",
-		maxCapacity: 30,
+		maxCapacity: 10,
 		ratings: [4, 4, 3],
 	},
 	{
@@ -95,7 +95,7 @@ const ROOMS = [
 		playlistName: "Ambiente total (fuente)",
 		songs: [1],
 		host: "ambiente_total",
-		maxCapacity: 8,
+		maxCapacity: 10,
 		ratings: [3, 2, 2],
 	},
 	{
@@ -105,7 +105,7 @@ const ROOMS = [
 		playlistName: "Pop radiante (fuente)",
 		songs: [2, 3],
 		host: "pop_radiante",
-		maxCapacity: 15,
+		maxCapacity: 10,
 		ratings: [],
 	},
 ];

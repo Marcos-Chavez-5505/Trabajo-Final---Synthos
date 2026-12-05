@@ -1,4 +1,5 @@
 const prisma = require("../prisma/prismaClient");
+const { paginatedSearch } = require("../utils/pagination");
 
 const USER_PREVIEW = {
 	id: true,
@@ -48,28 +49,69 @@ async function unfollowUser(followerId, followedId) {
 	return { unfollowed: true };
 }
 
-async function getFollowers(userId) {
-	const rows = await prisma.follow.findMany({
+async function withViewerRelation(users, viewerId) {
+	if (!viewerId || users.length === 0) return users;
+
+	const ids = users.map((u) => u.id);
+	const [viewerFollows, followsViewer] = await Promise.all([
+		prisma.follow.findMany({
+			where: { followerId: viewerId, followedId: { in: ids } },
+			select: { followedId: true },
+		}),
+		prisma.follow.findMany({
+			where: { followedId: viewerId, followerId: { in: ids } },
+			select: { followerId: true },
+		}),
+	]);
+
+	const following = new Set(viewerFollows.map((r) => r.followedId));
+	const followers = new Set(followsViewer.map((r) => r.followerId));
+
+	return users.map((u) => ({
+		...u,
+		isFollowing: following.has(u.id),
+		followsMe: followers.has(u.id),
+	}));
+}
+
+async function getFollowers(userId, viewerId = null, pagination = {}) {
+	const result = await paginatedSearch({
+		delegate: prisma.follow,
 		where: { followedId: userId },
-		orderBy: { followDate: "desc" },
+		orderBy: [{ followDate: "desc" }, { followerId: "asc" }],
 		include: {
 			follower: { select: USER_PREVIEW },
 		},
+		pagination,
 	});
 
-	return rows.map((r) => r.follower);
+	return {
+		...result,
+		items: await withViewerRelation(
+			result.items.map((r) => r.follower),
+			viewerId,
+		),
+	};
 }
 
-async function getFollowing(userId) {
-	const rows = await prisma.follow.findMany({
+async function getFollowing(userId, viewerId = null, pagination = {}) {
+	const result = await paginatedSearch({
+		delegate: prisma.follow,
 		where: { followerId: userId },
-		orderBy: { followDate: "desc" },
+		orderBy: [{ followDate: "desc" }, { followedId: "asc" }],
 		include: {
 			followed: { select: USER_PREVIEW },
 		},
+		pagination,
 	});
 
-	return rows.map((r) => r.followed);
+	return {
+		...result,
+		items: await withViewerRelation(
+			result.items.map((r) => r.followed),
+			viewerId,
+		),
+	};
 }
 
 module.exports = {

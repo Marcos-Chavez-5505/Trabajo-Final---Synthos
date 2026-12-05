@@ -95,9 +95,13 @@ async function getFollowers(req, res, next) {
 			throw httpError(404, "El usuario no existe.", "USER_NOT_FOUND");
 		}
 
-		const followers = await followService.getFollowers(userId);
+		const result = await followService.getFollowers(
+			userId,
+			req.user ? Number(req.user.sub) : null,
+			{ page: req.query.page, pageSize: req.query.pageSize },
+		);
 
-		return res.status(200).json({ status: "success", followers });
+		return res.status(200).json({ status: "success", ...result });
 	} catch (error) {
 		next(error);
 	}
@@ -112,9 +116,13 @@ async function getFollowing(req, res, next) {
 			throw httpError(404, "El usuario no existe.", "USER_NOT_FOUND");
 		}
 
-		const following = await followService.getFollowing(userId);
+		const result = await followService.getFollowing(
+			userId,
+			req.user ? Number(req.user.sub) : null,
+			{ page: req.query.page, pageSize: req.query.pageSize },
+		);
 
-		return res.status(200).json({ status: "success", following });
+		return res.status(200).json({ status: "success", ...result });
 	} catch (error) {
 		next(error);
 	}
