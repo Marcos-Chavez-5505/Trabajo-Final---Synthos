@@ -96,6 +96,17 @@ export async function getSongById(id, { signal } = {}) {
 	return toSong(data);
 }
 
+function prioritizeGenres(song, term, filter) {
+	if (!term || song.genres.length < 2) return song;
+	if (filter !== "all" && filter !== "genre") return song;
+
+	const needle = term.toLocaleLowerCase();
+	const matches = (name) => (name.toLocaleLowerCase().includes(needle) ? 1 : 0);
+	const genres = [...song.genres].sort((a, b) => matches(b) - matches(a));
+
+	return { ...song, genres, genre: genres.join(" · ") };
+}
+
 /**
  * Busca canciones por título, artista, género o álbum, paginadas por número de página.
  *
@@ -123,7 +134,7 @@ export async function searchSongs(
 	});
 
 	return {
-		items: (data?.items ?? []).map(toSong),
+		items: (data?.items ?? []).map((raw) => prioritizeGenres(toSong(raw), term, filter)),
 		total: data?.total ?? 0,
 		page: data?.page ?? page,
 		pageSize: data?.pageSize ?? pageSize,

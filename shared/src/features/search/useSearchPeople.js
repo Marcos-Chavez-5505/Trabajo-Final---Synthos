@@ -7,7 +7,8 @@ const EMPTY_RESULTS = { items: [], total: 0, page: 1, pageSize: 1, totalPages: 1
 
 export default function useSearchPeople(query, page) {
   const debouncedQuery = useDebounce(query, 300)
-  const requestKey = `${debouncedQuery}::${page}`
+  const [attempt, setAttempt] = useState(0)
+  const requestKey = `${debouncedQuery}::${page}::${attempt}`
   const [response, setResponse] = useState({ key: null, data: null, error: null })
 
   useEffect(() => {
@@ -35,5 +36,7 @@ export default function useSearchPeople(query, page) {
   const error = isCurrent ? response.error : null
   const results = isCurrent ? (response.data ?? EMPTY_RESULTS) : EMPTY_RESULTS
 
-  return { debouncedQuery, isCurrent, isLoading, error, results }
+  const retry = () => setAttempt((current) => current + 1)
+
+  return { debouncedQuery, isCurrent, isLoading, error, results, retry }
 }

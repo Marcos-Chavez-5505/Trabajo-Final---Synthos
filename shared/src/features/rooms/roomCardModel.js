@@ -23,7 +23,6 @@ export function getRoomCardModel(room) {
   const slots = Math.min(Math.max(0, capacity - 1), MAX_GUEST_SLOTS)
   const members = Array.isArray(room.members) ? room.members : []
   const guests = members.slice(0, slots)
-  const emptySlots = slots - guests.length
 
   const hasRatings = Boolean(room.ratingsCount)
   const rounded = Math.max(
@@ -37,7 +36,6 @@ export function getRoomCardModel(room) {
     genres,
     hostId,
     guests,
-    emptySlots,
     capacity,
     membersLabel: `${room.membersCount} de ${capacity} personas en la sala`,
     isFull: room.maxCapacity !== null && room.membersCount >= room.maxCapacity,

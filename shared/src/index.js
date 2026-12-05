@@ -75,6 +75,7 @@ export { default as useNewArtists } from "./features/home/useHomeArtists.jsx";
 export { default as useLatestAlbums } from "./features/home/useHomeAlbums.jsx";
 export { default as useRoomsList } from "./features/rooms/useRoomsList.js";
 export { default as useMoodSongs } from "./features/mood/useMoodSongs.js";
+export { MOODS, MOOD_LABELS, moodFromExpressions } from "./features/mood/moodExpressions.js";
 export { default as useAlbums } from "./features/albums/useAlbums.js";
 export { default as useAlbumDetail } from "./features/albums/useAlbumDetail.js";
 export { default as usePlaylistsPage } from "./features/playlists/usePlaylistsPage.js";

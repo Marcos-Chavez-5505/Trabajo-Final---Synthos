@@ -155,7 +155,7 @@ async function request(method, path, { body, params, signal, keepalive } = {}) {
   const payload = await response.json().catch(() => null)
 
   if (!response.ok) {
-    throw new ApiError(payload?.message ?? `Error ${response.status} al pedir ${path}.`, {
+    throw new ApiError(payload?.message ?? `Error ${response.status}.`, {
       status: response.status,
       code: payload?.code,
       reason: payload?.reason,

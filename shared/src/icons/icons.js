@@ -203,6 +203,44 @@ export const icons = {
       { d: "M3 3L23 23", stroke: true, strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round" },
     ],
   },
+  "face-angry": {
+    viewBox: "0 0 26 26",
+    paths: [
+      { d: "M16 13V11.416", stroke: true, strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round" },
+      { d: "M18 11C16.9181 11 15.8655 11.3509 15 12", stroke: true, strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round" },
+      { d: "M8 11C9.08185 11 10.1345 11.3509 11 12", stroke: true, strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round" },
+      { d: "M10 13V11.416", stroke: true, strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round" },
+      { d: "M10 18C10.8656 17.3506 11.9184 16.9996 13.0005 16.9996C14.0826 16.9996 15.1354 17.3506 16.001 18", stroke: true, strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round" },
+      { d: "M23 13C23 18.5228 18.5228 23 13 23C7.47715 23 3 18.5228 3 13C3 7.47715 7.47715 3 13 3C18.5228 3 23 7.47715 23 13Z", stroke: true, strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round" },
+    ],
+  },
+  "face-grinning": {
+    viewBox: "0 0 26 26",
+    paths: [
+      { d: "M16 11V10", stroke: true, strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round" },
+      { d: "M8.08406 15.302C8.3935 16.3666 9.04011 17.3019 9.9267 17.9675C10.8133 18.633 11.8919 18.9929 13.0006 18.9929C14.1092 18.9929 15.1878 18.633 16.0744 17.9675C16.961 17.3019 17.6076 16.3666 17.9171 15.302C17.9266 15.2662 17.9278 15.2286 17.9204 15.1923C17.9131 15.156 17.8974 15.1219 17.8746 15.0926C17.8519 15.0633 17.8226 15.0398 17.7892 15.0237C17.7558 15.0076 17.7191 14.9995 17.6821 15H8.32006C8.28299 14.9995 8.24631 15.0076 8.2129 15.0237C8.17949 15.0398 8.15026 15.0633 8.12749 15.0926C8.10473 15.1219 8.08905 15.156 8.08169 15.1923C8.07432 15.2286 8.07448 15.2662 8.08406 15.302Z", stroke: true, strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round" },
+      { d: "M10 11V10", stroke: true, strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round" },
+      { d: "M23 13C23 18.5228 18.5228 23 13 23C7.47715 23 3 18.5228 3 13C3 7.47715 7.47715 3 13 3C18.5228 3 23 7.47715 23 13Z", stroke: true, strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round" },
+    ],
+  },
+  "face-neutral": {
+    viewBox: "0 0 26 26",
+    paths: [
+      { d: "M16 11V10", stroke: true, strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round" },
+      { d: "M9 17H17", stroke: true, strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round" },
+      { d: "M10 11V10", stroke: true, strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round" },
+      { d: "M23 13C23 18.5228 18.5228 23 13 23C7.47715 23 3 18.5228 3 13C3 7.47715 7.47715 3 13 3C18.5228 3 23 7.47715 23 13Z", stroke: true, strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round" },
+    ],
+  },
+  "face-slightly-frowning": {
+    viewBox: "0 0 26 26",
+    paths: [
+      { d: "M16 11V10", stroke: true, strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round" },
+      { d: "M10 11V10", stroke: true, strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round" },
+      { d: "M10 17C10.8655 16.3509 11.9181 16 13 16C14.0819 16 15.1345 16.3509 16 17", stroke: true, strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round" },
+      { d: "M23 13C23 18.5228 18.5228 23 13 23C7.47715 23 3 18.5228 3 13C3 7.47715 7.47715 3 13 3C18.5228 3 23 7.47715 23 13Z", stroke: true, strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round" },
+    ],
+  },
   "full_heart": {
     viewBox: "0 0 26 26",
     paths: [

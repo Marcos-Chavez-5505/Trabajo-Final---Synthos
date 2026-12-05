@@ -24,6 +24,7 @@ export default function useSongSearch(query, options = {}) {
     loading: false,
     error: null,
   })
+  const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
     const term = query.trim()
@@ -79,7 +80,9 @@ export default function useSongSearch(query, options = {}) {
       clearTimeout(t)
       controller.abort()
     }
-  }, [query, page, pageSize, enabled])
+  }, [query, page, pageSize, enabled, attempt])
 
-  return state
+  const retry = () => setAttempt((current) => current + 1)
+
+  return { ...state, retry }
 }

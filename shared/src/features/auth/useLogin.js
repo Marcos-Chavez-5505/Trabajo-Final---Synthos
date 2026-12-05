@@ -9,6 +9,7 @@ export default function useLogin() {
 
   const [formData, setFormData] = useState({ email: '', password: '' })
   const [error, setError] = useState('')
+  const [errorFields, setErrorFields] = useState([])
   const [submitting, setSubmitting] = useState(false)
 
   const handleChange = (e) => {
@@ -19,9 +20,11 @@ export default function useLogin() {
   const handleSubmit = async (e) => {
     e.preventDefault()
     setError('')
+    setErrorFields([])
 
     if (!formData.email || !formData.password) {
       setError('Completá todos los campos.')
+      setErrorFields(['email', 'password'].filter((name) => !formData[name]))
       return { success: false }
     }
 
@@ -39,5 +42,5 @@ export default function useLogin() {
     return result
   }
 
-  return { formData, error, submitting, handleChange, handleSubmit }
+  return { formData, error, errorFields, submitting, handleChange, handleSubmit }
 }

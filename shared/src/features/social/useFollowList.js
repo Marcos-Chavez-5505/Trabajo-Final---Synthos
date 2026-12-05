@@ -7,9 +7,11 @@ import { mapApiError } from '../../utils/mapError.js'
  *
  * `personId` y `relation` vienen del componente (router + sesión).
  */
-export default function useFollowList(personId, relation) {
-  const requestKey = `${personId ?? 'anon'}::${relation}`
-  const [response, setResponse] = useState({ key: null, people: [], error: null })
+const EMPTY_RESULTS = { items: [], total: 0, page: 1, pageSize: 1, totalPages: 1 }
+
+export default function useFollowList(personId, relation, page = 1) {
+  const requestKey = `${personId ?? 'anon'}::${relation}::${page}`
+  const [response, setResponse] = useState({ key: null, data: null, error: null })
   const [personResult, setPersonResult] = useState({ id: null, person: null })
 
   useEffect(() => {
@@ -18,20 +20,20 @@ export default function useFollowList(personId, relation) {
     let active = true
 
     const request =
-      relation === 'seguidores' ? listFollowers(personId) : listFollowing(personId)
+      relation === 'seguidores' ? listFollowers(personId, page) : listFollowing(personId, page)
 
     request
-      .then((people) => {
-        if (active) setResponse({ key: requestKey, people, error: null })
+      .then((data) => {
+        if (active) setResponse({ key: requestKey, data, error: null })
       })
       .catch((cause) => {
-        if (active) setResponse({ key: requestKey, people: [], error: mapApiError(cause) })
+        if (active) setResponse({ key: requestKey, data: null, error: mapApiError(cause) })
       })
 
     return () => {
       active = false
     }
-  }, [personId, relation, requestKey])
+  }, [personId, relation, page, requestKey])
 
   useEffect(() => {
     if (!personId) return undefined
@@ -55,8 +57,8 @@ export default function useFollowList(personId, relation) {
   }, [personId])
 
   const isCurrent = response.key === requestKey
-  const people = isCurrent ? response.people : []
+  const results = isCurrent ? (response.data ?? EMPTY_RESULTS) : EMPTY_RESULTS
   const person = personResult.id === personId ? personResult.person : null
 
-  return { isCurrent, people, person, error: response.error }
+  return { isCurrent, people: results.items, results, person, error: response.error }
 }
