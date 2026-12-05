@@ -109,6 +109,7 @@ export const VolumeOffIcon = fromCatalog("volume-x");
 export const GavelIcon = fromCatalog("gavel");
 export const LogoutIcon = fromCatalog("logout");
 export const MicrophoneIcon = fromCatalog("microphone");
+export const MicVocalIcon = fromCatalog("mic-vocal");
 export const CloseIcon = fromCatalog("close");
 export const GlobeIcon = fromCatalog("globe");
 export const AlbumIcon = fromCatalog("album");

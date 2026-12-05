@@ -11,7 +11,7 @@ Provee lógica de negocio centralizada, services, hooks, contexts, tokens y util
 ```text
 src/
 ├── context/          # AuthContext, PlayerContext, NotificationsContext
-├── features/         # Hooks por dominio (useHomeSongs, useRoomsList, useFollow, etc.)
+├── features/         # Hooks por dominio (useHomeSongs, useRoomsList, useFollow, useSongLyrics, etc.)
 ├── hooks/            # useAuth, useDebounce, useFavorites, usePlayer, usePlayerTime, useRecommendation, useSongsSearch, useSearchPeople, useSearchAlbums, useLogin, useRegister, useArtists, useArtistDetail, usePlaylistList, useSongPlaylists, useMyRooms, useRoomPlayback, useFollow, useNotifications
 ├── icons/            # Catálogo generado de íconos (exporta desde .svg a JS)
 ├── services/         # api.js, albumsService.js, authService.js, artistsService.js, notificationsService.js, playlistsService.js, recommendationService.js, roomsService.js, socketService.js, songsService.js, usersService.js

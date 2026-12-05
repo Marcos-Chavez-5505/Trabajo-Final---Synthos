@@ -96,6 +96,28 @@ export async function getSongById(id, { signal } = {}) {
 	return toSong(data);
 }
 
+export function toLyrics(raw) {
+	if (!raw) return null;
+
+	const lines = (raw.lines ?? []).map((line) => ({
+		timeMs: line.timestampMs,
+		text: line.text,
+	}));
+
+	return {
+		text: raw.text ?? null,
+		isSynced: Boolean(raw.isSynced) && lines.length > 0,
+		source: raw.source ?? null,
+		lines,
+	};
+}
+
+export async function getSongLyrics(songId, { signal } = {}) {
+	const data = await get(`${SONGS_PATH}/${songId}/lyrics`, { signal });
+
+	return toLyrics(data);
+}
+
 function prioritizeGenres(song, term, filter) {
 	if (!term || song.genres.length < 2) return song;
 	if (filter !== "all" && filter !== "genre") return song;

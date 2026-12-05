@@ -73,6 +73,26 @@ async function getSongById(songId) {
 	return song;
 }
 
+async function getSongLyrics(songId) {
+	return prisma.song.findUnique({
+		where: { id: songId },
+		select: {
+			lyrics: {
+				select: {
+					text: true,
+					source: true,
+					language: true,
+					isSynced: true,
+					lines: {
+						select: { position: true, timestampMs: true, text: true },
+						orderBy: { position: "asc" },
+					},
+				},
+			},
+		},
+	});
+}
+
 async function getRecommendationsByExpression(expression) {
 	if (!VALID_EXPRESSIONS.includes(expression)) {
 		throw httpError(
@@ -108,6 +128,7 @@ module.exports = {
 	buildSongSearchWhere,
 	getSongs,
 	getSongById,
+	getSongLyrics,
 	searchSongs,
 	getRecommendationsByExpression,
 };

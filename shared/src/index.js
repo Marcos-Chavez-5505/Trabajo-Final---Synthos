@@ -106,6 +106,8 @@ export {
 	describeHostRating,
 } from "./features/social/hostRating.js";
 export { default as useNotifications } from "./features/notifications/useNotifications.js";
+export { default as useSongLyrics } from "./features/songs/useSongLyrics.js";
+export { findActiveLineIndex } from "./features/songs/activeLyricLine.js";
 
 // modelo de la tarjeta de sala (compartido web/mobile)
 export { getRoomCardModel } from "./features/rooms/roomCardModel.js";

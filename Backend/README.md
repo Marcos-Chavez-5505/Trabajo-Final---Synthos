@@ -17,6 +17,7 @@ API REST para la aplicacion de musica social. Construido con Express, Prisma y P
 |---|---|
 | Canciones | /api/songs |
 | Canciones (id) | /api/songs/:id |
+| Canciones (letra) | /api/songs/:id/lyrics |
 | Playlists | /api/playlists |
 | Playlists (con canciones) | /api/playlists/:id/songs |
 | Usuarios | /api/users |

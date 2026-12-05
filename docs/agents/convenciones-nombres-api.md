@@ -26,11 +26,14 @@ Origen: AGENTS.md original §3 y regla 7.
 
 Ejemplos: `roomsService.js` → `searchRooms({query,sort,order})`, `getRoomById(id)`, `createRoom(data)`, `joinRoom(code)`, `voteSkip(roomId)`.
 
+Sub-recurso de un recurso: el método va en el service del recurso padre, con el sub-recurso en el nombre. Ej.: `songsService.js` → `getSongLyrics(songId)` (`GET /api/songs/:id/lyrics`), mapeado por `toLyrics`; hook `useSongLyrics(songId)` en `shared/src/features/songs/`.
+
 **Rutas API (REST, backend):** base `/api`, recursos en plural, minúsculas, sin verbos:
 
 ```
 /api/songs
 /api/songs/:id
+/api/songs/:id/lyrics
 /api/playlists
 /api/playlists/:id/songs
 /api/rooms

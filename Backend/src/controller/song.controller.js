@@ -27,6 +27,25 @@ async function getSongById(req, res, next) {
 	}
 }
 
+async function getSongLyrics(req, res, next) {
+	try {
+		const songId = getId(req);
+		const song = await songService.getSongLyrics(songId);
+
+		if (!song) {
+			throw httpError(404, "La canción no existe.", "SONG_NOT_FOUND");
+		}
+
+		if (!song.lyrics) {
+			throw httpError(404, "La canción no tiene letra.", "LYRICS_NOT_FOUND");
+		}
+
+		res.status(200).json(song.lyrics);
+	} catch (error) {
+		next(error);
+	}
+}
+
 async function searchSongs(req, res, next) {
 	try {
 		const { query, page, pageSize, type = "songs", filter = "all" } = req.query;
@@ -81,6 +100,7 @@ async function getRecommendations(req, res, next) {
 module.exports = {
 	getSongs,
 	getSongById,
+	getSongLyrics,
 	searchSongs,
 	getRecommendations,
 };
