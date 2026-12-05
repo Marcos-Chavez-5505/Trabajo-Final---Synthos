@@ -329,6 +329,14 @@ export const icons = {
       { d: "M21.6667 12.5H9.5", stroke: true, strokeWidth: 2, strokeLinecap: "round" },
     ],
   },
+  "mic-vocal": {
+    viewBox: "0 0 27 27",
+    paths: [
+      { d: "M12.0001 8.60101L6.00609 16.791C5.86505 16.9837 5.7976 17.2204 5.81594 17.4585C5.83429 17.6966 5.9372 17.9202 6.10609 18.089L6.92309 18.907C7.09444 19.0782 7.32208 19.1813 7.56375 19.1973C7.80541 19.2133 8.04467 19.1411 8.23709 18.994L16.0901 13", stroke: true, strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round" },
+      { d: "M17.5 22.174C16.5 21.5 15.372 21 14 21C11.942 21 10.072 23.356 8.00004 23C5.92804 22.644 5.22504 19.631 6.50004 18.5", stroke: true, strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round" },
+      { d: "M22 8C22 10.7614 19.7614 13 17 13C14.2386 13 12 10.7614 12 8C12 5.23858 14.2386 3 17 3C19.7614 3 22 5.23858 22 8Z", stroke: true, strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round" },
+    ],
+  },
   "microphone": {
     viewBox: "0 0 26 26",
     paths: [

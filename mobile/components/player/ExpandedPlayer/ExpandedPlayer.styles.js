@@ -12,6 +12,7 @@ export const EXPANDED_PLAYER_STYLES = StyleSheet.create({
 	header: {
 		flexDirection: "row",
 		alignItems: "center",
+		justifyContent: "space-between",
 		paddingHorizontal: spacing.lg,
 		paddingBottom: spacing.sm,
 	},
@@ -62,7 +63,7 @@ export const EXPANDED_PLAYER_STYLES = StyleSheet.create({
 		...text.regular,
 		color: colors.textMuted,
 		textAlign: "center",
-		paddingTop: spacing.lg,
+		paddingTop: spacing.xxl,
 	},
 	playingFromName: {
 		color: colors.lighter,
@@ -77,5 +78,11 @@ export const EXPANDED_PLAYER_STYLES = StyleSheet.create({
 	},
 	pressed: {
 		opacity: opacity.subtle,
+	},
+	lyricsButtonActive: {
+		backgroundColor: colors.fucsia,
+	},
+	disabled: {
+		opacity: opacity.disabled,
 	},
 });

@@ -42,6 +42,7 @@ Todo endpoint responde los errores con el mismo cuerpo:
 | `GET /api/artists/:id` | `{ status, artist }` con `albums[]` | `getArtistById()` → `/artistas/:id` |
 | `GET /api/songs/:id` | objeto de la canción | `getSongById()` (sin consumidores por ahora) |
 | `GET /api/songs/recommendations` | `{ status, songs }` por estado de ánimo | `listSongsByMood(expression)` → `/animo` (TS-20). 400 `EXPRESSION_REQUIRED` / `INVALID_EXPRESSION` |
+| `GET /api/songs/:id/lyrics` | `{ text, source, language, isSynced, lines[] }` | `getSongLyrics()` → `useSongLyrics` → letra del reproductor expandido. 404 `SONG_NOT_FOUND` / `LYRICS_NOT_FOUND` |
 
 El frontend mapea el payload crudo a su propia forma en `Frontend/src/services/songsService.js`
 (`url` → `audioUrl`, `artist.name` → `artist`, `songGenres[].genre.name` → `genre`, `album.name` → `album`), así que el backend
@@ -54,6 +55,27 @@ consumen los primeros elementos y no necesitan saltar de página.
 `GET /api/songs/recommendations?expression=<ánimo>` (TS-20/B9) devuelve canciones aleatorias del catálogo de ese
 estado de ánimo, con `200 { status, songs }` o `[]` si no hay, y **400 "Expresión inválida."** si el `expression` no
 es un mood del catálogo (`neutral`, `happy`, `sad`, `angry`). El plan lo pedía como `/api/songs/mood`: la ruta real es la canónica.
+
+`GET /api/songs/:id/lyrics` devuelve la letra de una canción:
+
+```json
+{
+  "text": "Línea uno\nLínea dos",
+  "source": "lrclib",
+  "language": "en",
+  "isSynced": true,
+  "lines": [{ "position": 0, "timestampMs": 54990, "text": "Línea uno" }]
+}
+```
+
+- `isSynced: false` → letra plana: `lines` es `[]` y el texto está en `text`.
+- `lines` viene ordenado por `position`; `timestampMs` se compara con `currentTime * 1000` del reproductor.
+- **404 `SONG_NOT_FOUND`** si la canción no existe; **404 `LYRICS_NOT_FOUND`** si existe pero no tiene letra
+  (el frontend lo trata como "sin letra", no como error).
+
+```bash
+curl "http://localhost:3000/api/songs/1/lyrics"
+```
 
 ---
 

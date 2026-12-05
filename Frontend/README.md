@@ -58,6 +58,7 @@ src/
 - Estado: `queue`, `index`, `isPlaying`, `currentTime`, `duration`, `shuffle`, `repeat`, `queueSource`.
 - `playSongs(songs, startIndex, source)`: punto de entrada para reproducir desde cards o playlists. `source` describe de dónde sale la cola (`{ type, id, label }`); `queueSource` lo expone para la línea "Reproduciendo desde" del `ExpandedPlayer`.
 - El historial de saltos vive solo en el cliente; no sobrevive a un refresh.
+- Letra: el botón de la esquina superior derecha del `ExpandedPlayer` alterna a `LyricsPanel` a pantalla completa (`useSongLyrics` de shared). La sincronizada resalta la línea actual y permite saltar a ella (fuera de salas); la plana se muestra estática. Sin letra, el botón queda deshabilitado. `Esc` cierra el `ExpandedPlayer`.
 
 ## Servicios vs Componentes
 

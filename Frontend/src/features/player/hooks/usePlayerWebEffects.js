@@ -7,7 +7,7 @@ import { usePlayer } from '@synthos/shared'
  * `window` ni `document`.
  */
 export default function usePlayerWebEffects() {
-  const { togglePlay, isIdle, isExpanded } = usePlayer()
+  const { togglePlay, isIdle, isExpanded, collapse } = usePlayer()
 
   useEffect(() => {
     const handleKeyDown = (event) => {
@@ -34,6 +34,19 @@ export default function usePlayerWebEffects() {
     window.addEventListener('keydown', handleKeyDown, true)
     return () => window.removeEventListener('keydown', handleKeyDown, true)
   }, [togglePlay, isIdle])
+
+  useEffect(() => {
+    if (!isExpanded) return undefined
+
+    const handleKeyDown = (event) => {
+      if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing) return
+
+      collapse()
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [isExpanded, collapse])
 
   useEffect(() => {
     if (isExpanded) {
