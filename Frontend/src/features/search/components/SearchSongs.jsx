@@ -30,7 +30,7 @@ export default function SearchSongs() {
     ? requestedFilter
     : DEFAULT_SONG_SEARCH_FILTER
 
-  const { isLoading, error, results } = useSearchSongs(query, page, filtro)
+  const { isLoading, error, results, retry } = useSearchSongs(query, page, filtro)
 
   useEffect(() => {
     if (error) toastMessages.searchSongsError(error)
@@ -67,17 +67,28 @@ export default function SearchSongs() {
     [results.page, results.totalPages],
   )
 
+  const statusMessage = isLoading
+    ? 'Buscando…'
+    : error
+      ? 'No pudimos completar la búsqueda'
+      : query
+        ? `${results.total} ${results.total === 1 ? 'resultado' : 'resultados'} para "${query}"`
+        : ''
+
   return (
-    <section className="px-6 py-4">
+    <section className="px-6 py-4" aria-busy={isLoading}>
+      <p className="sr-only" role="status">
+        {statusMessage}
+      </p>
       {isLoading ? (
         <p className="text-muted-foreground TextRegluar">Buscando…</p>
       ) : error ? (
         <div className="py-12 text-center">
-          <p className="text-foreground Header4 mb-1">Sin resultados por ahora</p>
-          <p className="text-muted-foreground TextRegluar">Probá con otro término o reintentá.</p>
+          <p className="text-foreground Header4 mb-1">No pudimos completar la búsqueda</p>
+          <p className="text-muted-foreground TextRegluar">Revisá tu conexión y reintentá.</p>
           <button
             type="button"
-            onClick={() => window.location.reload()}
+            onClick={retry}
             className="TextRegluar Volume mt-3 rounded px-4 py-2"
           >
             Reintentar

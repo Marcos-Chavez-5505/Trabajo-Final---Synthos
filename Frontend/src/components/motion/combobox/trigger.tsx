@@ -83,12 +83,18 @@ export interface ComboboxInputProps
   > {
   ref?: Ref<HTMLInputElement>;
   wrapperClassName?: string;
+  onSearch?: () => void;
+  canSearch?: boolean;
+  searchLabel?: string;
 }
 
 export function ComboboxInput({
   ref,
   className,
   wrapperClassName,
+  onSearch,
+  canSearch = false,
+  searchLabel = "Search",
   "aria-label": ariaLabel = "Search options",
   onChange,
   onClick,
@@ -140,12 +146,28 @@ export function ComboboxInput({
         wrapperClassName,
       )}
     >
-      <img
-        src={searchIcon}
-        alt=""
-        aria-hidden="true"
-        className="size-4 shrink-0"
-      />
+      {onSearch ? (
+        <button
+          type="button"
+          aria-label={searchLabel}
+          disabled={!canSearch}
+          onPointerDown={(event) => event.stopPropagation()}
+          onClick={onSearch}
+          className={cn(
+            "-ml-2.5 grid size-8 shrink-0 cursor-pointer place-items-center rounded-full transition duration-150 disabled:cursor-default focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+            canSearch && "Fucsia hover:brightness-80 active:scale-90",
+          )}
+        >
+          <img src={searchIcon} alt="" aria-hidden="true" className="size-4" />
+        </button>
+      ) : (
+        <img
+          src={searchIcon}
+          alt=""
+          aria-hidden="true"
+          className="size-4 shrink-0"
+        />
+      )}
       <input
         {...props}
         ref={mergeRefs(ref, context.inputRef)}

@@ -54,7 +54,7 @@ export default function TopBar() {
       >
         <img src={notificationIcon} alt="" aria-hidden="true" className="h-5 w-5" />
         {unreadCount > 0 && (
-          <span className="Fucsia absolute -right-1 -top-1 flex h-3.5 min-w-3.5 items-center justify-center rounded-full px-0.5 text-[9px] text-white">
+          <span className="Fucsia absolute -right-1 -top-1 flex h-4.5 min-w-4.5 items-center justify-center rounded-full px-1 text-[9px] text-white">
             {unreadCount > 9 ? '9+' : unreadCount}
           </span>
         )}

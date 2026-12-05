@@ -298,7 +298,7 @@ export default function RoomPage() {
 		setConfirm({
 			title: "¿Salir de la sala?",
 			description: isHost
-				? "Sos la anfitriona: al salir, la sala se cierra para todos."
+				? "Sos el anfitrión: al salir, la sala se cierra para todos."
 				: `Dejás de escuchar con el resto. ${TOAST_COPY.roomLeft[room.isPrivate ? "private" : "public"].description}`,
 			actionLabel: isHost ? "Cerrar y salir" : "Salir",
 			destructive: isHost,
@@ -409,7 +409,8 @@ export default function RoomPage() {
 
 	if (loading) {
 		return (
-			<section className="px-6 py-4 md:px-10">
+			<section className="px-6 py-16 text-center md:px-10">
+				<h1 className="sr-only">Sala</h1>
 				<p className="text-muted-foreground TextRegluar">Cargando la sala…</p>
 			</section>
 		);
@@ -417,10 +418,11 @@ export default function RoomPage() {
 
 	if (loadFailed || !room) {
 		return (
-			<section className="px-6 py-4 md:px-10">
+			<section className="px-6 py-16 text-center md:px-10">
+				<h1 className="text-foreground Header4">Sala no disponible</h1>
 				<Link
 					to="/salas"
-					className="inline-block rounded px-4 py-2 Volume Button hover:brightness-110"
+					className="mt-6 inline-block rounded px-4 py-2 Volume Button hover:brightness-110"
 				>
 					Volver a las salas
 				</Link>

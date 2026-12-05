@@ -71,7 +71,7 @@ export default function NotificationsPage() {
 			{notifications.length === 0 ? (
 				<EmptyState onRetry={error ? refresh : undefined} />
 			) : (
-				<ul className="mt-6 flex max-w-3xl flex-col gap-2">
+				<ul className="mx-auto mt-6 flex max-w-3xl flex-col gap-2">
 					{notifications.map((notification) => (
 						<NotificationRow
 							key={notification.id}

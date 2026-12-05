@@ -4,8 +4,11 @@ import { usePlayer } from '@synthos/shared'
 import { getAlbumById } from '@synthos/shared'
 import { toastMessages } from '@/lib/toastMessages.js'
 import MiniMediaCard from '@/components/cards/MiniMediaCard.jsx'
+import QueueActionButton from '@/components/actions/QueueActionButton.jsx'
+import Avatar from '@/components/ui/Avatar.jsx'
 import useBreadcrumbLabel from '@/hooks/useBreadcrumbLabel.js'
 import albumIcon from '@synthos/shared/assets/icons/album.svg'
+import playIcon from '@synthos/shared/assets/icons/play.svg'
 
 const TYPE_LABELS = { single: 'Sencillo', ep: 'EP', album: 'Álbum' }
 
@@ -17,7 +20,7 @@ const TYPE_LABELS = { single: 'Sencillo', ep: 'EP', album: 'Álbum' }
  */
 export default function AlbumDetailPage() {
   const { id } = useParams()
-  const { playSongs, addToQueue } = usePlayer()
+  const { playSongs, addToQueue, roomMode } = usePlayer()
 
   const [response, setResponse] = useState({ key: null, album: null, error: false })
   const [reloadToken, setReloadToken] = useState(0)
@@ -54,9 +57,9 @@ export default function AlbumDetailPage() {
 
   if (error) {
     return (
-      <section className="px-6 py-4 md:px-10">
-        <p className="text-foreground Header4 mt-8">No hay un álbum para mostrar</p>
-        <div className="mt-6 flex flex-wrap gap-2">
+      <section className="px-6 py-16 text-center md:px-10">
+        <h1 className="text-foreground Header4">No hay un álbum para mostrar</h1>
+        <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
             type="button"
             onClick={() => setReloadToken((value) => value + 1)}
@@ -65,7 +68,7 @@ export default function AlbumDetailPage() {
             Reintentar
           </button>
           <Link to="/albums" className="text-accent inline-block rounded px-4 py-2">
-            Volver a albums
+            Volver a álbumes
           </Link>
         </div>
       </section>
@@ -74,21 +77,37 @@ export default function AlbumDetailPage() {
 
   if (!album) {
     return (
-      <section className="px-6 py-4 md:px-10">
-        <p className="text-muted-foreground TextRegluar mt-8">Cargando álbum…</p>
+      <section className="px-6 py-16 text-center md:px-10">
+        <h1 className="sr-only">Álbum</h1>
+        <p className="text-muted-foreground TextRegluar">Cargando álbum…</p>
       </section>
     )
   }
 
+  const hasCover = Boolean(album.coverUrl)
+  const coverStyle = hasCover ? { '--cover-url': `url(${album.coverUrl})` } : undefined
+  const artistName = album.artistName ?? 'Artista desconocido'
+  const artistPath = album.artistId ? `/artistas/${album.artistId}` : null
+
   return (
     <section className="px-6 py-4 md:px-10">
-      <header className="flex flex-wrap items-start gap-6">
-        <div className="Light CardRadius h-44 w-44 shrink-0 overflow-hidden">
-          {album.coverUrl ? (
+      <header
+        className={`-mx-6 flex flex-wrap items-start gap-6 px-6 py-10 md:-mx-10 md:gap-10 md:px-10 ${
+          hasCover ? 'HeaderGlow' : ''
+        }`}
+        style={coverStyle}
+      >
+        <div
+          className={`CardRadius relative flex h-44 w-44 shrink-0 items-center justify-center ${
+            hasCover ? 'CoverGlow' : 'Light'
+          }`}
+          style={coverStyle}
+        >
+          {hasCover ? (
             <img
               src={album.coverUrl}
               alt={`Carátula de ${album.name}`}
-              className="h-full w-full object-cover"
+              className="CardRadius absolute inset-0 h-full w-full object-cover"
             />
           ) : (
             <img
@@ -100,19 +119,40 @@ export default function AlbumDetailPage() {
           )}
         </div>
 
-        <div className="min-w-0 flex-1">
-          <p className="text-accent TextTiny uppercase">
+        <div className="relative z-10 flex min-w-0 flex-1 flex-col self-stretch">
+          <p className="text-accent TextMedium font-bold uppercase">
             {TYPE_LABELS[album.type] ?? album.type}
             {album.releaseYear ? ` · ${album.releaseYear}` : ''}
           </p>
-          <h1 className="Header3 mt-1 truncate">{album.name}</h1>
-          <p className="text-muted-foreground TextRegluar mt-1 truncate">
-            {album.artistName ?? 'Artista desconocido'}
-          </p>
-          <p className="text-muted-foreground TextMedium mt-1">
+          <h1 className="Header2 mt-1 truncate">{album.name}</h1>
+          <div className="mt-2 flex min-w-0 items-center gap-2">
+            <Avatar
+              src={album.artistPictureUrl}
+              name={artistName}
+              to={artistPath ?? undefined}
+              className="h-8 w-8"
+            />
+            {artistPath ? (
+              <Link to={artistPath} className="text-foreground TextRegluar truncate hover:underline">
+                {artistName}
+              </Link>
+            ) : (
+              <span className="text-muted-foreground TextRegluar truncate">{artistName}</span>
+            )}
+          </div>
+          <p className="text-muted-foreground TextMedium mt-auto flex min-h-12 items-center pt-4">
             {album.songs.length} {album.songs.length === 1 ? 'canción' : 'canciones'}
           </p>
+        </div>
 
+        <div className="relative z-10 flex flex-wrap items-center gap-2 self-end">
+          <QueueActionButton
+            onAdd={() => addToQueue(album.songs)}
+            label={`Añadir ${album.name} a la cola`}
+            disabled={album.songs.length === 0 || roomMode}
+            className="Volume h-12 w-12"
+            iconClassName="h-6 w-6"
+          />
           <button
             type="button"
             onClick={() =>
@@ -123,9 +163,10 @@ export default function AlbumDetailPage() {
               })
             }
             disabled={album.songs.length === 0}
-            className="mt-4 rounded px-4 py-2 Fucsia Button hover:brightness-110 disabled:opacity-50 disabled:hover:brightness-100"
+            aria-label={`Reproducir ${album.name}`}
+            className="Fucsia flex h-12 w-12 cursor-pointer items-center justify-center rounded-full transition duration-150 hover:brightness-80 active:scale-90 disabled:cursor-not-allowed disabled:opacity-40"
           >
-            Reproducir
+            <img src={playIcon} alt="" aria-hidden="true" className="h-6 w-6" />
           </button>
         </div>
       </header>

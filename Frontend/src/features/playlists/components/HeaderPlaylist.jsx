@@ -11,6 +11,7 @@ import { prepareProfileImage } from '@/lib/images/prepareImage.js'
 import cameraIcon from '@synthos/shared/assets/icons/camera.svg'
 import fullHeartIcon from '@synthos/shared/assets/icons/full_heart.svg'
 import headphonesIcon from '@synthos/shared/assets/icons/headphones.svg'
+import addToQueueIcon from '@synthos/shared/assets/icons/add_to_queue.svg'
 import pencilLineIcon from '@synthos/shared/assets/icons/pencil_line.svg'
 import playIcon from '@synthos/shared/assets/icons/play.svg'
 import threeDotsIcon from '@synthos/shared/assets/icons/three_dots.svg'
@@ -50,6 +51,7 @@ const TRASH_ICON_MASK = {
  *  - onDelete: callback opcional para borrar playlist (undefined para álbumes)
  *  - onInvite: callback opcional para invitar personas
  *  - onPlay: callback opcional para reproducir (undefined si no hay canciones)
+ *  - onAddToQueue: callback opcional para encolar todas las canciones
  */
 export default function HeaderPlaylist({
   playlist,
@@ -64,6 +66,7 @@ export default function HeaderPlaylist({
   onDelete,
   onInvite,
   onPlay,
+  onAddToQueue,
 }) {
   const prefersReduced = useReducedMotion()
   const isCreator = playlist?.role === 'creator'
@@ -92,6 +95,11 @@ export default function HeaderPlaylist({
   const [menuOpen, setMenuOpen] = useState(false)
   const [editing, setEditing] = useState(false)
   const [editSession, setEditSession] = useState(0)
+
+  function handleAddToQueue() {
+    setMenuOpen(false)
+    onAddToQueue?.()
+  }
 
   function handleStartEdit() {
     setMenuOpen(false)
@@ -319,7 +327,7 @@ export default function HeaderPlaylist({
           isMobile ? 'w-full justify-start' : 'self-end'
         }`}
       >
-        {canUserEdit && (onApplyEdit || onInvite || onDelete) && (
+        {((canUserEdit && (onApplyEdit || onInvite || onDelete)) || onAddToQueue) && (
           <Popover open={menuOpen} onOpenChange={setMenuOpen}>
             <PopoverTrigger
               render={
@@ -334,7 +342,7 @@ export default function HeaderPlaylist({
             </PopoverTrigger>
 
             <PopoverContent align="end" className="w-56 gap-0 p-1">
-              {onInvite && (
+              {canUserEdit && onInvite && (
                 <button
                   type="button"
                   onClick={handleInvite}
@@ -345,7 +353,18 @@ export default function HeaderPlaylist({
                 </button>
               )}
 
-              {onApplyEdit && (
+              {onAddToQueue && (
+                <button
+                  type="button"
+                  onClick={handleAddToQueue}
+                  className="TextRegluar flex w-full cursor-pointer items-center gap-2 rounded px-3 py-2 text-left hover:bg-(--ds-volume)"
+                >
+                  <img src={addToQueueIcon} alt="" aria-hidden="true" className="size-5" />
+                  Añadir a la cola
+                </button>
+              )}
+
+              {canUserEdit && onApplyEdit && (
                 <button
                   type="button"
                   onClick={handleStartEdit}
@@ -356,7 +375,7 @@ export default function HeaderPlaylist({
                 </button>
               )}
 
-              {onDelete && (
+              {canUserEdit && onDelete && (
                 <button
                   type="button"
                   onClick={handleDelete}

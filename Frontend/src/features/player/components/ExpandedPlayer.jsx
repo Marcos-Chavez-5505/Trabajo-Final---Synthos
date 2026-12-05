@@ -1,7 +1,8 @@
 import { motion, useReducedMotion } from 'motion/react'
 import { describeQueueSource, usePlayer } from '@synthos/shared'
 import { queueSourceRoute } from '@/lib/queueSourceRoute.js'
-import { CoverDisc, PlayingFrom, TrackInfo } from './Parts.jsx'
+import collapseIcon from '@synthos/shared/assets/icons/collapse.svg'
+import { CoverArt, PlayingFrom, TrackInfo } from './Parts.jsx'
 
 /**
  * Fallback del origen cuando el overlay se abre sin una medición del botón:
@@ -34,7 +35,6 @@ export default function ExpandedPlayer({
   coverUrl,
   title,
   artist,
-  isPlaying,
   progressSlot, // <ProgressBar />
   transportSlot, // anterior / play-pause / siguiente
   actionsSlot, // shuffle / repetir / favorito / añadir a playlist
@@ -61,33 +61,21 @@ export default function ExpandedPlayer({
       aria-label="Reproductor expandido"
       aria-hidden={!open}
     >
-      <button
-        type="button"
-        className="fixed right-4 top-[calc(env(safe-area-inset-top,0px)+12px)] z-[2] grid h-10 w-10 cursor-pointer place-items-center rounded-full border-0 bg-background/30 text-[var(--ds-lighter)] focus-visible:outline-2 focus-visible:outline-offset-2"
-        onClick={onClose}
-        aria-label="Minimizar reproductor"
-        tabIndex={open ? 0 : -1}
-      >
-        <svg
-          width="20"
-          height="20"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
+      {/* Cabecera: solo el botón de minimizar. Queda fija al scrollear. */}
+      <header className="Volume sticky top-0 z-2 flex items-center px-4 pb-2 pt-[calc(env(safe-area-inset-top,0px)+var(--ds-space-sm))]">
+        <button
+          type="button"
+          className="grid size-(--ds-height-button) cursor-pointer place-items-center rounded-full border-0 bg-background/30 hover:brightness-125 focus-visible:outline-2 focus-visible:outline-offset-2"
+          onClick={onClose}
+          aria-label="Minimizar reproductor"
+          tabIndex={open ? 0 : -1}
         >
-          <path d="m6 9 6 6 6-6" />
-        </svg>
-      </button>
+          <img src={collapseIcon} alt="" aria-hidden="true" className="size-5" />
+        </button>
+      </header>
 
-      <div className="mx-auto flex min-h-full w-[min(600px,calc(100%_-_32px))] flex-col">
-        <CoverDisc
-          src={coverUrl}
-          alt={`Carátula de ${title}`}
-          spinning={isPlaying && open}
-        />
+      <div className="mx-auto flex w-[min(600px,calc(100%_-_32px))] flex-col pb-[calc(env(safe-area-inset-bottom,0px)+var(--ds-space-xl))] pt-2">
+        <CoverArt src={coverUrl} alt={`Carátula de ${title}`} />
         <TrackInfo title={title} artist={artist} />
         <PlayingFrom
           prefix={playingFrom?.prefix}

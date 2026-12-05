@@ -19,6 +19,7 @@ export default function RoomCreateForm({ onCreated, onCancel }) {
   const [isPrivate, setIsPrivate] = useState(false)
   const [playlistId, setPlaylistId] = useState('')
   const [error, setError] = useState('')
+  const [errorField, setErrorField] = useState('')
   const [saving, setSaving] = useState(false)
 
   useEffect(() => {
@@ -112,14 +113,17 @@ export default function RoomCreateForm({ onCreated, onCancel }) {
     if (saving) return
 
     setError('')
+    setErrorField('')
 
     if (!name.trim()) {
       setError('Poné un nombre para la sala.')
+      setErrorField('name')
       return
     }
 
     if (!playlistId) {
       setError('Elegí una playlist como fuente de la sala.')
+      setErrorField('playlist')
       return
     }
 
@@ -150,9 +154,11 @@ export default function RoomCreateForm({ onCreated, onCancel }) {
           onChange={(event) => setName(event.target.value)}
           placeholder="Ej: Rock de la tarde"
           aria-label="Nombre de la sala"
+          aria-invalid={errorField === 'name' ? true : undefined}
+          aria-describedby={errorField === 'name' ? 'room-create-error' : undefined}
           maxLength={MAX_NAME}
           autoFocus
-          className="text-foreground TextRegluar w-full rounded px-3 py-2 Volume outline-none"
+          className="text-foreground TextRegluar w-full rounded px-3 py-2 Volume outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-ring"
         />
       </label>
 
@@ -165,7 +171,7 @@ export default function RoomCreateForm({ onCreated, onCancel }) {
           aria-label="Descripción de la sala"
           rows={2}
           maxLength={MAX_DESCRIPTION}
-          className="text-foreground TextRegluar w-full rounded px-3 py-2 Volume outline-none"
+          className="text-foreground TextRegluar w-full rounded px-3 py-2 Volume outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-ring"
         />
       </label>
 
@@ -191,7 +197,7 @@ export default function RoomCreateForm({ onCreated, onCancel }) {
             Privada
           </button>
         </div>
-        <p className="text-muted-foreground TextTiny">
+        <p className="text-muted-foreground TextMedium">
           {isPrivate
             ? 'No aparece en el listado. Se entra con el código.'
             : 'Aparece en el listado y cualquiera puede entrar sin código.'}
@@ -204,7 +210,9 @@ export default function RoomCreateForm({ onCreated, onCancel }) {
           value={playlistId}
           onChange={(event) => setPlaylistId(event.target.value)}
           aria-label="Playlist fuente de la sala"
-          className="text-foreground TextRegluar w-full rounded px-3 py-2 Volume outline-none"
+          aria-invalid={errorField === 'playlist' ? true : undefined}
+          aria-describedby={errorField === 'playlist' ? 'room-create-error' : undefined}
+          className="text-foreground TextRegluar w-full rounded px-3 py-2 Volume outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-ring"
         >
           {playlists.map((playlist) => (
             <option key={playlist.id} value={playlist.id}>
@@ -215,11 +223,15 @@ export default function RoomCreateForm({ onCreated, onCancel }) {
         </select>
       </label>
 
-      <p className="text-muted-foreground TextTiny">
+      <p className="text-muted-foreground TextMedium">
         Cupo máximo: 10 personas
       </p>
 
-      {error && <p className="rounded px-3 py-2 Salmon TextMedium">{error}</p>}
+      {error && (
+        <p id="room-create-error" role="alert" className="rounded px-3 py-2 Salmon TextMedium">
+          {error}
+        </p>
+      )}
 
       <div className="flex gap-2">
         <button

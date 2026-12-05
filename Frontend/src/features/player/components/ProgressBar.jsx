@@ -22,6 +22,7 @@ export default function ProgressBar({
   size = 'md',
   className = '',
   disabled = false,
+  describedBy,
 }) {
   const trackRef = useRef(null)
   const [isDragging, setIsDragging] = useState(false)
@@ -75,7 +76,7 @@ export default function ProgressBar({
 
   return (
     <div className={`flex w-full items-center gap-2 ${className}`}>
-      <span className="w-10 shrink-0 text-right TextTiny opacity-70 tabular-nums">
+      <span className="w-10 shrink-0 text-right TextMedium opacity-70 tabular-nums">
         {formatDuration(currentTime)}
       </span>
 
@@ -92,12 +93,14 @@ export default function ProgressBar({
         aria-valuemax={Math.round(safeDuration)}
         aria-valuenow={Math.round(currentTime)}
         aria-valuetext={`${formatDuration(currentTime)} de ${formatDuration(safeDuration)}`}
+        aria-disabled={disabled || undefined}
+        aria-describedby={describedBy}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={endDrag}
         onPointerCancel={endDrag}
         onKeyDown={handleKeyDown}
-        className={`group relative w-full cursor-pointer touch-none rounded-full Wall outline-none focus-visible:ring-2 focus-visible:ring-fucsia before:absolute before:inset-x-0 before:-inset-y-3 before:content-[''] ${trackHeight}`}
+        className={`group relative w-full ${disabled ? 'cursor-default' : 'cursor-pointer'} touch-none rounded-full Wall outline-none focus-visible:ring-2 focus-visible:ring-fucsia before:absolute before:inset-x-0 before:-inset-y-3 before:content-[''] ${trackHeight}`}
       >
         <div
           className="h-full rounded-full Fucsia"
@@ -105,14 +108,14 @@ export default function ProgressBar({
         />
 
         <div
-          className={`absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full Lighter opacity-0 transition-opacity group-hover:opacity-100 ${
+          className={`absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full Lighter opacity-0 transition-opacity ${disabled ? '' : 'group-hover:opacity-100'} ${
             isDragging ? 'opacity-100' : ''
           }`}
           style={{ left: percent }}
         />
       </div>
 
-      <span className="w-10 shrink-0 TextTiny opacity-70 tabular-nums">
+      <span className="w-10 shrink-0 TextMedium opacity-70 tabular-nums">
         {formatDuration(safeDuration)}
       </span>
     </div>

@@ -33,7 +33,7 @@ const NAV_ITEMS = [
 
 const COLECCION_ITEMS = [
   { label: 'Playlists', to: '/playlists', src: listMusicIcon },
-  { label: 'Albums', to: '/albums', src: albumIcon },
+  { label: 'Álbumes', to: '/albums', src: albumIcon },
   { label: 'Artistas', to: '/artistas', src: microphoneIcon },
 ]
 
@@ -101,36 +101,38 @@ export default function Sidebar() {
       </SidebarHeader>
 
       <SidebarContent>
-        <SidebarGroup>
-          <SidebarMenu>
-            {NAV_ITEMS.map((item) => (
-              <MenuItem
-                key={item.to}
-                item={item}
-                isActive={isActivePath(location.pathname, item.to)}
-              />
-            ))}
-          </SidebarMenu>
-        </SidebarGroup>
+        <nav aria-label="Principal" className="contents">
+          <SidebarGroup>
+            <SidebarMenu>
+              {NAV_ITEMS.map((item) => (
+                <MenuItem
+                  key={item.to}
+                  item={item}
+                  isActive={isActivePath(location.pathname, item.to)}
+                />
+              ))}
+            </SidebarMenu>
+          </SidebarGroup>
 
-        <SidebarGroup>
-          <SidebarGroupLabel>Mi Colección</SidebarGroupLabel>
-          <SidebarMenu>
-            {COLECCION_ITEMS.map((item) => (
-              <MenuItem
-                key={item.to}
-                item={item}
-                isActive={isActivePath(location.pathname, item.to)}
-              />
-            ))}
-          </SidebarMenu>
-        </SidebarGroup>
+          <SidebarGroup>
+            <SidebarGroupLabel>Mi Colección</SidebarGroupLabel>
+            <SidebarMenu>
+              {COLECCION_ITEMS.map((item) => (
+                <MenuItem
+                  key={item.to}
+                  item={item}
+                  isActive={isActivePath(location.pathname, item.to)}
+                />
+              ))}
+            </SidebarMenu>
+          </SidebarGroup>
 
-        <MyRooms />
+          <MyRooms />
 
-        <MisPlaylists />
+          <MisPlaylists />
 
-        <CollabPlaylists />
+          <CollabPlaylists />
+        </nav>
       </SidebarContent>
 
       <SidebarFooter>

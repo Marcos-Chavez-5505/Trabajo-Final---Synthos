@@ -50,6 +50,7 @@ export default function RecentSearchesCombobox({
   emptyLabel = 'Buscar por…',
   clearInputLabel = 'Limpiar búsqueda',
   removeLabel = 'Eliminar búsqueda',
+  searchLabel = 'Buscar',
   submitHint = 'Enter para buscar',
   className,
 }) {
@@ -139,6 +140,9 @@ export default function RecentSearchesCombobox({
           aria-label={placeholder}
           placeholder={placeholder}
           className="min-w-0 flex-1"
+          onSearch={() => submit(exactMatch ?? query)}
+          canSearch={query.trim() !== ''}
+          searchLabel={searchLabel}
           onChange={(event) => {
             if (event.target.value.trim() === '') setOwnValue('')
           }}

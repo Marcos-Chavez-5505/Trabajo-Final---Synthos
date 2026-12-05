@@ -45,10 +45,14 @@ export default function RoomHostInfo({
             to={`/profile/${userId}`}
             className={`${HOST_NAME_CLASS} hover:underline`}
           >
+            <span className="sr-only">Anfitrión: </span>
             {username}
           </Link>
         ) : (
-          <span className={HOST_NAME_CLASS}>{username}</span>
+          <span className={HOST_NAME_CLASS}>
+            <span className="sr-only">Anfitrión: </span>
+            {username}
+          </span>
         )}
         <Hearts rating={rating} count={ratingsCount} />
       </div>
@@ -80,7 +84,7 @@ function HostAvatar({ username, avatarUrl, hostId, badgeBorder }) {
   return (
     <Link
       to={`/profile/${hostId}`}
-      aria-label={`Ir al perfil de ${username}`}
+      aria-label={`Anfitrión: ${username}. Ir a su perfil`}
       className="relative block shrink-0 rounded-full"
     >
       {content}

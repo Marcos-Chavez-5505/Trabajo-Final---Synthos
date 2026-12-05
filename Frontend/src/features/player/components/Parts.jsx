@@ -1,35 +1,29 @@
 // Piezas visuales del reproductor expandido. Solo presentación.
 
 import { Link } from 'react-router-dom'
+import musicNoteIcon from '@synthos/shared/assets/icons/music_note.svg'
 
-export function CoverDisc({ src, alt, spinning }) {
+/**
+ * Carátula cuadrada (como en mobile). Se acota a 420px y al 45% del alto de la
+ * ventana para que en escritorio los controles entren sin scrollear.
+ */
+export function CoverArt({ src, alt }) {
   return (
-    <div className="[--disc:min(420px,calc(100vw_-_32px))] mx-auto h-[calc(var(--disc)/2_+_8px)] w-[var(--disc)] overflow-hidden">
-      <div
-        className="animate-spin relative -mt-[calc(var(--disc)/2_-_8px)] aspect-square w-full rounded-full bg-cover bg-center motion-reduce:[animation:none]"
-        style={{
-          backgroundImage: `url(${src})`,
-          animationDuration: '18s',
-          animationPlayState: spinning ? 'running' : 'paused',
-        }}
-        role="img"
-        aria-label={alt}
-      >
-        <span className="Volume absolute left-1/2 top-1/2 aspect-square w-[14%] -translate-x-1/2 -translate-y-1/2 rounded-full" />
-      </div>
+    <div className="SurfaceLight mx-auto flex aspect-square w-full max-w-[min(420px,45vh)] items-center justify-center overflow-hidden rounded-(--ds-radius-lg)">
+      {src ? (
+        <img src={src} alt={alt} className="h-full w-full object-cover" />
+      ) : (
+        <img src={musicNoteIcon} alt="" aria-hidden="true" className="size-16" />
+      )}
     </div>
   )
 }
 
 export function TrackInfo({ title, artist }) {
   return (
-    <div className="mt-[clamp(64px,1.5vh,128px)]">
-      <h2 className="text-[clamp(var(--ds-size-header2),6vw,var(--ds-size-header1))] font-bold leading-[1.1]">
-        {title}
-      </h2>
-      <p className="mt-1.5 text-[var(--ds-size-large)] leading-[var(--ds-lh-large)] text-muted-foreground">
-        {artist}
-      </p>
+    <div className="mx-auto flex w-full max-w-[min(420px,45vh)] flex-col gap-1 pt-4">
+      <h2 className="Header3 truncate">{title}</h2>
+      <p className="TextLarge truncate text-(--ds-light-muted)">{artist}</p>
     </div>
   )
 }
@@ -46,19 +40,20 @@ export function PlayingFrom({ prefix, name, href, onNavigate }) {
   if (!name) return null
 
   return (
-    <p className="text-muted-foreground mt-auto max-w-full truncate pt-[clamp(12px,4vh,40px)] text-center text-[var(--ds-size-medium)] leading-[var(--ds-lh-medium)]">
+    <p className="TextMedium max-w-full truncate pt-4 text-center text-(--ds-light-muted)">
       <span>Reproduciendo desde: </span>
       {prefix ? <span>{`${prefix} · `}</span> : null}
       {href ? (
         <Link
           to={href}
           onClick={onNavigate}
-          className="font-normal text-foreground underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
+          aria-label={`Ir a ${name}`}
+          className="text-(--ds-lighter) underline focus-visible:outline-2 focus-visible:outline-offset-2"
         >
           {name}
         </Link>
       ) : (
-        <strong className="font-normal text-foreground">{name}</strong>
+        <span className="text-(--ds-lighter)">{name}</span>
       )}
     </p>
   )

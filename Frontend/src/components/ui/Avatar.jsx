@@ -19,6 +19,8 @@ export default function Avatar({ src, name, className = '', to }) {
       <img
         src={src}
         alt={name ?? 'avatar'}
+        loading="lazy"
+        decoding="async"
         className={`bg-muted-foreground/15 object-cover ${classes}`}
       />
     )

@@ -223,15 +223,15 @@ function RoomsPageContent({ onRetry }) {
 
       <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3">
         <div className="w-full max-w-md flex-1 basis-72" role="search">
-          <div className="Volume flex items-center gap-2 rounded-full px-4 py-2">
+          <div className="Volume flex items-center gap-2 rounded-full px-4 py-2 focus-within:outline-2 focus-within:outline-ring">
             <img src={searchIcon} alt="" aria-hidden="true" className="h-4 w-4 shrink-0" />
             <input
               type="search"
               value={input}
               onChange={(event) => setInput(event.target.value)}
-              placeholder="Buscar sala o anfitriona"
-              aria-label="Buscar sala por nombre o por anfitriona"
-              className="text-foreground TextRegluar placeholder-muted-foreground/60 w-full bg-transparent outline-none"
+              placeholder="Buscar sala o anfitrión"
+              aria-label="Buscar sala por nombre o por anfitrión"
+              className="text-foreground TextRegluar placeholder-muted-foreground w-full bg-transparent outline-none"
             />
           </div>
         </div>
@@ -248,6 +248,7 @@ function RoomsPageContent({ onRetry }) {
         />
       ) : (
         <>
+          <h2 className="sr-only">Salas disponibles</h2>
           <ul
             aria-busy={!isCurrent}
             className={`mt-8 grid grid-cols-1 gap-4 transition-opacity md:grid-cols-2 xl:grid-cols-3 ${
@@ -364,6 +365,7 @@ function JoinRoomButton({ room, full, isCurrent, blockedByHost, switching }) {
         <button
           type="button"
           onClick={() => navigate(`/salas/${room.id}`)}
+          aria-label={`Ir a mi sala ${room.name}`}
           className="rounded-full px-6 py-2.5 Fucsia Button text-surface font-bold hover:brightness-110"
         >
           Ir a mi sala
@@ -379,6 +381,7 @@ function JoinRoomButton({ room, full, isCurrent, blockedByHost, switching }) {
           type="button"
           disabled
           title="Cierra tu sala para entrar a otra"
+          aria-label={`Cierra tu sala para entrar a ${room.name}`}
           className="rounded-full px-6 py-2.5 Volume Button font-bold disabled:cursor-not-allowed disabled:opacity-50"
         >
           Cierra tu sala
@@ -393,7 +396,15 @@ function JoinRoomButton({ room, full, isCurrent, blockedByHost, switching }) {
         type="button"
         onClick={handleJoin}
         disabled={pending || full}
-        aria-label={full ? 'Sala llena' : undefined}
+        aria-label={
+          full
+            ? `Sala ${room.name} llena`
+            : pending
+              ? `Uniéndote a ${room.name}`
+              : switching
+                ? `Cambiar a la sala ${room.name}`
+                : `Unirme a ${room.name}`
+        }
         className="rounded-full px-6 py-2.5 Fucsia Button text-surface font-bold hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:brightness-100"
       >
         {full
@@ -415,7 +426,7 @@ function EmptyState({ hasQuery, onRetry }) {
         src={roomIcon}
         alt=""
         aria-hidden="true"
-        className="mx-auto h-10 w-10 invert opacity-50"
+        className="mx-auto h-10 w-10"
       />
       {hasQuery ? (
         <>

@@ -84,6 +84,7 @@ function AlbumsPageContent({ onRetry }) {
                   label={ALBUM_TYPE_LABELS[album.type] ?? album.type}
                   coverUrl={album.coverUrl}
                   onPlay={() => navigate(`/albums/${album.id}`)}
+                dimOnHover
                 />
               </li>
             ))}
@@ -144,7 +145,7 @@ function EmptyState({ isLoading, onRetry }) {
         src={albumIcon}
         alt=""
         aria-hidden="true"
-        className="mx-auto h-10 w-10 invert opacity-50"
+        className="mx-auto h-10 w-10"
       />
       <p className="text-foreground Header4 mt-4">Todavía no hay álbumes</p>
       <p className="text-muted-foreground TextRegluar mt-1">

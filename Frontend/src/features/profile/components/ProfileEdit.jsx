@@ -130,6 +130,7 @@ function ProfileEditForm({ onClose }) {
               type="button"
               onClick={() => fileInputRef.current?.click()}
               disabled={busy}
+              aria-label="Elegir foto de perfil"
               className="Button cursor-pointer rounded px-2 text-foreground hover:brightness-75 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50"
             >
               Elegir foto
@@ -178,33 +179,39 @@ function ProfileEditForm({ onClose }) {
           />
         </div>
 
-        <div className="flex min-w-0 flex-col sm:h-40">
+        <div className="flex min-w-0 flex-col sm:min-h-40">
+          <label htmlFor="profile-edit-username" className="TextMedium mb-1 shrink-0 px-1 text-muted-foreground">
+            Nombre de usuario
+          </label>
           <input
+            id="profile-edit-username"
             type="text"
             value={username}
             onChange={(event) => setUsername(event.target.value)}
-            aria-label="Nombre de usuario"
             placeholder="Nombre de usuario"
-            className="TextRegluar Placeholder h-10 w-full shrink-0 rounded bg-(--ds-shadow) px-4 outline-none focus-visible:ring-1 focus-visible:ring-ring"
+            className="TextRegluar Placeholder h-10 w-full shrink-0 rounded bg-(--ds-shadow) px-4 outline-none focus-visible:ring-2 focus-visible:ring-ring"
           />
 
           {user?.email && (
             <p className="TextMedium mt-2 shrink-0 truncate px-1 text-muted-foreground">{user.email}</p>
           )}
 
+          <label htmlFor="profile-edit-bio" className="TextMedium mt-3 mb-1 shrink-0 px-1 text-muted-foreground">
+            Biografía
+          </label>
           <textarea
+            id="profile-edit-bio"
             value={bio}
             maxLength={MAX_BIO}
             onChange={(event) => setBio(event.target.value)}
-            aria-label="Biografía"
             aria-describedby="bio-count"
             placeholder="Contá algo sobre vos"
             rows={3}
-            className="TextRegluar Placeholder mt-3 min-h-22 w-full flex-1 resize-none rounded bg-(--ds-shadow) px-4 py-2 outline-none focus-visible:ring-1 focus-visible:ring-ring sm:min-h-0"
+            className="TextRegluar Placeholder min-h-22 w-full flex-1 resize-none rounded bg-(--ds-shadow) px-4 py-2 outline-none focus-visible:ring-2 focus-visible:ring-ring"
           />
           <div
             id="bio-count"
-            className={`TextTiny mt-1 shrink-0 px-1 text-right font-bold ${
+            className={`TextMedium mt-1 shrink-0 px-1 text-right font-bold ${
               bioTooLong ? 'text-destructive' : 'text-muted-foreground'
             }`}
           >

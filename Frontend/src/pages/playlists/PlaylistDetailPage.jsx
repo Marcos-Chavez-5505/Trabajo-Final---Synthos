@@ -23,6 +23,7 @@ import {
   removePlaylistMember,
   removeSongFromPlaylist,
   sendInvitation,
+  subscribeToPlaylists,
   updatePlaylist,
   uploadPlaylistCover,
   updatePlaylistSongsOrder,
@@ -56,7 +57,7 @@ export default function PlaylistDetailPage() {
   const navigate = useNavigate()
   const isMobile = useBreakpoint() === 'mobile'
   const { user } = useAuth()
-  const { playSongs, removeFromPlaylistQueue, clearQueueIfSource } = usePlayer()
+  const { playSongs, addToQueue, roomMode, removeFromPlaylistQueue, clearQueueIfSource } = usePlayer()
   const { isFavorite } = useFavorites()
 
   const userId = user?.id ?? null
@@ -98,6 +99,21 @@ export default function PlaylistDetailPage() {
   useEffect(() => {
     loadPlaylist()
   }, [loadPlaylist])
+
+  const isFavoritesPlaylist = Boolean(playlist?.isFavorites)
+
+  useEffect(
+    () =>
+      subscribeToPlaylists((change) => {
+        if (change?.type !== 'songAdded' && change?.type !== 'songRemoved') return
+        if (change.type === 'songRemoved' && removingIds.has(String(change.songId))) return
+        const isThisPlaylist = change.favorites
+          ? isFavoritesPlaylist
+          : String(change.playlistId) === String(id)
+        if (isThisPlaylist) loadPlaylist()
+      }),
+    [id, isFavoritesPlaylist, loadPlaylist, removingIds]
+  )
 
   // El creador administra invitaciones también en playlists personales: puede
   // invitar cuando quiera (la playlist pasa a colaborativa) y, si vuelve a
@@ -610,7 +626,12 @@ export default function PlaylistDetailPage() {
   }, [flush])
 
   if (loading) {
-    return <p className="text-muted-foreground TextRegluar px-6 py-4">Cargando…</p>
+    return (
+      <section className="px-6 py-16 text-center">
+        <h1 className="sr-only">Playlist</h1>
+        <p className="text-muted-foreground TextRegluar">Cargando…</p>
+      </section>
+    )
   }
   if (!playlist) {
     return <NotFound />
@@ -640,6 +661,13 @@ export default function PlaylistDetailPage() {
                   playlistId: id,
                   isFavorites: Boolean(playlist.isFavorites),
                 })
+            : undefined
+        }
+        onAddToQueue={
+          playable.length > 0 && !roomMode
+            ? () => {
+                if (addToQueue(playable)) toastMessages.playlistQueued(playlist.name)
+              }
             : undefined
         }
       />
@@ -828,7 +856,7 @@ function UnavailableRow() {
 function NotFound() {
   return (
     <div className="py-16 text-center">
-      <p className="text-foreground Header4">No encontramos esa playlist</p>
+      <h1 className="text-foreground Header4">No encontramos esa playlist</h1>
       <p className="text-muted-foreground TextRegluar mt-1">
         Puede que la hayas eliminado, o que no sea tuya.
       </p>

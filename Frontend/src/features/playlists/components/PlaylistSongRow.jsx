@@ -55,6 +55,8 @@ export default function PlaylistSongRow({
   const dotsButtonRef = useRef(null)
   const removeButtonRef = useRef(null)
   const indexInputRef = useRef(null)
+  const moveButtonRef = useRef(null)
+  const keyboardOpenRef = useRef(false)
   const skipCommitRef = useRef(false)
   const animationRef = useRef(null)
   const didDragRef = useRef(false)
@@ -109,6 +111,7 @@ export default function PlaylistSongRow({
   )
 
   const close = useCallback(() => {
+    keyboardOpenRef.current = false
     setIndexDraft(null)
     if (indexInputRef.current && document.activeElement === indexInputRef.current) {
       // El blur que dispara este cierre no debe volver a confirmar el valor.
@@ -119,6 +122,16 @@ export default function PlaylistSongRow({
   }, [settleSide])
 
   useEffect(() => () => animationRef.current?.stop(), [])
+
+  useEffect(() => {
+    if (openSide === 'index' && keyboardOpenRef.current) indexInputRef.current?.focus()
+  }, [openSide])
+
+  const closeAndReturnFocus = (action) => {
+    const fromKeyboard = keyboardOpenRef.current
+    action()
+    if (fromKeyboard) requestAnimationFrame(() => moveButtonRef.current?.focus())
+  }
 
   // Si pierde el permiso de su lado mientras está abierta, se cierra.
   useEffect(() => {
@@ -258,14 +271,14 @@ export default function PlaylistSongRow({
     if (event.key === 'Enter') {
       event.preventDefault()
       event.stopPropagation()
-      commitIndex()
+      closeAndReturnFocus(commitIndex)
       return
     }
 
     if (event.key === 'Escape') {
       event.preventDefault()
       event.stopPropagation()
-      close()
+      closeAndReturnFocus(close)
     }
   }
 
@@ -312,7 +325,7 @@ export default function PlaylistSongRow({
               tabIndex={openSide === 'index' ? 0 : -1}
               aria-label={`Posición de ${song.title}, entre 1 y ${Math.max(1, total)}`}
               title="Mover a la posición"
-              className="h-8 w-14 rounded border border-input bg-transparent p-0 text-center TextMedium text-foreground outline-none focus:border-ring"
+              className="h-8 w-14 rounded border border-input bg-transparent p-0 text-center TextMedium text-foreground outline-none focus:border-ring focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-ring"
             />
           </div>
         </motion.div>
@@ -359,13 +372,19 @@ export default function PlaylistSongRow({
       >
         {canReorder && (
           <button
+            ref={moveButtonRef}
             type="button"
             onPointerDown={(event) => {
               if (openSide) close()
               onDragHandlePointerDown?.(event)
             }}
+            onClick={(event) => {
+              if (event.detail !== 0) return
+              keyboardOpenRef.current = true
+              settleSide('index')
+            }}
             aria-label={`Mover ${song.title}`}
-            title="Arrastrar para reordenar"
+            title="Arrastrar para reordenar, o Enter para elegir la posición"
             className="shrink-0 cursor-grab touch-none rounded px-1 py-1"
           >
             <img src={hamburgerMenuIcon} alt="" aria-hidden="true" className="h-4 w-4" />

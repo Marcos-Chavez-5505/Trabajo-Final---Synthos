@@ -1,5 +1,7 @@
+import { useMemo } from 'react'
 import musicNoteIcon from '@synthos/shared/assets/icons/music_note.svg'
 import QueueActionButton from '@/components/actions/QueueActionButton.jsx'
+import GenresTicker from '@/components/cards/GenresTicker.jsx'
 
 /**
  * Tarjeta de canción compacta, sin overlay: carátula cuadrada y texto debajo
@@ -21,7 +23,10 @@ export default function MiniMediaCard({
   coverUrl = null,
   onPlay,
   onAddToQueue,
+  dimOnHover = false,
 }) {
+  const genres = useMemo(() => (label ? label.split(' · ') : []), [label])
+
   const handleKeyDown = (event) => {
     if (event.key !== 'Enter' && event.key !== ' ') return
 
@@ -36,12 +41,16 @@ export default function MiniMediaCard({
         role={onPlay ? 'button' : undefined}
         tabIndex={onPlay ? 0 : undefined}
         onKeyDown={onPlay ? handleKeyDown : undefined}
-        className="Light mb-2 flex aspect-square w-full cursor-pointer items-center justify-center overflow-hidden CardRadius"
+        className={`Light mb-2 flex aspect-square w-full cursor-pointer items-center justify-center overflow-hidden CardRadius ${
+          dimOnHover ? 'transition-opacity group-hover:opacity-90' : ''
+        }`}
       >
         {coverUrl ? (
           <img
             src={coverUrl}
             alt={`Carátula de ${title}`}
+            loading="lazy"
+            decoding="async"
             className="h-full w-full object-cover"
           />
         ) : (
@@ -60,7 +69,9 @@ export default function MiniMediaCard({
 
       <p className="text-foreground TextRegluar truncate">{title}</p>
       <p className="text-muted-foreground TextMedium mt-0.5 truncate">{artist}</p>
-      <p className="text-accent TextTiny mt-0.5 truncate uppercase">{label}</p>
+      <div className="text-accent TextMedium mt-0.5 font-bold uppercase">
+        <GenresTicker genres={genres} />
+      </div>
     </article>
   )
 }

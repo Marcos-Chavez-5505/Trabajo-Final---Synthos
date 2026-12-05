@@ -48,7 +48,7 @@ export default function JoinRoomForm({
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       {currentRoom && (
-        <div className="rounded-lg px-3 py-2 Volume TextTiny">
+        <div className="rounded-lg px-3 py-2 Volume TextMedium">
           <p>
             {isCurrentHost
               ? `Estás administrando «${currentRoom.name}». Cerrala para entrar a otra.`
@@ -65,8 +65,10 @@ export default function JoinRoomForm({
       )}
 
       <div className="space-y-1">
-        {/* <span className="text-muted-foreground TextMedium">Código de la sala</span> */}
-        <div className="Volume flex items-center gap-2 rounded-full px-4 py-2">
+        <label htmlFor="join-room-code" className="block text-muted-foreground TextMedium">
+          Código de la sala
+        </label>
+        <div className="Volume flex items-center gap-2 rounded-full px-4 py-2 focus-within:outline-2 focus-within:outline-ring">
           <img
             src={searchIcon}
             alt=""
@@ -74,19 +76,25 @@ export default function JoinRoomForm({
             className="h-4 w-4 shrink-0"
           />
           <input
+            id="join-room-code"
             type="text"
             value={code}
             onChange={(event) => setCode(event.target.value.toUpperCase())}
             placeholder="ABC123"
-            aria-label="Código de la sala"
+            aria-invalid={error ? true : undefined}
+            aria-describedby={error ? 'join-room-error' : undefined}
             maxLength={12}
             autoFocus
-            className="text-foreground TextRegluar placeholder-muted-foreground/60 w-full bg-transparent outline-none"
+            className="text-foreground TextRegluar placeholder-muted-foreground w-full bg-transparent outline-none"
           />
         </div>
       </div>
 
-      {error && <p className="rounded px-3 py-2 Salmon TextMedium">{error}</p>}
+      {error && (
+        <p id="join-room-error" role="alert" className="rounded px-3 py-2 Salmon TextMedium">
+          {error}
+        </p>
+      )}
 
       <div className="flex gap-2">
         <button

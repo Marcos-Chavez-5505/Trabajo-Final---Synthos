@@ -25,6 +25,7 @@ function ToastViewport({
   return (
     <ToastPrimitive.Viewport
       data-slot="toast-viewport"
+      aria-label="Avisos"
       className={cn(
         // `bottom-24` (96px) deja libre la PlayerBar (carátula de 48px + py-3
         // + borde = 72px). El viewport es `fixed` y vive en el portal, así que
