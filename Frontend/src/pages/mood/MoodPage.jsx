@@ -252,13 +252,10 @@ export default function MoodPage() {
 					will-change: transform;
 					background: linear-gradient(
 						180deg,
-						transparent 46%,
-						color-mix(in srgb, var(--ds-fucsia) 20%, transparent) 48%,
-						color-mix(in srgb, var(--ds-fucsia) 80%, transparent) 49%,
-						var(--ds-lighter) 50%,
-						color-mix(in srgb, var(--ds-fucsia) 80%, transparent) 51%,
-						color-mix(in srgb, var(--ds-fucsia) 20%, transparent) 52%,
-						transparent 54%
+						transparent 49%,
+						var(--ds-fucsia) 49%,
+						var(--ds-fucsia) 51%,
+						transparent 51%
 					);
 					filter: blur(1px) drop-shadow(0 0 6px var(--ds-fucsia));
 					animation: mood-camera-scan 1.5s linear infinite;
