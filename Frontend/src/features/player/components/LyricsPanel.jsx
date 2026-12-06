@@ -1,14 +1,13 @@
 import { useLayoutEffect, useRef } from 'react'
-import { findActiveLineIndex, usePlayerTime } from '@synthos/shared'
+import { useActiveLyricIndex } from '@synthos/shared'
 
 const COLUMN_CLASS = 'mx-auto w-[min(600px,calc(100%_-_32px))] text-center'
 
 function SyncedLines({ lines, onSeekLine }) {
-  const { currentTime } = usePlayerTime()
   const containerRef = useRef(null)
   const listRef = useRef(null)
   const lineRefs = useRef([])
-  const activeIndex = findActiveLineIndex(lines, currentTime * 1000)
+  const activeIndex = useActiveLyricIndex(lines)
 
   useLayoutEffect(() => {
     const container = containerRef.current
@@ -24,7 +23,7 @@ function SyncedLines({ lines, onSeekLine }) {
     <div ref={containerRef} className="relative min-h-0 flex-1 overflow-hidden">
       <ol
         ref={listRef}
-        className={`${COLUMN_CLASS} relative flex flex-col gap-1 transition-transform duration-500 ease-out motion-reduce:transition-none`}
+        className={`${COLUMN_CLASS} relative flex flex-col gap-1 transition-transform duration-150 ease-out motion-reduce:transition-none`}
       >
         {lines.map((line, index) => {
           const isActive = index === activeIndex

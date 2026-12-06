@@ -1,13 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { Animated, Easing, Pressable, ScrollView, Text, View } from "react-native";
-import { findActiveLineIndex, usePlayerTime } from "@synthos/shared";
+import { useActiveLyricIndex } from "@synthos/shared";
 import { spacing } from "../../../theme";
 import { useReducedMotionPreference } from "../../ui/Toast/useReducedMotionPreference";
 import { LYRICS_PANEL_STYLES as styles } from "./LyricsPanel.styles";
 
 function SyncedLines({ lines, onSeekLine, width }) {
-	const { currentTime } = usePlayerTime();
-	const activeIndex = findActiveLineIndex(lines, currentTime * 1000);
+	const activeIndex = useActiveLyricIndex(lines);
 	const reduceMotion = useReducedMotionPreference();
 	const [translateY] = useState(() => new Animated.Value(0));
 	const offsets = useRef([]);
@@ -27,7 +26,7 @@ function SyncedLines({ lines, onSeekLine, width }) {
 
 		Animated.timing(translateY, {
 			toValue: target,
-			duration: 500,
+			duration: 150,
 			easing: Easing.out(Easing.cubic),
 			useNativeDriver: true,
 		}).start();
