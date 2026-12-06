@@ -20,6 +20,7 @@ export default function FollowButton({
 	compact = false,
 	variant = "default",
 	style,
+	label,
 }) {
 	if (!canFollow) return null;
 
@@ -39,7 +40,7 @@ export default function FollowButton({
 				style,
 			]}
 			accessibilityRole="button"
-			accessibilityLabel={isFollowing ? "Dejar de seguir" : "Seguir"}
+			accessibilityLabel={isFollowing ? "Dejar de seguir" : (label ?? "Seguir")}
 			accessibilityState={{
 				selected: isFollowing,
 				disabled,
@@ -47,7 +48,9 @@ export default function FollowButton({
 			}}
 		>
 			<Text style={[styles.label, compact && styles.compactLabel]}>
-				{loading ? "Cargando…" : isFollowing ? "Siguiendo" : "Seguir"}
+				{loading
+					? "Cargando…"
+					: (label ?? (isFollowing ? "Siguiendo" : "Seguir"))}
 			</Text>
 		</Pressable>
 	);
