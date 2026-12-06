@@ -8,6 +8,7 @@ import { EmptyState } from "../../components/ui/EmptyState/EmptyState";
 import { MusicNoteIcon } from "../../components/icons";
 import { showActionError } from "../../lib/toastMessages";
 import useSearchAnnouncement from "./useSearchAnnouncement";
+import SearchArtistsRow from "./SearchArtistsRow";
 
 export default function SearchSongs(props) {
 	const [retryKey, setRetryKey] = useState(0);
@@ -59,6 +60,7 @@ function SearchSongsContent({ query, filter, retry }) {
 					showsVerticalScrollIndicator={false}
 					contentContainerStyle={{ gap: 10, paddingBottom: 120 }}
 				>
+					{filter === "artist" ? <SearchArtistsRow query={query} /> : null}
 					{results.items?.length ? (
 						results.items.map((song, index) => (
 							<SongRow

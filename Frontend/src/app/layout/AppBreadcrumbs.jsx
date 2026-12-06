@@ -21,13 +21,14 @@ import { buildBreadcrumbs } from '@/lib/breadcrumbs.js'
  * publica cada página con `useBreadcrumbLabel`.
  */
 export default function AppBreadcrumbs() {
-  const { pathname } = useLocation()
+  const { pathname, state } = useLocation()
   const contexto = useContext(BreadcrumbLabelsContext)
   const labels = contexto?.labels
+  const origen = state?.breadcrumbOrigen ?? null
 
   const migas = useMemo(
-    () => buildBreadcrumbs(pathname, labels ?? {}),
-    [pathname, labels]
+    () => buildBreadcrumbs(pathname, labels ?? {}, origen),
+    [pathname, labels, origen]
   )
 
   // Una sola miga (Home) es ruido; fuera del mapa tampoco se muestra.

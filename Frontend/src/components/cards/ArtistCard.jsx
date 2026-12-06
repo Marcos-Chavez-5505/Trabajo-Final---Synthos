@@ -8,7 +8,7 @@ import Avatar from "@/components/ui/Avatar.jsx";
  * Es presentacional, igual que `MediaCard` y `UserRow`: recibe el artista ya
  * mapeado por `artistsService` y no pide datos.
  */
-export default function ArtistCard({ artist }) {
+export default function ArtistCard({ artist, linkState }) {
 	const albumsLabel = `${artist.albumsCount} ${
 		artist.albumsCount === 1 ? "álbum" : "álbumes"
 	}`;
@@ -17,6 +17,7 @@ export default function ArtistCard({ artist }) {
 		<article className="MiniMediaCardWidth shrink-0">
 			<Link
 				to={`/artistas/${artist.id}`}
+				state={linkState}
 				className="group block CardRadius focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
 			>
 				<Avatar

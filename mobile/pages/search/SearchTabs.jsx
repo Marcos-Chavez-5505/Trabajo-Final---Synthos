@@ -1,24 +1,8 @@
 import { Pressable, ScrollView, Text } from "react-native";
-import { SONG_SEARCH_FILTERS, SONG_SEARCH_FILTER_LABELS } from "@synthos/shared";
 import { colors, fontSize, fontWeight, radius, spacing } from "../../theme";
-import { SEARCH_TABS } from "./constants";
+import { SEARCH_TABS_LIST } from "./constants";
 
-// Una sola fila: los cuatro parámetros de canciones más las dos búsquedas que
-// ya existían (Álbumes y Personas). Sin chips duplicados ni segunda línea.
-const SONG_CHIPS = SONG_SEARCH_FILTERS.map((key) => ({
-	key,
-	label: SONG_SEARCH_FILTER_LABELS[key],
-	tab: SEARCH_TABS.SONGS,
-}));
-
-const RESOURCE_CHIPS = [
-	{ key: SEARCH_TABS.ALBUMS, label: "Álbumes", tab: SEARCH_TABS.ALBUMS },
-	{ key: SEARCH_TABS.PEOPLE, label: "Personas", tab: SEARCH_TABS.PEOPLE },
-];
-
-const CHIPS = [...SONG_CHIPS, ...RESOURCE_CHIPS];
-
-export default function SearchTabs({ tab, filter, onSelect }) {
+export default function SearchTabs({ tab, onSelect }) {
 	return (
 		<ScrollView
 			horizontal
@@ -28,16 +12,13 @@ export default function SearchTabs({ tab, filter, onSelect }) {
 			accessibilityRole="tablist"
 			accessibilityLabel="Parámetros de búsqueda"
 		>
-			{CHIPS.map((chip) => {
-				const isActive =
-					chip.tab === SEARCH_TABS.SONGS
-						? tab === SEARCH_TABS.SONGS && chip.key === filter
-						: tab === chip.tab;
+			{SEARCH_TABS_LIST.map((chip) => {
+				const isActive = tab === chip.key;
 
 				return (
 					<Pressable
 						key={chip.key}
-						onPress={() => onSelect?.(chip)}
+						onPress={() => onSelect?.(chip.key)}
 						accessibilityRole="tab"
 						accessibilityState={{ selected: isActive }}
 						hitSlop={{ top: 9, bottom: 9 }}

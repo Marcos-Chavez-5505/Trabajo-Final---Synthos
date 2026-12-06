@@ -1,8 +1,9 @@
 import { useEffect, useMemo } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { buildPageRange, useSearchAlbums, ALBUM_TYPE_LABELS } from '@synthos/shared'
 import MiniMediaCard from '@/components/cards/MiniMediaCard.jsx'
 import { toastMessages } from '@/lib/toastMessages.js'
+import { searchOriginState } from '../lib/breadcrumbOrigin.js'
 import {
   Pagination,
   PaginationContent,
@@ -16,6 +17,7 @@ import {
 export default function SearchAlbums() {
   const [searchParams, setSearchParams] = useSearchParams()
   const navigate = useNavigate()
+  const location = useLocation()
 
   const query = searchParams.get('q') ?? ''
   const page = Math.max(Number(searchParams.get('page')) || 1, 1)
@@ -100,7 +102,9 @@ export default function SearchAlbums() {
                   artist={album.artistName ?? 'Artista desconocido'}
                   label={ALBUM_TYPE_LABELS[album.type] ?? album.type}
                   coverUrl={album.coverUrl}
-                  onPlay={() => navigate(`/albums/${album.id}`)}
+                  onPlay={() =>
+                    navigate(`/albums/${album.id}`, { state: searchOriginState(location) })
+                  }
                   dimOnHover
                 />
               </li>
