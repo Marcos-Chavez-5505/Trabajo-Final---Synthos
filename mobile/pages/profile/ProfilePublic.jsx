@@ -181,7 +181,7 @@ function ProfilePublicContent({ route, retry }) {
 											</Text>
 										) : !follow.loading && !follow.isMutual ? (
 											<Text style={styles.notice} numberOfLines={2}>
-												Necesitás seguirse mutuamente para recomendarle una
+												Necesitan seguirse mutuamente para recomendarle una
 												canción.
 											</Text>
 										) : null}
