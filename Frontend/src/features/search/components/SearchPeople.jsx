@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { buildPageRange, useSearchPeople } from '@synthos/shared'
 import { toastMessages } from '@/lib/toastMessages.js'
@@ -21,8 +21,17 @@ export default function SearchPeople() {
   const query = searchParams.get('q') ?? ''
   const page = Math.max(Number(searchParams.get('page')) || 1, 1)
   const filtro = searchParams.get('filtro')
+  const peopleFilter = filtro === 'genre' ? 'genre' : 'username'
 
-  const { isLoading, error, results, retry } = useSearchPeople(query, page, PEOPLE_PAGE_SIZE)
+  const { isLoading, error, results, retry } = useSearchPeople(query, page, PEOPLE_PAGE_SIZE, peopleFilter)
+
+  const [settled, setSettled] = useState(null)
+  if (!isLoading && !error && settled?.results !== results) {
+    setSettled({ results, filter: peopleFilter })
+  }
+  const showStale = isLoading && settled !== null
+  const shown = showStale ? settled.results : results
+  const shownFilter = showStale ? settled.filter : peopleFilter
 
   useEffect(() => {
     if (error) toastMessages.searchPeopleError(error)
@@ -47,12 +56,12 @@ export default function SearchPeople() {
     return `?${params.toString()}`
   }
 
-  const isFirstPage = results.page <= 1
-  const isLastPage = results.page >= results.totalPages
+  const isFirstPage = shown.page <= 1
+  const isLastPage = shown.page >= shown.totalPages
 
   const pages = useMemo(
-    () => buildPageRange(results.page, results.totalPages),
-    [results.page, results.totalPages]
+    () => buildPageRange(shown.page, shown.totalPages),
+    [shown.page, shown.totalPages]
   )
 
   const statusMessage = isLoading
@@ -60,15 +69,15 @@ export default function SearchPeople() {
     : error
       ? 'No pudimos completar la búsqueda'
       : query
-        ? `${results.total} ${results.total === 1 ? 'resultado' : 'resultados'} para "${query}"`
+        ? `${shown.total} ${shown.total === 1 ? 'resultado' : 'resultados'} para "${query}"`
         : ''
 
   return (
-    <section className="px-6 py-4" aria-busy={isLoading}>
+    <section className={`px-6 py-4 ${showStale ? 'opacity-60' : ''}`} aria-busy={isLoading}>
       <p className="sr-only" role="status">
         {statusMessage}
       </p>
-      {isLoading ? (
+      {isLoading && !showStale ? (
         <p className="text-muted-foreground TextRegluar">Buscando…</p>
       ) : error ? (
         <div className="py-12 text-center">
@@ -82,31 +91,33 @@ export default function SearchPeople() {
             Reintentar
           </button>
         </div>
-      ) : results.items.length === 0 ? (
+      ) : shown.items.length === 0 ? (
         <div className="py-12 text-center">
           <p className="text-foreground Header4 mb-1">Sin resultados</p>
           <p className="text-muted-foreground TextRegluar">
             {query
-              ? `No encontramos personas para "${query}". Probá con otro término.`
+              ? shownFilter === 'genre'
+                ? `Nadie tiene "${query}" como género más escuchado. Probá con otro género.`
+                : `No encontramos personas para "${query}". Probá con otro término.`
               : 'No hay personas para mostrar.'}
           </p>
         </div>
       ) : (
         <>
           <ul className="mx-auto flex max-w-md flex-col gap-3">
-            {results.items.map((person) => (
-              <li key={`${results.page}-${person.id}`}>
-                <SearchPersonRow person={person} />
+            {shown.items.map((person) => (
+              <li key={`${shown.page}-${person.id}`}>
+                <SearchPersonRow person={person} showGenre={shownFilter === 'genre'} />
               </li>
             ))}
           </ul>
 
-          {results.totalPages > 1 && (
+          {shown.totalPages > 1 && (
             <Pagination className="mt-10">
               <PaginationContent>
                 <PaginationItem>
                   <PaginationPrevious
-                    render={<Link to={pageHref(results.page - 1)} />}
+                    render={<Link to={pageHref(shown.page - 1)} />}
                     aria-disabled={isFirstPage}
                     className={isFirstPage ? 'pointer-events-none opacity-50' : undefined}
                   />
@@ -120,7 +131,7 @@ export default function SearchPeople() {
                   ) : (
                     <PaginationItem key={entry}>
                       <PaginationLink
-                        isActive={entry === results.page}
+                        isActive={entry === shown.page}
                         render={<Link to={pageHref(entry)} />}
                       >
                         {entry}
@@ -131,7 +142,7 @@ export default function SearchPeople() {
 
                 <PaginationItem>
                   <PaginationNext
-                    render={<Link to={pageHref(results.page + 1)} />}
+                    render={<Link to={pageHref(shown.page + 1)} />}
                     aria-disabled={isLastPage}
                     className={isLastPage ? 'pointer-events-none opacity-50' : undefined}
                   />

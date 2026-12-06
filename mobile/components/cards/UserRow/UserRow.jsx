@@ -4,7 +4,7 @@ import GeneralRow from "../GeneralRow/GeneralRow";
 /**
  * Fila de persona en listas y búsqueda.
  */
-export default function UserRow({ person, onPress, action = null }) {
+export default function UserRow({ person, onPress, action = null, footer = null }) {
 	return (
 		<GeneralRow
 			leading={
@@ -15,6 +15,7 @@ export default function UserRow({ person, onPress, action = null }) {
 			}
 			title={person.username}
 			subtitle={person.bio || "Sin bio todavía."}
+			labelContent={footer}
 			action={action}
 			onPress={onPress}
 			accessibilityLabel={

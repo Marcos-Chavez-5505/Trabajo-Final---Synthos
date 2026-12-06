@@ -22,7 +22,7 @@ import { searchOriginState } from '../lib/breadcrumbOrigin.js'
  *
  * @param {{person: {id: string, username: string, avatarUrl?: string|null, bio?: string, isFollowing?: boolean, followsMe?: boolean}}} props
  */
-export default function SearchPersonRow({ person }) {
+export default function SearchPersonRow({ person, showGenre = false }) {
   const { user } = useAuth()
   const location = useLocation()
   const viewerId = user?.id ?? null
@@ -61,6 +61,7 @@ export default function SearchPersonRow({ person }) {
     <UserRow
       person={person}
       linkState={searchOriginState(location)}
+      genre={showGenre ? person.topGenre : null}
       badge={
         isMutual ? (
           <span className="TextMedium text-muted-foreground inline-flex items-center gap-1.5">

@@ -1,5 +1,5 @@
 import { Pressable, ScrollView, Text } from "react-native";
-import { colors, fontSize, fontWeight, radius, spacing } from "../../theme";
+import { colors, fontWeight, radius, spacing, text } from "../../theme";
 import { SEARCH_TABS_LIST } from "./constants";
 
 export default function SearchTabs({ tab, onSelect }) {
@@ -31,9 +31,9 @@ export default function SearchTabs({ tab, onSelect }) {
 					>
 						<Text
 							style={{
-								color: colors.textPrimary,
-								fontSize: fontSize.sm,
-								fontWeight: fontWeight.regular,
+								...text.medium,
+								fontWeight: fontWeight.bold,
+								color: isActive ? colors.background : colors.textPrimary,
 								opacity: isActive ? 1 : 0.7,
 							}}
 						>

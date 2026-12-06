@@ -13,7 +13,7 @@ import { showActionError } from "../../lib/toastMessages";
  * solo ejecuta la mutación puntual y actualiza su propio botón, sin volver a
  * pedir la búsqueda completa.
  */
-export default function SearchPersonRow({ person, onPress }) {
+export default function SearchPersonRow({ person, onPress, showGenre = false }) {
 	const { user } = useAuth();
 	const viewerId = user?.id ?? null;
 	const canFollow = Boolean(viewerId) && String(viewerId) !== String(person.id);
@@ -47,6 +47,19 @@ export default function SearchPersonRow({ person, onPress }) {
 		<UserRow
 			person={person}
 			onPress={onPress}
+			footer={
+				showGenre && person.topGenre ? (
+					<View
+						style={styles.genrePill}
+						accessible
+						accessibilityLabel={`Género más escuchado: ${person.topGenre}`}
+					>
+						<Text style={styles.genreText} numberOfLines={1}>
+							{person.topGenre}
+						</Text>
+					</View>
+				) : null
+			}
 			action={
 				canFollow ? (
 					<View style={styles.action}>

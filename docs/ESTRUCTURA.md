@@ -54,6 +54,7 @@ docs/
 prisma/
   schema.prisma       17 modelos + 4 enums: la fuente de verdad del schema
   migrations/         SQL de cada migraciÃ³n, en carpetas timestamp
+  views/public/       .sql de las vistas que crea una migraciÃ³n (user_genre_counts, user_top_genre)
   seed.js             Puebla el catÃ¡logo desde prisma/data/songs.json (artist, song, genre, mood y sus puentes)
   data/songs.json     Dataset de canciones del seed
 src/
@@ -286,8 +287,8 @@ Modelos (`prisma/schema.prisma`): `User`, `Artist`, `Song`, `SongArtist`, `Genre
 `ContentPlayement`, `Room`, `RoomMember`, `HostRating`.
 Enums: `PlaylistType` (`personal`/`colab`/`favorites`), `PlaylistRole`, `RoomRole`, `RoomStatus`.
 
-AdemÃ¡s del ORM hay **vistas SQL** creadas por migraciÃ³n y usadas con `$queryRaw`: `room_avg_rating`.
-`getSortedRoom` depende de ella.
+AdemÃ¡s del ORM hay **vistas SQL** creadas por migraciÃ³n y usadas con `$queryRaw`: `room_avg_rating`,
+`user_top_genre`, `user_genre_counts`. `searchUsers` y `getSortedRoom` dependen de ellas.
 
 ### 4.4 Flujo de una request
 
@@ -346,8 +347,8 @@ El resto es pÃºblico. Errores: siempre `{ status: "error", message, code? }` (
 
 - **Cliente Prisma desactualizado**: si agregÃ¡s una migraciÃ³n con un enum nuevo, el cliente generado puede
   quedar viejo y fallar en runtime aunque la migraciÃ³n estÃ© aplicada. CorrÃ© `npx prisma generate`.
-- **Vistas SQL**: `room_avg_rating` la crea una migraciÃ³n. Si
-  falta, `/api/rooms` falla aunque el schema estÃ© al dÃ­a.
+- **Vistas SQL**: `room_avg_rating`, `user_top_genre` y `user_genre_counts` las crea una migraciÃ³n. Si
+  falta alguna, `/api/rooms` y `/api/users/search` fallan aunque el schema estÃ© al dÃ­a.
 - **Sin migraciones aplicadas = sin base**: hay que levantar Postgres y correr
   `npx prisma migrate dev` (local) o `npm run docker:migrate` (Docker) antes de levantar el server.
 - **Favoritos**: la playlist de favoritos aparece reciÃ©n despuÃ©s del primer favorito, y editarla o

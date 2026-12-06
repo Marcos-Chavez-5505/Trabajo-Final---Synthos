@@ -26,7 +26,8 @@ Idioma de dominio, UI, comentarios, nombres de archivos y mensajes de error: **e
 â”‚   â”‚   â”œâ”€â”€ data/songs.json       # catÃ¡logo para seed
 â”‚   â”‚   â”œâ”€â”€ seed.js               # catÃ¡logo (artist/song/genre/mood)
 â”‚   â”‚   â”œâ”€â”€ seedRooms.js          # salas + host_rating de prueba
-â”‚   â”‚   â””â”€â”€ migrations/           # 6 migraciones
+â”‚   â”‚   â”œâ”€â”€ migrations/           # 6 migraciones
+â”‚   â”‚   â””â”€â”€ views/public/*.sql    # user_genre_counts, user_top_genre
 â”‚   â””â”€â”€ src/
 â”‚       â”œâ”€â”€ index.js              # arranca el server (PORT || 3000)
 â”‚       â”œâ”€â”€ app.js                # express + rutas + middlewares de error
@@ -159,7 +160,7 @@ Tablas mapeadas a snake_case (`@@map`, `@map`), claves compuestas como `@@id([a,
 - **Follow**: PK `[followerId, followedId]` (hay CHECK de no auto-seguirse mencionado en el frontend).
 - **Content / ContentPlayement**: tienen rutas de lectura/escritura de recomendaciones (TS-19); `ContentPlayement` es donde vive el destinatario de una recomendaciÃ³n. `SongMood` + `Mood` alimentan `GET /songs/recommendations`.
 - **Room**: `code` unique (â‰¤20), `name`, `idPlaylistSource` NOT NULL FK playlist, `isPrivate`, `maxCapacity`, `status: RoomStatus { activa | cerrada }`, `expiresAt?`. `RoomMember` con `RoomRole { host | member }`. `HostRating` PK `[idRoom, idRater, idHost]`, `rating SmallInt`.
-- **Vistas** (preview `views`): `HostAvgRating` â†’ mapeada a `host_avg_rating` (`AVG(host_rating.rating)` por `id_host`, creada a mano por la migraciÃ³n `20261013164336`; la usa el raw SQL de salas y el promedio del anfitriÃ³n).
+- **Vistas** (preview `views`): `user_genre_counts`, `user_top_genre` (usada por `searchUsers`), `HostAvgRating` â†’ mapeada a `host_avg_rating` (`AVG(host_rating.rating)` por `id_host`, creada a mano por la migraciÃ³n `20261013164336`; la usa el raw SQL de salas y el promedio del anfitriÃ³n).
 
 **Semillas:** `prisma.config.ts` â†’ `db seed` corre `seed.js && seedRooms.js && seedUsers.js` (idempotentes). `seed.js` puebla artista/canciones/gÃ©neros/moods desde `prisma/data/songs.json` (descarta canciones sin gÃ©nero o mood). `seedRooms.js` crea 5 anfitriones + 3 raters (contraseÃ±a **`Demo1234`**), playlists fuente, salas y `host_rating` (escala 1â€“5) para que el orden por rating sea comprobable. `seedUsers.js` suma usuarios, follows, favoritos, playlists y recomendaciones.
 

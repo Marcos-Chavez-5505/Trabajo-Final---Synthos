@@ -7,6 +7,8 @@ const DEFAULT_PAGE_SIZE = 10;
 const MAX_PAGE_SIZE = 50;
 // Debe coincidir con MAX_BIO de shared/src/constants/profile.js.
 const MAX_BIO_LENGTH = 250;
+const PEOPLE_SEARCH_FILTERS = ["username", "genre"];
+const DEFAULT_PEOPLE_SEARCH_FILTER = "username";
 
 const PUBLIC_USER_SELECT = {
 	id: true,
@@ -40,14 +42,23 @@ function toPageSize(value) {
 	return Math.min(toPage(value, DEFAULT_PAGE_SIZE), MAX_PAGE_SIZE);
 }
 
-async function searchUsers(query, page, pageSize, viewerId) {
+async function searchUsers(
+	query,
+	page,
+	pageSize,
+	viewerId,
+	searchFilter = DEFAULT_PEOPLE_SEARCH_FILTER,
+) {
 	const term = typeof query === "string" ? query.trim() : "";
 	const currentPage = toPage(page, 1);
 	const size = toPageSize(pageSize);
 	const offset = (currentPage - 1) * size;
 
+	const searchColumn =
+		searchFilter === "genre" ? Prisma.sql`user_top_genre.genre_name` : Prisma.sql`"user".username`;
+
 	const filter = term
-		? Prisma.sql`WHERE "user".username ILIKE ${`%${term}%`}`
+		? Prisma.sql`WHERE ${searchColumn} ILIKE ${`%${term}%`}`
 		: Prisma.empty;
 
 	const followIndicators = viewerId
@@ -68,8 +79,10 @@ async function searchUsers(query, page, pageSize, viewerId) {
 			"user".id,
 			"user".username,
 			"user".picture_url,
-			"user".biography${followIndicators}
+			"user".biography,
+			user_top_genre.genre_name${followIndicators}
 		FROM "user"
+		LEFT JOIN user_top_genre ON user_top_genre.id_user = "user".id
 		${filter}
 		ORDER BY "user".id ASC
 		LIMIT ${size} OFFSET ${offset}
@@ -78,6 +91,7 @@ async function searchUsers(query, page, pageSize, viewerId) {
 	const countRows = await prisma.$queryRaw`
 		SELECT COUNT(*)::int AS total
 		FROM "user"
+		LEFT JOIN user_top_genre ON user_top_genre.id_user = "user".id
 		${filter}
 	`;
 
@@ -231,6 +245,8 @@ async function updateUserPicture(id, file) {
 }
 
 module.exports = {
+	PEOPLE_SEARCH_FILTERS,
+	DEFAULT_PEOPLE_SEARCH_FILTER,
 	getTopGenreByUser,
 	searchUsers,
 	getUserById,

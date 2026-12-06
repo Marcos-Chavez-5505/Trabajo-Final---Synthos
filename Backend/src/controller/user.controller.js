@@ -4,7 +4,21 @@ const { httpError } = require("../utils/errors");
 
 async function searchUsers(req, res, next) {
 	try {
-		const { query = "", page, pageSize } = req.query;
+		const {
+			query = "",
+			page,
+			pageSize,
+			filter = userService.DEFAULT_PEOPLE_SEARCH_FILTER,
+		} = req.query;
+
+		if (!userService.PEOPLE_SEARCH_FILTERS.includes(filter)) {
+			throw httpError(
+				400,
+				"El filtro de búsqueda no es válido.",
+				"SEARCH_FILTER_INVALID",
+				{ allowed: userService.PEOPLE_SEARCH_FILTERS },
+			);
+		}
 
 		const viewerId = req.user ? Number(req.user.sub) : null;
 
@@ -13,6 +27,7 @@ async function searchUsers(req, res, next) {
 			page,
 			pageSize,
 			viewerId,
+			filter,
 		);
 
 		res.status(200).json(results);
