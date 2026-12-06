@@ -57,7 +57,7 @@ export default function SearchScreen() {
 						placeholder="Buscar canciones, álbumes o personas"
 						placeholderTextColor={colors.placeholder}
 						accessibilityLabel="Buscar canciones, álbumes o personas"
-						style={{ flex: 1, color: colors.textPrimary, fontSize: fontSize.sm }}
+						style={{ flex: 1, color: colors.textPrimary, fontSize: fontSize.regular }}
 					/>
 					{text ? (
 						<Pressable
