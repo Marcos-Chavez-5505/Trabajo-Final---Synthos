@@ -43,39 +43,38 @@ export default function SearchPersonRow({ person, onPress, showGenre = false }) 
 		}
 	};
 
+	const isMutual = following && Boolean(person.followsMe);
+	const followLabel = following
+		? "Siguiendo"
+		: person.followsMe
+			? "Seguir de vuelta"
+			: "Seguir";
+
 	return (
 		<UserRow
 			person={person}
 			onPress={onPress}
-			footer={
-				showGenre && person.topGenre ? (
-					<View
-						style={styles.genrePill}
-						accessible
-						accessibilityLabel={`Género más escuchado: ${person.topGenre}`}
-					>
-						<Text style={styles.genreText} numberOfLines={1}>
-							{person.topGenre}
+			genre={showGenre ? person.topGenre : null}
+			badge={
+				isMutual ? (
+					<View style={styles.badge}>
+						<View style={styles.badgeDot} />
+						<Text style={styles.badgeText} numberOfLines={1}>
+							Te sigue
 						</Text>
 					</View>
 				) : null
 			}
 			action={
 				canFollow ? (
-					<View style={styles.action}>
-						<FollowButton
-							compact
-							canFollow={canFollow}
-							isFollowing={following}
-							onToggle={toggle}
-							pending={pending}
-						/>
-						{person.followsMe ? (
-							<View style={styles.badge}>
-								<Text style={styles.badgeText}>Te sigue</Text>
-							</View>
-						) : null}
-					</View>
+					<FollowButton
+						canFollow={canFollow}
+						isFollowing={following}
+						onToggle={toggle}
+						pending={pending}
+						label={followLabel}
+						style={styles.followButton}
+					/>
 				) : null
 			}
 		/>
