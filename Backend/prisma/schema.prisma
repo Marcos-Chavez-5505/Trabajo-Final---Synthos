@@ -304,19 +304,6 @@ model HostRating {
   @@map("host_rating")
 }
 
-view user_genre_counts {
-  id_user    Int?
-  id_genre   Int?
-  song_count BigInt?
-}
-
-view user_top_genre {
-  id_user    Int?
-  id_genre   Int?
-  genre_name String? @db.VarChar(80)
-  song_count BigInt?
-}
-
 view HostAvgRating {
   id_host    Int
   avg_rating Decimal?
