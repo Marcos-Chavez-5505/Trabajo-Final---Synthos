@@ -24,7 +24,7 @@ export const HOME_PILLS_STYLES = StyleSheet.create({
 	},
 	pillText: {
 		color: colors.textPrimary,
-		fontSize: fontSize.sm,
+		fontSize: fontSize.medium,
 		fontWeight: fontWeight.medium,
 	},
 });

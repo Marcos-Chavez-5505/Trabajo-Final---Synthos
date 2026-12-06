@@ -42,15 +42,15 @@ export const MEDIA_CARD_STYLES = StyleSheet.create({
         },
         title: {
                 color: colors.textPrimary,
-                fontSize: fontSize.md,
-                lineHeight: lineHeight.md,
+                fontSize: fontSize.medium,
+                lineHeight: lineHeight.medium,
                 fontWeight: fontWeight.regular,
         },
         artist: {
                 color: colors.textPrimary,
                 opacity: 0.7,
-                fontSize: fontSize.xs,
-                lineHeight: lineHeight.xs,
+                fontSize: fontSize.medium,
+                lineHeight: lineHeight.medium,
                 fontWeight: fontWeight.regular,
         },
         buttonsContainer: {

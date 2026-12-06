@@ -54,7 +54,7 @@ function MediaCardTestContent() {
 			<Text
 				style={{
 					color: colors.textPrimary,
-					fontSize: fontSize.xl,
+					fontSize: fontSize.medium,
 					fontWeight: fontWeight.bold,
 					marginBottom: 24,
 				}}
