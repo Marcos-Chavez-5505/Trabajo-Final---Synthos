@@ -7,6 +7,9 @@ export const SEARCH_PAGE_SIZE = 4
 
 export const FOLLOW_LIST_PAGE_SIZE = 10
 
+export const PEOPLE_SEARCH_FILTERS = ['username', 'genre']
+export const DEFAULT_PEOPLE_SEARCH_FILTER = 'username'
+
 /**
  * Normaliza un usuario del backend al shape que usa el frontend.
  *
@@ -66,15 +69,21 @@ export async function getUserById(id, { signal } = {}) {
  * @param {{signal?: AbortSignal}} [options]
  * @returns {Promise<{items: object[], total: number, page: number, pageSize: number, totalPages: number}>}
  */
-export async function searchUsers(query = '', page = 1, pageSize = SEARCH_PAGE_SIZE, { signal } = {}) {
+export async function searchUsers(
+  query = '',
+  page = 1,
+  pageSize = SEARCH_PAGE_SIZE,
+  { signal, filter = DEFAULT_PEOPLE_SEARCH_FILTER } = {}
+) {
   const data = await get('/users/search', {
-    params: { query, page, pageSize },
+    params: { query, page, pageSize, filter },
     signal,
   })
 
   return {
     items: (data.items ?? []).map((raw) => ({
       ...toUser(raw),
+      topGenre: raw.genre_name ?? raw.topGenre ?? null,
       // TS-10b: con sesión el backend agrega la relación en los dos sentidos:
       // si el que busca ya sigue a la persona (`isFollowing`) y si esa persona
       // lo sigue a él (`followsMe`). Sin sesión los campos no vienen y quedan

@@ -11,7 +11,11 @@ export * from "./services/recommendationService.js";
 export * from "./services/roomsService.js";
 export * from "./services/socketService.js";
 export * from "./services/songsService.js";
-export { SEARCH_PAGE_SIZE as USERS_SEARCH_PAGE_SIZE } from "./services/usersService.js";
+export {
+	SEARCH_PAGE_SIZE as USERS_SEARCH_PAGE_SIZE,
+	PEOPLE_SEARCH_FILTERS,
+	DEFAULT_PEOPLE_SEARCH_FILTER,
+} from "./services/usersService.js";
 export {
 	getUserById,
 	searchUsers,

@@ -190,10 +190,12 @@ export function TabsList({
   children,
   className,
   wrapperClassName,
+  trailing,
   onKeyDown,
   ...props
 }: {
   wrapperClassName?: string;
+  trailing?: ReactNode;
 } & HTMLAttributes<HTMLDivElement>) {
   const { value, icons, track, placed, setPlaced } = useTabs();
   const reduce = useReducedMotion();
@@ -201,6 +203,7 @@ export function TabsList({
   const rootRef = useRef<HTMLDivElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
   const viewportId = useId();
   const [edges, setEdges] = useState({ overflow: false, left: false, right: false });
 
@@ -247,6 +250,7 @@ export function TabsList({
     observer.observe(root);
     observer.observe(viewport);
     observer.observe(list);
+    if (contentRef.current) observer.observe(contentRef.current);
     viewport.addEventListener("scroll", measure, { passive: true });
     update();
     return () => {
@@ -402,6 +406,11 @@ export function TabsList({
     const viewport = viewportRef.current;
     if (viewport) viewport.scrollBy({ left: direction * viewport.clientWidth * 0.8, behavior: reduce ? "instant" : "smooth" });
   };
+  const list = (
+    <div {...props} ref={listRef} role="tablist" onKeyDown={onListKeyDown} className={cn("inline-flex w-max items-center gap-1 rounded-full bg-background", tracked && "relative", className)}>
+      {children}
+    </div>
+  );
   const controlClass = "absolute inset-y-0 z-20 inline-flex w-9 items-center justify-center text-foreground transition-opacity hover:opacity-70 focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-0";
 
   return (
@@ -423,9 +432,14 @@ export function TabsList({
           if (event.target instanceof HTMLElement && event.target.getAttribute("role") === "tab") reveal(event.target);
         }}
       >
-        <div {...props} ref={listRef} role="tablist" onKeyDown={onListKeyDown} className={cn("inline-flex w-max items-center gap-1 rounded-full bg-background", tracked && "relative", className)}>
-          {children}
-        </div>
+        {trailing ? (
+          <div ref={contentRef} className="inline-flex w-max items-stretch">
+            {list}
+            {trailing}
+          </div>
+        ) : (
+          list
+        )}
       </motion.div>
       {edges.overflow && edges.left && (
         <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 z-10 w-10 rounded-l-[inherit] backdrop-blur-[2px] [mask-image:linear-gradient(to_right,black,transparent)]" />

@@ -7,6 +7,7 @@ import {
   resolveSearchType,
   searchTabHref,
 } from '../lib/searchType.js'
+import PeopleFilterDrawer from './PeopleFilterDrawer.jsx'
 
 /**
  * Única fila de píldoras de /buscar. "Todos" es el resumen; "Canciones",
@@ -26,7 +27,10 @@ const SUBTITLES = {
     genre: 'Buscá por género.',
   },
   albumes: 'Buscá por nombre del disco o del artista.',
-  personas: 'Buscá por nombre de usuario.',
+  personas: {
+    username: 'Buscá por nombre de usuario.',
+    genre: 'Buscá por el género que más escucha cada persona.',
+  },
 }
 
 export default function SearchTabs() {
@@ -39,11 +43,19 @@ export default function SearchTabs() {
   const filtro = SONG_SEARCH_FILTERS.includes(filtroParam)
     ? filtroParam
     : DEFAULT_SONG_SEARCH_FILTER
+  const peopleFilter = filtroParam === 'genre' ? 'genre' : 'username'
 
   // Cambiar de chip vuelve a la página 1: la página 4 de un criterio no
   // significa nada en otro.
   function handleTabChange(key) {
     if (SEARCH_TABS.some((tab) => tab.key === key)) navigate(searchTabHref(key, query))
+  }
+
+  function handlePeopleFilterChange(next) {
+    const params = new URLSearchParams({ tipo: 'personas' })
+    if (query) params.set('q', query)
+    if (next === 'genre') params.set('filtro', 'genre')
+    navigate(`/buscar?${params.toString()}`)
   }
 
   const title =
@@ -56,7 +68,12 @@ export default function SearchTabs() {
         : tipo === 'personas'
           ? 'Buscar personas'
           : 'Buscar canciones'
-  const subtitle = tipo === 'canciones' ? SUBTITLES.canciones[filtro] : SUBTITLES[tipo]
+  const subtitle =
+    tipo === 'canciones'
+      ? SUBTITLES.canciones[filtro]
+      : tipo === 'personas'
+        ? SUBTITLES.personas[peopleFilter]
+        : SUBTITLES[tipo]
 
   return (
     <header className="mb-6 px-6 pt-4">
@@ -71,9 +88,23 @@ export default function SearchTabs() {
         onValueChange={handleTabChange}
         className="mt-4"
       >
-        <TabsList aria-label="Parámetros de búsqueda" wrapperClassName="w-auto">
+        <TabsList
+          aria-label="Parámetros de búsqueda"
+          wrapperClassName="w-auto"
+          trailing={
+            <PeopleFilterDrawer
+              open={tipo === 'personas'}
+              value={peopleFilter}
+              onChange={handlePeopleFilterChange}
+            />
+          }
+        >
           {SEARCH_TABS.map((tab) => (
-            <TabsTrigger key={tab.key} value={tab.key}>
+            <TabsTrigger
+              key={tab.key}
+              value={tab.key}
+              indicatorClassName={tab.key === 'personas' ? 'z-[1]' : undefined}
+            >
               {tab.label}
             </TabsTrigger>
           ))}
