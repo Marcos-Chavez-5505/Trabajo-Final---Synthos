@@ -151,7 +151,10 @@ export function createAudioMotor() {
 			player.seekTo(time).catch(() => {});
 		},
 		getCurrentTime() {
-			return currentTime;
+			// `player.currentTime` es la posición nativa en vivo; la variable
+			// `currentTime` solo se refresca cada `UPDATE_INTERVAL_MS`. La letra
+			// necesita la posición real para no ir medio segundo atrás.
+			return Number.isFinite(player.currentTime) ? player.currentTime : currentTime;
 		},
 		getDuration() {
 			return duration;
