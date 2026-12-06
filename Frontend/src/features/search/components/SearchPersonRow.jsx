@@ -1,9 +1,11 @@
 import { useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import UserRow from '@/components/cards/UserRow.jsx'
 import { FollowButton } from '@/features/social'
 import { useAuth } from '@synthos/shared'
 import { followUser, unfollowUser } from '@synthos/shared'
 import { toastMessages } from '@/lib/toastMessages.js'
+import { searchOriginState } from '../lib/breadcrumbOrigin.js'
 
 /**
  * Resultado de la búsqueda de personas con botón seguir (TS-10b).
@@ -22,6 +24,7 @@ import { toastMessages } from '@/lib/toastMessages.js'
  */
 export default function SearchPersonRow({ person }) {
   const { user } = useAuth()
+  const location = useLocation()
   const viewerId = user?.id ?? null
   const canFollow = Boolean(viewerId) && String(viewerId) !== String(person.id)
 
@@ -57,9 +60,10 @@ export default function SearchPersonRow({ person }) {
   return (
     <UserRow
       person={person}
-      nameAdornment={
+      linkState={searchOriginState(location)}
+      badge={
         isMutual ? (
-          <span className="TextMedium text-muted-foreground inline-flex shrink-0 items-center gap-1.5">
+          <span className="TextMedium text-muted-foreground inline-flex items-center gap-1.5">
             <span aria-hidden="true" className="Fucsia h-1.5 w-1.5 shrink-0 rounded-full" />
             <span className="whitespace-nowrap">Te sigue</span>
           </span>
@@ -73,7 +77,7 @@ export default function SearchPersonRow({ person }) {
             onToggle={toggle}
             pending={pending}
             label={followLabel}
-            className="shrink-0"
+            className="mt-auto shrink-0 @sm:mt-0"
           />
         ) : null
       }

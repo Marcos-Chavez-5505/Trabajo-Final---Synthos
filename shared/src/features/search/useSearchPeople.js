@@ -5,17 +5,17 @@ import { mapApiError } from '../../utils/mapError.js'
 
 const EMPTY_RESULTS = { items: [], total: 0, page: 1, pageSize: 1, totalPages: 1 }
 
-export default function useSearchPeople(query, page) {
+export default function useSearchPeople(query, page, pageSize) {
   const debouncedQuery = useDebounce(query, 300)
   const [attempt, setAttempt] = useState(0)
-  const requestKey = `${debouncedQuery}::${page}::${attempt}`
+  const requestKey = `${debouncedQuery}::${page}::${pageSize}::${attempt}`
   const [response, setResponse] = useState({ key: null, data: null, error: null })
 
   useEffect(() => {
     const controller = new AbortController()
     let active = true
 
-    searchUsers(debouncedQuery, page, undefined, { signal: controller.signal })
+    searchUsers(debouncedQuery, page, pageSize, { signal: controller.signal })
       .then((data) => {
         if (!active) return
         setResponse({ key: requestKey, data, error: null })
@@ -29,7 +29,7 @@ export default function useSearchPeople(query, page) {
       active = false
       controller.abort()
     }
-  }, [debouncedQuery, page, requestKey])
+  }, [debouncedQuery, page, pageSize, requestKey])
 
   const isCurrent = response.key === requestKey
   const isLoading = !isCurrent

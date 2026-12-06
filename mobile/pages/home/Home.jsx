@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { ScrollView, Text, View } from "react-native";
+import HorizontalSection from "../../components/layout/HorizontalSection/HorizontalSection";
 import { StatusBar } from "expo-status-bar";
 import {
         useHomeSongs,
@@ -45,7 +46,7 @@ function HomeScreenContent({ onRetry }) {
                                 {songsError ? (
                                         <SectionRetry title="Novedades" onRetry={onRetry} />
                                 ) : songs.length > 0 ? (
-                                        <HomeSection title="Novedades">
+                                        <HorizontalSection title="Novedades">
                                                 {songs.map((song, index) => (
                                                         <MediaCard
                                                                 key={song.id}
@@ -59,49 +60,31 @@ function HomeScreenContent({ onRetry }) {
                                                                 onAddToQueue={() => addToQueue(song)}
                                                         />
                                                 ))}
-                                        </HomeSection>
+                                        </HorizontalSection>
                                 ) : null}
 
                                 {artistsError ? (
                                         <SectionRetry title="Nuevos artistas" onRetry={onRetry} />
                                 ) : artists.length > 0 ? (
-                                        <HomeSection title="Nuevos artistas">
+                                        <HorizontalSection title="Nuevos artistas">
                                                 {artists.map((artist) => (
                                                         <ArtistCard key={artist.id} artist={artist} />
                                                 ))}
-                                        </HomeSection>
+                                        </HorizontalSection>
                                 ) : null}
 
                                 {albumsError ? (
                                         <SectionRetry title="Nuevos álbumes" onRetry={onRetry} />
                                 ) : albums.length > 0 ? (
-                                        <HomeSection title="Nuevos álbumes">
+                                        <HorizontalSection title="Nuevos álbumes">
                                                 {albums.map((album) => (
                                                         <AlbumCard key={album.id} album={album} />
                                                 ))}
-                                        </HomeSection>
+                                        </HorizontalSection>
                                 ) : null}
                         </ScrollView>
 
                         <StatusBar style="light" />
-                </View>
-        );
-}
-
-function HomeSection({ title, children }) {
-        return (
-                <View>
-                        <Text style={HOME_STYLES.sectionTitle} accessibilityRole="header">
-                                {title}
-                        </Text>
-                        <ScrollView
-                                horizontal
-                                showsHorizontalScrollIndicator={false}
-                                contentContainerStyle={HOME_STYLES.carouselContent}
-                                style={HOME_STYLES.carousel}
-                        >
-                                {children}
-                        </ScrollView>
                 </View>
         );
 }

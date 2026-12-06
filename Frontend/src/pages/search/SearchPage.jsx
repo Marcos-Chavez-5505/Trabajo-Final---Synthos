@@ -1,8 +1,10 @@
 import { useSearchParams } from 'react-router-dom'
 import SearchAlbums from '@/features/search/components/SearchAlbums.jsx'
+import SearchOverview from '@/features/search/components/SearchOverview.jsx'
 import SearchPeople from '@/features/search/components/SearchPeople.jsx'
 import SearchSongs from '@/features/search/components/SearchSongs.jsx'
 import SearchTabs from '@/features/search/components/SearchTabs.jsx'
+import { resolveSearchType } from '@/features/search/lib/searchType.js'
 
 /**
  * Contenedor de /buscar: dibuja la única fila de píldoras y, debajo, el
@@ -11,7 +13,7 @@ import SearchTabs from '@/features/search/components/SearchTabs.jsx'
  */
 export default function SearchPage() {
   const [searchParams] = useSearchParams()
-  const tipo = searchParams.get('tipo')
+  const tipo = resolveSearchType(searchParams.get('tipo'))
 
   return (
     <>
@@ -20,8 +22,10 @@ export default function SearchPage() {
         <SearchPeople />
       ) : tipo === 'albumes' ? (
         <SearchAlbums />
-      ) : (
+      ) : tipo === 'canciones' ? (
         <SearchSongs />
+      ) : (
+        <SearchOverview />
       )}
     </>
   )

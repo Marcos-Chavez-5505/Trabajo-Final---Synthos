@@ -11,6 +11,8 @@ import {
   ComboboxTrigger,
 } from '@/components/motion/combobox.tsx'
 
+const MAX_VISIBLE_SEARCHES = 5
+
 /** El filtro del listado y el que decide el Enter comparten esta función. */
 function filterTerm(term, query) {
   const needle = query.trim().toLocaleLowerCase()
@@ -70,6 +72,9 @@ export default function RecentSearchesCombobox({
   const currentValue = ownValue
   const hasSearches = searches.length > 0
   const exactMatch = findExact(searches, query)
+  const visibleSearches = searches
+    .filter((term) => filterTerm(term, query))
+    .slice(0, MAX_VISIBLE_SEARCHES)
 
   // El input del primitivo abre el panel al enfocar o al hacer clic; acá se
   // ignora esa apertura solo cuando el usuario nunca buscó nada. Con historial
@@ -162,7 +167,7 @@ export default function RecentSearchesCombobox({
 
       <ComboboxContent>
         <ComboboxList ariaLabel={title}>
-          {searches.map((term) => (
+          {visibleSearches.map((term) => (
             <ComboboxItem key={term} value={term} textValue={term}>
               <span className="flex w-full min-w-0 items-center gap-2">
                 <span className="min-w-0 truncate">{term}</span>

@@ -9,6 +9,7 @@ import {
 } from '@synthos/shared'
 import MiniMediaCard from '@/components/cards/MiniMediaCard.jsx'
 import { toastMessages } from '@/lib/toastMessages.js'
+import SearchArtistsRow from './SearchArtistsRow.jsx'
 import {
   Pagination,
   PaginationContent,
@@ -80,6 +81,7 @@ export default function SearchSongs() {
       <p className="sr-only" role="status">
         {statusMessage}
       </p>
+      {filtro === 'artist' && <SearchArtistsRow query={query} />}
       {isLoading ? (
         <p className="text-muted-foreground TextRegluar">Buscando…</p>
       ) : error ? (

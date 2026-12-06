@@ -6,9 +6,18 @@ import { useCallback, useEffect, useRef, useState } from "react";
  * negativos y recupera la alineación con el título mediante padding. Si el
  * padding de la página cambia, estas tres constantes se cambian juntas.
  */
-const BLEED = "-mx-6 md:-mx-10";
-const ROW_PADDING = "px-6 md:px-10 scroll-px-6 md:scroll-px-10";
-const EDGE_WIDTH = "w-6 md:w-10";
+const INSETS = {
+	page: {
+		bleed: "-mx-6 md:-mx-10",
+		rowPadding: "px-6 md:px-10 scroll-px-6 md:scroll-px-10",
+		edgeWidth: "w-6 md:w-10",
+	},
+	compact: {
+		bleed: "-mx-6",
+		rowPadding: "px-6 scroll-px-6",
+		edgeWidth: "w-6",
+	},
+};
 
 /**
  * Fila horizontal con snap por tarjetas y barra oculta.
@@ -111,7 +120,7 @@ function Chevron({ direction }) {
  * "visible" (sin hover ni foco de teclado), sigue en el orden de tabulación,
  * pero transparente y con `pointer-events-none` para no interceptar toques.
  */
-function EdgeButton({ direction, visible, onClick, label, buttonRef }) {
+function EdgeButton({ direction, visible, onClick, label, buttonRef, edgeWidth }) {
 	const isLeft = direction === "left";
 
 	return (
@@ -120,7 +129,7 @@ function EdgeButton({ direction, visible, onClick, label, buttonRef }) {
 			type="button"
 			onClick={onClick}
 			aria-label={label}
-			className={`absolute inset-y-0 z-10 flex items-center justify-center ${EDGE_WIDTH} ${
+			className={`absolute inset-y-0 z-10 flex items-center justify-center ${edgeWidth} ${
 				isLeft ? "left-0" : "right-0"
 			} bg-background/70 text-foreground transition-opacity duration-200 hover:bg-background/90 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring ${
 				visible
@@ -140,6 +149,8 @@ export default function HomeSection({
 	skeletonCount = 12,
 	skeleton,
 	renderItem,
+	trailing = null,
+	inset = "page",
 }) {
 	const { ref, prevRef, nextRef, canPrev, canNext, scrollPage } = useSnapRow(
 		items.length,
@@ -151,13 +162,14 @@ export default function HomeSection({
 	if (!loading && items.length === 0) return null;
 
 	const visible = hovered || keyboardFocus;
+	const { bleed, rowPadding, edgeWidth } = INSETS[inset];
 
 	return (
 		<section className="mt-10" aria-label={title}>
 			<h2 className="Header4 mb-4">{title}</h2>
 
 			<div
-				className={`relative ${BLEED}`}
+				className={`relative ${bleed}`}
 				// Solo el mouse revela los botones al pasar por encima; en táctil no
 				// aparecen (se desliza con el dedo) y no estorban los toques.
 				onPointerEnter={(event) => {
@@ -182,6 +194,7 @@ export default function HomeSection({
 						direction="left"
 						label={`Anterior en ${title}`}
 						visible={visible}
+						edgeWidth={edgeWidth}
 						onClick={() => scrollPage(-1)}
 					/>
 				)}
@@ -191,6 +204,7 @@ export default function HomeSection({
 						direction="right"
 						label={`Siguiente en ${title}`}
 						visible={visible}
+						edgeWidth={edgeWidth}
 						onClick={() => scrollPage(1)}
 					/>
 				)}
@@ -199,7 +213,7 @@ export default function HomeSection({
 					ref={ref}
 					// tabIndex -1: solo para poder devolver el foco aquí por código.
 					tabIndex={-1}
-					className={`flex gap-4 overflow-x-auto overscroll-x-contain pb-1 outline-none snap-x snap-mandatory ${ROW_PADDING} [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`}
+					className={`flex gap-4 overflow-x-auto overscroll-x-contain pb-1 outline-none snap-x snap-mandatory ${rowPadding} [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`}
 				>
 					{loading
 						? Array.from({ length: skeletonCount }).map((_, i) => (
@@ -212,6 +226,9 @@ export default function HomeSection({
 									{renderItem(item, index)}
 								</li>
 							))}
+					{!loading && trailing && (
+						<li className="flex shrink-0 snap-start items-center">{trailing}</li>
+					)}
 				</ul>
 			</div>
 		</section>

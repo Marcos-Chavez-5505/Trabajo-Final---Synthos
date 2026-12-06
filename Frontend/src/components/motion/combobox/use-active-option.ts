@@ -4,10 +4,24 @@ import { useCallback, useLayoutEffect, useRef, useState } from "react";
 
 type ActiveCursor = { value: string; query: string };
 
+type OptionRow = {
+  value: string;
+  ref?: { current: HTMLElement | null };
+};
+
+const byDomOrder = (a: OptionRow, b: OptionRow) => {
+  const nodeA = a.ref?.current;
+  const nodeB = b.ref?.current;
+  if (!nodeA || !nodeB || nodeA === nodeB) return 0;
+  return nodeA.compareDocumentPosition(nodeB) & Node.DOCUMENT_POSITION_FOLLOWING
+    ? -1
+    : 1;
+};
+
 type Options = {
   query: string;
   value: string | undefined;
-  enabledItems: readonly { value: string }[];
+  enabledItems: readonly OptionRow[];
   /** Sin cursor, ¿la lista resalta sola la selección/primera coincidencia? */
   autoActive: boolean;
 };
@@ -74,7 +88,7 @@ export function useActiveOption({ open, ...options }: Options & { open: boolean 
     (direction: 1 | -1 | "first" | "last") => {
       const options = latest.current;
       if (!options.open) return;
-      const rows = options.enabledItems;
+      const rows = [...options.enabledItems].sort(byDomOrder);
       const last = rows.length - 1;
       if (last < 0) {
         setCursor(null);

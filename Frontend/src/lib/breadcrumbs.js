@@ -40,7 +40,7 @@ export const RUTAS_BREADCRUMB = [
  *
  * Devuelve `[]` si la ruta no está en el mapa. La última miga no lleva `to`.
  */
-export function buildBreadcrumbs(pathname, labelsDinamicos = {}) {
+export function buildBreadcrumbs(pathname, labelsDinamicos = {}, origen = null) {
   const hoja = RUTAS_BREADCRUMB.find((ruta) =>
     matchPath({ path: ruta.path, end: true }, pathname)
   )
@@ -58,7 +58,7 @@ export function buildBreadcrumbs(pathname, labelsDinamicos = {}) {
       : null
   }
 
-  return cadena.map((ruta, index) => {
+  const migas = cadena.map((ruta, index) => {
     const esUltima = index === cadena.length - 1
     const miga = {
       patron: ruta.path,
@@ -81,4 +81,14 @@ export function buildBreadcrumbs(pathname, labelsDinamicos = {}) {
 
     return miga
   })
+
+  if (migas.length > 1 && origen?.label && origen.to?.startsWith('/')) {
+    migas.splice(migas.length - 1, 0, {
+      patron: `origen:${origen.to}`,
+      label: origen.label,
+      to: origen.to,
+    })
+  }
+
+  return migas
 }

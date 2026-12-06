@@ -40,11 +40,4 @@ export const HOME_STYLES = StyleSheet.create({
                 borderRadius: radius.md,
                 alignSelf: "flex-start",
         },
-        carousel: {
-                paddingBottom: spacing.sm,
-        },
-        carouselContent: {
-                gap: spacing.md,
-                paddingRight: spacing.lg,
-        },
 });

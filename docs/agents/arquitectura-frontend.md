@@ -22,11 +22,11 @@ src/
 │   ├── catalog/ search/ notifications/ mood/
 │   └── dev/                   # ComponentsPage + ejemplos del design system
 ├── features/                  # UI y lógica de un dominio
-│   ├── home/                  # components/
+│   ├── home/                  # components/, index.js (API pública)
 │   ├── player/                # components/, hooks/
 │   ├── playlists/             # components/, index.js (API pública)
 │   ├── rooms/                 # components/, lib/
-│   ├── search/                # components/, hooks/
+│   ├── search/                # components/, hooks/, lib/ (searchType, breadcrumbOrigin)
 │   ├── social/                # components/, index.js (API pública)
 │   ├── profile/               # components/
 │   ├── notifications/         # components/, lib/

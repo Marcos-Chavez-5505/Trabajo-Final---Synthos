@@ -12,7 +12,7 @@ export const FOLLOW_BUTTON_STYLES = StyleSheet.create({
 	button: {
 		alignSelf: "flex-start",
 		backgroundColor: colors.fucsia,
-		borderRadius: radius.sm,
+		borderRadius: radius.full,
 		paddingVertical: spacing.sm,
 		paddingHorizontal: spacing.md,
 	},

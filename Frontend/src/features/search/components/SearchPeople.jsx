@@ -13,6 +13,8 @@ import {
   PaginationPrevious,
 } from '@/components/ui/pagination'
 
+const PEOPLE_PAGE_SIZE = 12
+
 export default function SearchPeople() {
   const [searchParams, setSearchParams] = useSearchParams()
 
@@ -20,7 +22,7 @@ export default function SearchPeople() {
   const page = Math.max(Number(searchParams.get('page')) || 1, 1)
   const filtro = searchParams.get('filtro')
 
-  const { isLoading, error, results, retry } = useSearchPeople(query, page)
+  const { isLoading, error, results, retry } = useSearchPeople(query, page, PEOPLE_PAGE_SIZE)
 
   useEffect(() => {
     if (error) toastMessages.searchPeopleError(error)
@@ -91,7 +93,7 @@ export default function SearchPeople() {
         </div>
       ) : (
         <>
-          <ul className="flex flex-col gap-3">
+          <ul className="mx-auto flex max-w-md flex-col gap-3">
             {results.items.map((person) => (
               <li key={`${results.page}-${person.id}`}>
                 <SearchPersonRow person={person} />

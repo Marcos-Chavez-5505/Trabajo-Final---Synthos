@@ -210,7 +210,7 @@ function PublicProfileContent({ onRetry }) {
                   !follow.loading &&
                   !follow.isMutual && (
                     <p className="TextMedium absolute top-full left-1/2 mt-2 -translate-x-1/2 whitespace-nowrap text-muted-foreground">
-                      Necesitás seguirse mutuamente para recomendarle una
+                      Necesitan seguirse mutuamente para recomendarle una
                       canción.
                     </p>
                   )

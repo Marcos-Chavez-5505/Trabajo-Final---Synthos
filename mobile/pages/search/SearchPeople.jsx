@@ -9,6 +9,7 @@ import { UserGroupIcon } from "../../components/icons";
 import SearchPersonRow from "./SearchPersonRow";
 import { showActionError } from "../../lib/toastMessages";
 import useSearchAnnouncement from "./useSearchAnnouncement";
+import { PEOPLE_PAGE_SIZE } from "./constants";
 
 export default function SearchPeople(props) {
 	const [retryKey, setRetryKey] = useState(0);
@@ -20,7 +21,7 @@ export default function SearchPeople(props) {
 function SearchPeopleContent({ query, retry }) {
 	const navigation = useNavigation();
 	const [page, setPage] = useState(1);
-	const { isLoading, error, results } = useSearchPeople(query || "", page);
+	const { isLoading, error, results } = useSearchPeople(query || "", page, PEOPLE_PAGE_SIZE);
 
 	useEffect(() => {
 		if (error) showActionError(error, "search:people", { retry });
