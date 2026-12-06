@@ -47,7 +47,7 @@ async function searchUsers(query, page, pageSize, viewerId) {
 	const offset = (currentPage - 1) * size;
 
 	const filter = term
-		? Prisma.sql`WHERE ("user".username ILIKE ${`%${term}%`} OR user_top_genre.genre_name ILIKE ${`%${term}%`})`
+		? Prisma.sql`WHERE "user".username ILIKE ${`%${term}%`}`
 		: Prisma.empty;
 
 	const followIndicators = viewerId
@@ -68,10 +68,8 @@ async function searchUsers(query, page, pageSize, viewerId) {
 			"user".id,
 			"user".username,
 			"user".picture_url,
-			"user".biography,
-			user_top_genre.genre_name${followIndicators}
+			"user".biography${followIndicators}
 		FROM "user"
-		LEFT JOIN user_top_genre ON user_top_genre.id_user = "user".id
 		${filter}
 		ORDER BY "user".id ASC
 		LIMIT ${size} OFFSET ${offset}
@@ -80,7 +78,6 @@ async function searchUsers(query, page, pageSize, viewerId) {
 	const countRows = await prisma.$queryRaw`
 		SELECT COUNT(*)::int AS total
 		FROM "user"
-		LEFT JOIN user_top_genre ON user_top_genre.id_user = "user".id
 		${filter}
 	`;
 
