@@ -7,7 +7,7 @@ import {
 	View,
 } from "react-native";
 import { StatusBar } from "expo-status-bar";
-import { useIsFocused, useNavigation } from "@react-navigation/native";
+import { useNavigation } from "@react-navigation/native";
 import {
 	getRoomById,
 	getPlayback,
@@ -72,13 +72,7 @@ export default function RoomDetailScreen({ route }) {
 	const isHost = membership?.role === "host";
 	const host = room?.members?.find((m) => m.role === "host");
 
-	const isFocused = useIsFocused();
 	const mountedRef = useRef(true);
-	const focusedRef = useRef(isFocused);
-
-	useEffect(() => {
-		focusedRef.current = isFocused;
-	}, [isFocused]);
 
 	useEffect(() => {
 		mountedRef.current = true;
@@ -89,16 +83,16 @@ export default function RoomDetailScreen({ route }) {
 	}, []);
 
 	// Pérdida de acceso (inactividad, kick, 403 de la API o `join-room` al
-	// reconectar): un único aviso y, solo si la pantalla sigue al frente, volver
-	// al listado. El `reset` deja "Main > Rooms" como única ruta, así que atrás
-	// no regresa a la sala perdida.
+	// reconectar): un único aviso y volver al listado, aunque en ese momento la
+	// pantalla esté debajo de otra (por ejemplo el perfil). Si no se redirige
+	// acá, al volver atrás queda una sala muerta que ya no se actualiza. El
+	// `reset` deja "Main > Rooms" como única ruta, así que atrás no regresa a la
+	// sala perdida.
 	const { reportError } = useRoomAccessGuard(id, {
 		onLost: (reason) => {
 			if (!mountedRef.current) return;
 
 			showRoomAccessLost(reason);
-
-			if (!focusedRef.current) return;
 
 			navigation.reset({
 				index: 0,

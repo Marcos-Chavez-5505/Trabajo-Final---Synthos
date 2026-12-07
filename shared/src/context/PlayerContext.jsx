@@ -75,6 +75,11 @@ export default function PlayerProvider({ children, motor: injectedMotor }) {
     if (motor.element) {
       motor.element.removeAttribute('src')
       motor.element.load()
+    } else {
+      // Mobile no expone `element`: `load(null)` pausa, apaga el lock screen y
+      // libera el player nativo. Sin esto la cola se vaciaba (el reproductor
+      // desaparecía) pero el audio seguía sonando.
+      motor.load(null)
     }
     setCurrentTime(0)
   }, [song])
