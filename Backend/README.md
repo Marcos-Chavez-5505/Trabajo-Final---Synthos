@@ -26,8 +26,22 @@ API REST para la aplicacion de musica social. Construido con Express, Prisma y P
 | Salas (members) | /api/rooms/:id/members |
 | Salas (vote-skip) | /api/rooms/:id/vote-skip |
 | Auth | /api/auth |
+| App (APK) | /api/app/apk |
 
 Consultar `docs/ESPECIFICACIONES-BACKEND.md` para el contrato canonico (request/response/errores con curl).
+
+### Descarga del APK
+
+`GET /api/app/apk` redirige (302) al APK del ultimo build `finished` de Android en EAS.
+El resultado se cachea 5 minutos en memoria y requiere `SYNTHOS_DOWNLOAD_TOKEN` en `.env`
+(se mapea a `EXPO_TOKEN` solo al invocar `eas-cli`).
+
+- `302` con `Location` apuntando al artefacto.
+- `404 APK_NOT_FOUND` si todavia no hay builds.
+- `500 APK_DOWNLOAD_UNAVAILABLE` si EAS falla o el token es invalido (el detalle queda en el log).
+
+El comando se ejecuta desde `mobile/` porque `eas build:list` resuelve el proyecto por el
+`app.json` del directorio de trabajo. `SYNTHOS_EAS_PROJECT_DIR` permite cambiar esa ruta.
 
 ## Variables de Entorno
 

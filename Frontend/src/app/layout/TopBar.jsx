@@ -1,8 +1,9 @@
 import { NavLink, useNavigate, useSearchParams } from 'react-router-dom'
-import { useAuth, useUnreadNotificationsCount } from '@synthos/shared'
+import { getApkDownloadUrl, useAuth, useUnreadNotificationsCount } from '@synthos/shared'
 import { SidebarTrigger } from '@/components/ui/sidebar.tsx'
 import RecentSearchesCombobox from '@/features/search/components/RecentSearchesCombobox.jsx'
 import cameraAiIcon from '@synthos/shared/assets/icons/camera_ai.svg'
+import downloadIcon from '@synthos/shared/assets/icons/download.svg'
 import notificationIcon from '@synthos/shared/assets/icons/notification.svg'
 
 export default function TopBar() {
@@ -46,11 +47,21 @@ export default function TopBar() {
         </NavLink>
       </div>
 
+      <a
+        href={getApkDownloadUrl()}
+        download
+        aria-label="Descargar la app"
+        title="Descargar la app"
+        className="pointer-events-auto SurfaceLight relative z-40 ml-auto flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      >
+        <img src={downloadIcon} alt="" aria-hidden="true" className="h-5 w-5" />
+      </a>
+
       <NavLink
         to="/notificaciones"
         aria-label={unreadCount > 0 ? `Notificaciones, ${unreadCount} sin leer` : 'Notificaciones'}
         title="Notificaciones"
-        className="pointer-events-auto SurfaceLight relative z-40 ml-auto flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        className="pointer-events-auto SurfaceLight relative z-40 flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
       >
         <img src={notificationIcon} alt="" aria-hidden="true" className="h-5 w-5" />
         {unreadCount > 0 && (

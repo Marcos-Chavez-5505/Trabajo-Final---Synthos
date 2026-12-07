@@ -2,6 +2,7 @@
 
 // services
 export * from "./services/api.js";
+export * from "./services/appService.js";
 export * from "./services/albumsService.js";
 export * from "./services/artistsService.js";
 export * from "./services/authService.js";
