@@ -172,7 +172,7 @@ Reglas:
 
 - Toda llamada a red pasa por `services/`.
 - El debounce y demás valores van como constantes en un único archivo de configuración.
-- Al salir de la pestaña: `visibilitychange` (web) y `appStateChange` de `@capacitor/app` (APK).
+- Al salir de la pestaña: `visibilitychange` (web) y `AppState.addEventListener('change', ...)` de React Native (APK).
 
 ---
 

@@ -1,14 +1,14 @@
 # Synthos — Monorepo
 
-Aplicacion de musica social con Web (desktop) y APK instalable (mobile), mismo codebase.
+Aplicacion de musica social con Web (desktop) y APK instalable (mobile), mismo monorepo.
 
 ## Estructura del Monorepo
 
 ```text
 /
-├── backend/     # API Express + Prisma + PostgreSQL + Socket.IO
-├── frontend/    # Web UI: React + Tailwind + Vite
-├── mobile/      # App Expo (React Native + Expo Router)
+├── Backend/     # API Express + Prisma + PostgreSQL + Socket.IO
+├── Frontend/    # Web UI: React + Tailwind + Vite
+├── mobile/      # App Expo (React Native + React Navigation)
 └── shared/      # @synthos/shared — codigo puro, sin DOM, sin CSS, sin router
 ```
 
@@ -23,6 +23,8 @@ Aplicacion de musica social con Web (desktop) y APK instalable (mobile), mismo c
 | `npm run generate:tokens -w shared` | Regenera `frontend/src/styles/tokens.css` desde tokens.js |
 | `npm run generate:icons -w shared` | Regenera iconos desde `shared/assets/icons/*.svg` |
 | `npm run check:icons -w shared` | Falla si el catalogo de iconos está desactualizado |
+| `npm run docker:build` / `docker:up` / `docker:down` | Runtime Docker de backend + frontend (usa `--env-file Backend/.env`) |
+| `npm run docker:migrate` / `docker:seed` | Migraciones y seed contra el Postgres del host (perfil `tools`) |
 
 ## Enlaces a documentación por paquete
 

@@ -14,7 +14,7 @@ src/
 ├── features/         # Hooks por dominio (useHomeSongs, useRoomsList, useFollow, useSongLyrics, etc.)
 ├── hooks/            # useAuth, useDebounce, useFavorites, usePlayer, usePlayerTime, useRecommendation, useSongsSearch, useSearchPeople, useSearchAlbums, useLogin, useRegister, useArtists, useArtistDetail, usePlaylistList, useSongPlaylists, useMyRooms, useRoomPlayback, useFollow, useNotifications
 ├── icons/            # Catálogo generado de íconos (exporta desde .svg a JS)
-├── services/         # api.js, albumsService.js, authService.js, artistsService.js, notificationsService.js, playlistsService.js, recommendationService.js, roomsService.js, socketService.js, songsService.js, usersService.js
+├── services/         # api.js, albumsService.js, appService.js, authService.js, artistsService.js, notificationsService.js, playlistsService.js, recommendationService.js, roomsService.js, socketService.js, songsService.js, usersService.js
 ├── tokens/           # tokens.js — literales de color/tipografía/elevación
 ├── utils/            # mapError.js, formatTime.js, pageRange.js, queueSource.js, sidebarMotion.js
 └── index.js          # Punto de entrada — todos los exports principales

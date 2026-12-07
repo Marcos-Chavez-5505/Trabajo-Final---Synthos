@@ -1,4 +1,4 @@
-Cuándo leer este documento: la tarea es especializada y repetible (testing, accesibilidad, Capacitor/Android, review de PR…) y piensas buscar o instalar una skill.
+Cuándo leer este documento: la tarea es especializada y repetible (testing, accesibilidad, Expo/Android, review de PR…) y piensas buscar o instalar una skill.
 Origen: AGENTS.md original §7.
 
 # Skills externas: buscar e instalar bajo demanda
@@ -7,7 +7,7 @@ Las skills se cargan a demanda y ahorran contexto, pero **no instalar en bloque*
 
 **Herramienta:** la skill `find-skills` (`vercel-labs/skills`), que envuelve el CLI `npx skills`. Ya la instaló el usuario a nivel proyecto (`.agents/skills/find-skills`), y OpenCode la carga solo. Si falta, no reinstalarla: avisar al usuario o usar el CLI directamente con los mismos comandos.
 
-**Cuándo buscar:** solo si la tarea es especializada y repetible (testing, accesibilidad, Capacitor/Android, review de PR…) y ninguna skill ya instalada la cubre. No buscar para tareas simples ni para lo que AGENTS.md ya define.
+**Cuándo buscar:** solo si la tarea es especializada y repetible (testing, accesibilidad, Expo/Android, review de PR…) y ninguna skill ya instalada la cubre. No buscar para tareas simples ni para lo que AGENTS.md ya define.
 
 **Cómo:**
 

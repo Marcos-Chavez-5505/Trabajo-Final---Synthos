@@ -29,7 +29,7 @@ No es un entorno de desarrollo. No reemplaza `npm run dev` ni el hot reload: par
 
 - Docker + Compose v2.
 - Postgres corriendo en el host, escuchando en `5432`. Puede ser el contenedor `SYNTHOS_POSTGRES` que levanta `Backend/docker-compose.yml`.
-- `Backend/.env` con, como mínimo: `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `DATABASE_URL`, `JWT_SECRET`, `IMAGEKIT_PRIVATE_KEY`. **No viaja en el repo** (está en `.gitignore`): se crea copiando `Backend/.env.example`.
+- `Backend/.env` con, como mínimo: `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `DATABASE_URL`, `JWT_SECRET`. `IMAGEKIT_PRIVATE_KEY` es opcional al arrancar: sin ella el server levanta y solo fallan las subidas de avatar/portada. **No viaja en el repo** (está en `.gitignore`): se crea copiando `Backend/.env.example`.
 - No inventar valores: si falta una variable, el compose falla de forma explícita.
 
 ## Desde cero en otra máquina
@@ -65,7 +65,7 @@ JWT_SECRET=un-string-largo
 ```
 
 - `DATABASE_URL` la usa el backend cuando corre en el host; dentro de Docker el compose la reemplaza por `host.docker.internal`.
-- `IMAGEKIT_PRIVATE_KEY` solo hace falta para subir avatares.
+- `IMAGEKIT_PRIVATE_KEY` solo hace falta para subir avatares y portadas de playlist.
 - `PORT`, `NODE_ENV` y `FRONTEND_URL` no están en `.env.example`; el código usa `3000`, `development` y `http://localhost:5173`.
 - Si vas a levantar también pgAdmin (`cd Backend && docker compose up -d`), completá `PGADMIN_DEFAULT_EMAIL` y `PGADMIN_DEFAULT_PASSWORD` en `.env`.
 
@@ -103,6 +103,9 @@ docker compose --env-file Backend/.env --profile tools run --rm seed
 | `FRONTEND_URL` | Socket.IO del backend | Si no está definida, el código usa `http://localhost:5173`. Para túneles u otros orígenes, agregarla a `Backend/.env` |
 | `VITE_API_URL` | Build del frontend | Se hornea en build time. Default: `http://localhost:3000/api` |
 | `PORT` | Backend | Default `3000` |
+| `ROOM_*` | Backend | Presencia, pausa, expulsión, caché y debounce de salas. Tienen default; ver `Backend/.env.example` |
+| `SYNTHOS_DOWNLOAD_TOKEN` | Backend | Token de Expo/EAS para `GET /api/app/apk`; sin él ese endpoint responde 500 |
+| `SYNTHOS_EAS_PROJECT_DIR` | Backend | Ruta al proyecto Expo desde la que corre `eas-cli`; default `<raíz>/mobile` |
 
 Puertos publicados:
 
@@ -183,6 +186,11 @@ npx expo start
 ```
 
 Para que el APK/Expo Go llegue a la API, apuntá a `http://<IP_LOCAL_DE_LA_PC>:3000/api`. Si además usa Socket.IO, agregá ese origen en `FRONTEND_URL` dentro de `Backend/.env`.
+
+> [!WARNING]
+> `GET /api/app/apk` **no funciona dentro de la imagen Docker**: el runtime no copia `mobile/`
+> ni `eas-cli`. Para probar la descarga, corré el backend en el host o montá el proyecto Expo
+> y seteá `SYNTHOS_EAS_PROJECT_DIR`. Fuera de eso, el resto de la API no depende de mobile.
 
 ## Contenido de las imágenes
 

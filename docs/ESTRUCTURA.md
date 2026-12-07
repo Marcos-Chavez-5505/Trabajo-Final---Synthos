@@ -3,7 +3,7 @@
 Documento de onboarding: **dÃ³nde estÃ¡ cada cosa y quÃ© responsabilidad tiene**. Refleja la rama `dev`.
 No reemplaza a los demÃ¡s documentos del proyecto (ver [Â§7](#7-otros-documentos)).
 
-> **Actualizado post-reestructura:** el repo ahora es un monorepo con workspaces (`frontend`, `shared`, `mobile`; `backend` fuera).
+> **Actualizado post-reestructura:** el repo es un monorepo con workspaces (`Frontend`, `Backend`, `shared`, `mobile`) y un único lockfile en la raíz.
 > La lógica de negocio vive en `shared/` y la UI web en `Frontend/`. Ver `AGENTS.md` y `docs/agents/monorepo-y-adaptadores.md`.
 
 
@@ -12,9 +12,9 @@ No reemplaza a los demÃ¡s documentos del proyecto (ver [Â§7](#7-otros-docume
 ## 1. Panorama general
 
 SYNTHOS es una app social de mÃºsica (reproducciÃ³n, playlists, favoritos, salas, seguimiento, bÃºsqueda).
-El repo es un **monorepo con workspaces npm** (`frontend`, `shared`, `mobile`; `backend` queda fuera y conserva su propio lockfile).
+El repo es un **monorepo con workspaces npm** (`Frontend`, `Backend`, `shared`, `mobile`) con un único `package-lock.json` en la raíz.
 
-| | `frontend/` | `shared/` | `mobile/` | `backend/` |
+| | `Frontend/` | `shared/` | `mobile/` | `Backend/` |
 |---|---|---|---|---|
 | Stack | React 19, Vite 8, Tailwind 4, react-router 7 | JS puro (sin DOM/CSS/router) | Expo (React Native) | Node, Express 5, Prisma 7, PostgreSQL 17 |
 | Puerto | 5173 (Vite) | â€” | Expo | 3000 (`PORT`) |
@@ -52,7 +52,7 @@ docs/
 
 ```
 prisma/
-  schema.prisma       17 modelos + 4 enums: la fuente de verdad del schema
+  schema.prisma       25 modelos + 3 vistas + 7 enums: la fuente de verdad del schema
   migrations/         SQL de cada migraciÃ³n, en carpetas timestamp
   views/public/       .sql de las vistas que crea una migraciÃ³n (user_genre_counts, user_top_genre)
   seed.js             Puebla el catÃ¡logo desde prisma/data/songs.json (artist, song, genre, mood y sus puentes)
@@ -63,7 +63,7 @@ src/
   routes/             SÃ³lo rutas + middleware. Un archivo por recurso
   controller/         HTTP: valida input, decide status code y arma la respuesta
   services/           Reglas de negocio y Prisma. No conocen req/res (incluye image.service.js: ImageKit)
-  middlewares/        authenticate (JWT), uploadAvatar (multipart del avatar) y prismaErrorHandler (traduce cÃ³digos P2xxx)
+  middlewares/        authenticate (JWT), upload.middleware (multipart de avatar/portada) y errorHandler (traduce cÃ³digos P2xxx)
   prisma/prismaClient.js  Instancia de Prisma con adapter-pg
   utils/validation.js     Validadores compartidos (getId, validateCursor, validateRegisterInput, â€¦)
 utils/errors.js         httpError(status, message, code): contrato de errores de la API
@@ -100,6 +100,35 @@ src/
   styles/             tokens.css (única fuente de valores), utilities.css, base.css
   fonts/              Tipografías propias
   index.css           Entry point de Tailwind + puente semántico de shadcn
+```
+
+### `shared/`
+
+```
+src/
+  services/           api.js + un service por dominio (incluye appService y notificationsService)
+  hooks/              Hooks transversales y de feature reutilizables
+  features/<dominio>/ Hooks y lógica de un dominio compartida entre web y mobile
+  context/            AuthContext, PlayerContext, NotificationsContext
+  tokens/             tokens.js (literales que generan tokens.css)
+  icons/              icons.js generado desde ../assets/icons/*.svg
+  utils/              mapError, formatTime, pageRange, queueSource, sidebarMotion
+  index.js            Punto de entrada: reexporta services, hooks, contexts, tokens y utils
+assets/
+  icons/              Set propio de SVG (fuente única)
+  brand/              Logo/marca
+```
+
+### `mobile/`
+
+```
+App.jsx               Providers + NavigationContainer
+navigation/           RootBottomNav, MainTabs, stacks y player global
+pages/<dominio>/      Pantallas por dominio (React Navigation, no Expo Router)
+components/           UI nativa reutilizable
+lib/                  Adaptadores de audio, storage y helpers
+app.json              Config de Expo (íconos, splash, plugins)
+eas.json              Perfiles de EAS Build
 ```
 
 ---
@@ -174,7 +203,7 @@ almacenamiento del token es específico de cada plataforma (localStorage en web)
 
 Los services de dominio (`authService`, `songsService`, `albumsService`, `artistsService`,
 `usersService`, `playlistsService`, `roomsService`, `notificationsService`, `recommendationService`,
-`socketService`) viven en `shared/src/services/` y se reexportan desde `@synthos/shared`.
+`socketService`, `appService`) viven en `shared/src/services/` y se reexportan desde `@synthos/shared`.
 
 ### 3.5 `features/`
 
@@ -209,7 +238,7 @@ Presentación pura. `components/` no importa de `features/` ni de `app/`:
 - `animate-ui/`: primitivas de toasts.
 
 `app/layout/AppLayout.jsx` compone el shell actual: `Sidebar` + `TopBar` + franja de breadcrumbs + contenido + `PlayerBar`,
-más el overlay del reproductor expandido. `BottomNav` queda para la fase mobile. Los componentes del
+más el overlay del reproductor expandido. `BottomNav` quedó en disco sin uso: la fase mobile se resolvió con la app nativa de `mobile/`. Los componentes del
 player consumen el mismo `PlayerContext` global de `shared/`.
 
 Los breadcrumbs de la shell los arma `app/layout/AppBreadcrumbs.jsx`: `lib/breadcrumbs.js` mapea
@@ -252,13 +281,17 @@ Click en "seguir"
 ```
 cors() â†’ express.json()
 GET /api/health
-/api/songs    â†’ song.routes
-/api/auth     â†’ auth.routes
-/api/users    â†’ user.routes
-/api/favoritesâ†’ favorite.routes
-/api/playlistsâ†’ playlist.routes
-/api/rooms    â†’ room.routes
-prismaErrorHandler â†’ handler genÃ©rico (status = err.code || 500)
+/api/songs         â†’ song.routes
+/api/albums        â†’ album.routes
+/api/artists       â†’ artist.routes
+/api/auth          â†’ auth.routes
+/api/users         â†’ user.routes
+/api/favorites     â†’ favorite.routes
+/api/playlists     â†’ playlist.routes
+/api/rooms         â†’ room.routes
+/api/notifications â†’ notification.routes
+/api/app           â†’ app.routes
+prismaErrorHandler â†’ handler genÃ©rico (status = err.httpStatus || 500)
 ```
 
 ### 4.2 Las tres capas
@@ -267,8 +300,8 @@ prismaErrorHandler â†’ handler genÃ©rico (status = err.code || 500)
   `router.use(authenticate)`, que se puede aplicar **en el medio** del archivo: en `user.routes.js` lo
   usan sÃ³lo `POST`/`DELETE /:id/follow`, y las lecturas quedan pÃºblicas.
 - **`controller/*.controller.js`** â€” traduce HTTP a dominio: valida el body/query, responde 400/401/403/404/409
-  con `{ status: "error", message }`, y en algÃºn caso lanza `Error` con `error.code = 400` para que lo
-  traduzca el handler global de `app.js`.
+  con `{ status: "error", message }` o lanzan `httpError(status, message, code)` para que lo
+  traduzca el handler global de `app.js` (el status sale de `error.httpStatus`).
 - **`services/*.service.js`** â€” Prisma y reglas. No conocen `req`/`res`. Acotan la paginaciÃ³n
   (`page >= 1`, `pageSize` en `[1, 50]`), aplican los `select`/`include` (nadie devuelve `passwordHash`)
   y definen quÃ© relaciones trae cada respuesta.
@@ -282,12 +315,14 @@ respuesta y, en desarrollo, el `meta`.
 `src/prisma/prismaClient.js` instancia Prisma con el **adapter `pg`** (sin binario nativo), leyendo
 `DATABASE_URL`.
 
-Modelos (`prisma/schema.prisma`): `User`, `Artist`, `Song`, `SongArtist`, `Genre`, `SongGenre`, `Mood`,
-`SongMood`, `Playlist`, `PlaylistMember`, `PlaylistSong`, `Favorite`, `Follow`, `Content`,
-`ContentPlayement`, `Room`, `RoomMember`, `HostRating`.
-Enums: `PlaylistType` (`personal`/`colab`/`favorites`), `PlaylistRole`, `RoomRole`, `RoomStatus`.
+Modelos (`prisma/schema.prisma`): `User`, `Artist`, `Album`, `Song`, `SongArtist`, `Genre`, `SongGenre`, `Mood`,
+`SongMood`, `Playlist`, `PlaylistMember`, `PlaylistInvitation`, `PlaylistSong`, `Favorite`, `Follow`, `Content`,
+`ContentPlayement`, `Room`, `RoomMember`, `RoomKicked`, `HostRating`, `Lyrics`, `KaraokeLine`, `Notification`,
+`ReorderEvent`.
+Enums: `NotificationType`, `PlaylistType` (`personal`/`colab`/`favorites`), `PlaylistRole`, `InvitationStatus`,
+`AlbumType`, `RoomRole`, `RoomStatus`.
 
-AdemÃ¡s del ORM hay **vistas SQL** creadas por migraciÃ³n y usadas con `$queryRaw`: `room_avg_rating`,
+AdemÃ¡s del ORM hay **vistas SQL** creadas por migraciÃ³n y usadas con `$queryRaw`: `host_avg_rating`,
 `user_top_genre`, `user_genre_counts`. `searchUsers` y `getSortedRoom` dependen de ellas.
 
 ### 4.4 Flujo de una request
@@ -313,12 +348,14 @@ Todo bajo `/api` (`Backend/src/app.js`). El contrato completo â€”requests, 
 |---|---|---|---|
 | Salud | `GET /health` | â€” | ESPECIFICACIONES Â§6 |
 | Auth | `POST /auth/register`, `POST /auth/login`, `POST /auth/logout` | `logout` | Â§6 |
-| Usuarios y follow | `GET /users/search`, `GET\|PATCH /users/me`, `GET /users/:id`, `GET /users/:id/followers\|following`, `POST\|DELETE /users/:id/follow` | `me`, follow | Â§7 |
-| Canciones | `GET /songs`, `GET /songs/search`, `GET /songs/recommendations`, `GET /songs/:id` | â€” | Â§1â€“Â§5 |
-| Ãlbumes y artistas | `GET /albums/:id`, `GET /artists`, `GET /artists/:id` | â€” | Â§2.4â€“Â§2.5 |
+| Usuarios y follow | `GET /users/search`, `GET\|PATCH /users/me`, `POST /users/me/picture`, `GET /users/:id`, `GET /users/:id/followers\|following`, `POST\|DELETE /users/:id/follow`, `GET /users/:id/follow-status`, `GET\|POST /users/:id/recommendations` | `me`, follow, recommendations | Â§7 |
+| Canciones | `GET /songs`, `GET /songs/search`, `GET /songs/recommendations`, `GET /songs/:id`, `GET /songs/:id/lyrics` | â€” | Â§1â€“Â§5 |
+| Ãlbumes y artistas | `GET /albums/latest`, `GET /albums/:id`, `GET /artists`, `GET /artists/new`, `GET /artists/:id` | â€” | Â§2.4â€“Â§2.5 |
 | Favoritos | `GET /favorites`, `GET /favorites/songs/ids`, `POST /favorites/songs`, `DELETE /favorites/songs/:songId`, `PUT /favorites/order` | todas | Â§8 |
-| Playlists | `GET /playlists`, `GET\|PUT\|DELETE /playlists/:id`, `POST /playlists`, `POST\|DELETE /playlists/:id/songs`, `PUT /playlists/:id/songs/order` | todas | Â§9 |
-| Salas | `GET /rooms?sort=` | â€” | Â§10 |
+| Playlists | `GET /playlists`, `GET\|PUT\|DELETE /playlists/:id`, `POST /playlists`, `POST\|DELETE /playlists/:id/songs`, `PUT /playlists/:id/songs/order`, `POST\|DELETE /playlists/:id/cover`, invitaciones y `DELETE /playlists/:id/members/:userId` | todas | Â§9 |
+| Salas | `GET /rooms?sort=&page=`, `GET /rooms/mine`, `POST /rooms`, `POST /rooms/join`, `GET /rooms/:id`, `DELETE /rooms/:id`, `POST /rooms/:id/leave`, `DELETE /rooms/:id/members/:userId`, `GET\|POST /rooms/:id/playback`, `POST /rooms/:id/skip-votes`, `POST /rooms/:id/rating` | todas salvo el listado | Â§10 |
+| Notificaciones | `GET /notifications`, `PATCH /notifications/:id/read`, `PATCH /notifications/read-all` | todas | `NOTIFICACIONES-BACKEND.md` |
+| App | `GET /app/apk` | â€” | `Backend/README.md` |
 
 El resto es pÃºblico. Errores: siempre `{ status: "error", message, code? }` (ver Â§6).
 
@@ -328,10 +365,12 @@ El resto es pÃºblico. Errores: siempre `{ status: "error", message, code? }` (
 
 **Convenciones que conviene no romper**
 
-- **Response split**: todo lo que no sea 2xx es `{ status: "error", message }`, y suma `code` cuando el
-  error viene de Prisma. El Frontend lo muestra tal cual (`ApiError.message`).
-- **JWT**: `authenticate` deja el payload en `req.user`. `sub` **siempre es string**, y Prisma espera
-  `Int`: hay que castear `Number(req.user.sub)`.
+- **Response split**: todo lo que no sea 2xx es `{ status: "error", message, code? }`. El `code` es un
+  identificador estable (lo lanza `httpError`) y el frontend traduce por él con `mapApiError`; `message`
+  queda como último recurso.
+- **JWT**: `authenticate` deja el payload en `req.user`. `signToken` mete `sub: user.id` (nÃºmero), asÃ­ que
+  `req.user.sub` llega como nÃºmero y se compara directo contra las columnas `Int`; algunos controllers
+  igual lo envuelven en `Number()` por defensa.
 - **Ids numÃ©ricos**: casi todos los recursos usan Int autoincremental. `utils/validation.js:getId` lanza
   400 si el id no es entero â‰¥ 0.
 - **Dos formas de paginaciÃ³n**: por cursor (`GET /songs`) y por pÃ¡gina (`/songs/search`,
@@ -347,7 +386,7 @@ El resto es pÃºblico. Errores: siempre `{ status: "error", message, code? }` (
 
 - **Cliente Prisma desactualizado**: si agregÃ¡s una migraciÃ³n con un enum nuevo, el cliente generado puede
   quedar viejo y fallar en runtime aunque la migraciÃ³n estÃ© aplicada. CorrÃ© `npx prisma generate`.
-- **Vistas SQL**: `room_avg_rating`, `user_top_genre` y `user_genre_counts` las crea una migraciÃ³n. Si
+- **Vistas SQL**: `host_avg_rating`, `user_top_genre` y `user_genre_counts` las crea una migraciÃ³n. Si
   falta alguna, `/api/rooms` y `/api/users/search` fallan aunque el schema estÃ© al dÃ­a.
 - **Sin migraciones aplicadas = sin base**: hay que levantar Postgres y correr
   `npx prisma migrate dev` (local) o `npm run docker:migrate` (Docker) antes de levantar el server.
@@ -372,6 +411,7 @@ El resto es pÃºblico. Errores: siempre `{ status: "error", message, code? }` (
 | [`CONTEXT.md`](CONTEXT.md) | Snapshot del estado actual del repo, pensado para inyectar a agentes IA |
 | [`PENDIENTES.md`](PENDIENTES.md) | Backlog vivo: quÃ© estÃ¡ migrado, quÃ© falta y las decisiones abiertas |
 | [`REQUERIMIENTOS-BACKEND.md`](REQUERIMIENTOS-BACKEND.md) | Requisitos por historia de usuario y estado de cada uno |
-| [`ESPECIFICACIONES-BACKEND.md`](ESPECIFICACIONES-BACKEND.md) | Contratos vigentes de la API en detalle (canciones Â§1â€“5, resto Â§6â€“10), con comandos de `curl` (Â§5.2) |
-| [`NOTIFICACIONES-BACKEND.md`](NOTIFICACIONES-BACKEND.md) | Guía para implementar notificaciones: modelo Prisma, REST, WebSocket y adaptación a mobile |
+| [`ESPECIFICACIONES-BACKEND.md`](ESPECIFICACIONES-BACKEND.md) | Contratos vigentes de la API en detalle (canciones Â§1â€“5, resto Â§6â€“12), con comandos de `curl` (Â§5.2) |
+| [`NOTIFICACIONES-BACKEND.md`](NOTIFICACIONES-BACKEND.md) | Notificaciones: modelo Prisma, REST, WebSocket y adaptación a mobile |
+| [`DOCKER.md`](DOCKER.md) | Runtime Docker de backend + frontend, migraciones/seed en contenedor y variables del compose |
 | [`plan/sprint-*.md`](plan/sprint-1-plan.md) | Planes de sprint con el detalle de implementaciÃ³n |

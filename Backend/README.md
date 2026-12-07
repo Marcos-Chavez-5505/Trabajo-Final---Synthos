@@ -15,16 +15,18 @@ API REST para la aplicacion de musica social. Construido con Express, Prisma y P
 
 | Recurso | Prefijo |
 |---|---|
+| Salud | /api/health |
 | Canciones | /api/songs |
-| Canciones (id) | /api/songs/:id |
-| Canciones (letra) | /api/songs/:id/lyrics |
+| Canciones (id, letra) | /api/songs/:id, /api/songs/:id/lyrics |
+| Álbumes y artistas | /api/albums, /api/artists |
 | Playlists | /api/playlists |
-| Playlists (con canciones) | /api/playlists/:id/songs |
-| Usuarios | /api/users |
-| Usuarios (follow) | /api/users/:id/follow |
+| Playlists (canciones, portada) | /api/playlists/:id/songs, /api/playlists/:id/cover |
+| Favoritos | /api/favorites |
+| Usuarios (perfil, follow, recomendaciones) | /api/users |
 | Salas | /api/rooms |
-| Salas (members) | /api/rooms/:id/members |
-| Salas (vote-skip) | /api/rooms/:id/vote-skip |
+| Salas (expulsar) | DELETE /api/rooms/:id/members/:userId |
+| Salas (voto de salto) | /api/rooms/:id/skip-votes |
+| Notificaciones | /api/notifications |
 | Auth | /api/auth |
 | App (APK) | /api/app/apk |
 
@@ -43,19 +45,31 @@ El resultado se cachea 5 minutos en memoria y requiere `SYNTHOS_DOWNLOAD_TOKEN` 
 El comando se ejecuta desde `mobile/` porque `eas build:list` resuelve el proyecto por el
 `app.json` del directorio de trabajo. `SYNTHOS_EAS_PROJECT_DIR` permite cambiar esa ruta.
 
+> [!WARNING]
+> La imagen Docker del backend no copia `mobile/` ni `eas-cli`. `GET /api/app/apk` dentro de
+> un contenedor responde `500 APK_DOWNLOAD_UNAVAILABLE` salvo que se monte el proyecto Expo
+> y se setee `SYNTHOS_EAS_PROJECT_DIR` (y el contenedor tenga red y `eas-cli` o `npx`).
+> En desarrollo sobre el host funciona sin configuración extra.
+
 ## Variables de Entorno
 
 Copiar `.env.example` a `.env` y completar:
 
 ```env
+POSTGRES_USER=...
+POSTGRES_PASSWORD=...
+POSTGRES_DB=...
 DATABASE_URL=postgresql://...
 JWT_SECRET=...
-PORT=3000
-NODE_ENV=development
+JWT_EXPIRES_IN=7d
+IMAGEKIT_PRIVATE_KEY=...        # opcional al arrancar; sin ella fallan avatares y portadas
 ```
 
 Las salas usan además las variables `ROOM_*` (gracia de presencia, pausa por anfitriona
-ausente, expulsión por inactividad, TTL de géneros y debounce de tarjetas). Están
+ausente, expulsión por inactividad, intervalo del job, TTL de géneros, debounce de tarjetas
+y TTL del marcador de expulsión). La descarga del APK usa `SYNTHOS_DOWNLOAD_TOKEN` y
+`SYNTHOS_EAS_PROJECT_DIR`. `FRONTEND_URL` configura el CORS de Socket.IO (default
+`http://localhost:5173`); `PORT` y `NODE_ENV` tienen default en el código. Todas están
 documentadas con sus defaults en `.env.example`.
 
 ## Docker

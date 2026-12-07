@@ -37,11 +37,13 @@ Sub-recurso de un recurso: el método va en el service del recurso padre, con el
 /api/playlists
 /api/playlists/:id/songs
 /api/rooms
-/api/rooms/:id/members
-/api/rooms/:id/vote-skip
+/api/rooms/:id/members/:userId
+/api/rooms/:id/skip-votes
 /api/users
 /api/users/:id/follow
-/api/recommendations
+/api/users/:id/recommendations
+/api/notifications
+/api/app/apk
 ```
 
 **Query params de búsqueda:** en minúsculas o camelCase (`query`, `page`, `pageSize`, `type`, `filter`). Los enums se validan en el controller y se devuelven con un `code` estable (`SEARCH_TYPE_INVALID`, `SEARCH_FILTER_INVALID`), nunca solo con el mensaje en español.
