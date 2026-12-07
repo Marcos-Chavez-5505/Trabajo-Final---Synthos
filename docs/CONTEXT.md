@@ -2,13 +2,13 @@
 
 ## 1. QuÃ© es
 
-Monorepo de **SYNTHOS**, app de música social (tipo Spotify con capa social). Estructura actual (post reestructura):
+Monorepo de **SYNTHOS**, app de música social (tipo Spotify con capa social). Estructura actual:
 
-- `backend/` — API REST (Express + Prisma + PostgreSQL). Fuera de workspaces.
-- `frontend/` — SPA React (Vite + Tailwind). Solo UI + adaptadores web.
+- `Backend/` — API REST (Express + Prisma + PostgreSQL). Workspace del monorepo.
+- `Frontend/` — SPA React (Vite + Tailwind). Solo UI + adaptadores web.
 - `shared/` — paquete `@synthos/shared`: lógica de negocio compartida (sin DOM/CSS/router).
-- `mobile/` — App Expo (scaffold Fase 7; solo login).
-- Raíz: `package.json` con workspaces `["frontend","shared","mobile"]`.
+- `mobile/` — App Expo/React Native (React Navigation + `mobile/pages/`) con auth, catálogo, playlists, salas, notificaciones y reproducción.
+- Raíz: `package.json` con workspaces `["Frontend","Backend","shared","mobile"]` y un único `package-lock.json`.
 
 Ver `AGENTS.md` sección "Estructura del monorepo (raíz)" y "Adaptadores".
 
@@ -26,14 +26,14 @@ Idioma de dominio, UI, comentarios, nombres de archivos y mensajes de error: **e
 â”‚   â”‚   â”œâ”€â”€ data/songs.json       # catÃ¡logo para seed
 â”‚   â”‚   â”œâ”€â”€ seed.js               # catÃ¡logo (artist/song/genre/mood)
 â”‚   â”‚   â”œâ”€â”€ seedRooms.js          # salas + host_rating de prueba
-â”‚   â”‚   â”œâ”€â”€ migrations/           # 6 migraciones
+â”‚   â”‚   â”œâ”€â”€ migrations/           # 22 migraciones
 â”‚   â”‚   â””â”€â”€ views/public/*.sql    # user_genre_counts, user_top_genre
 â”‚   â””â”€â”€ src/
 â”‚       â”œâ”€â”€ index.js              # arranca el server (PORT || 3000)
 â”‚       â”œâ”€â”€ app.js                # express + rutas + middlewares de error
-â”‚       â”œâ”€â”€ routes/*.js           # 6 routers
-â”‚       â”œâ”€â”€ controller/*.js       # 7 controllers (HTTP: valida + formatea)
-â”‚       â”œâ”€â”€ services/*.js         # services (Prisma + lÃ³gica; image.service = ImageKit)
+â”‚       â”œâ”€â”€ routes/*.js           # 10 routers
+â”‚       â”œâ”€â”€ controller/*.js       # 12 controllers (HTTP: valida + formatea)
+â”‚       â”œâ”€â”€ services/*.js         # 15 services (Prisma + lÃ³gica; image/eas = integraciones)
 â”‚       â”œâ”€â”€ middlewares/          # auth.middleware (JWT), upload.middleware (multipart), errorHandler (Prisma)
 â”‚       â”œâ”€â”€ utils/validation.js   # validadores compartidos
 â”‚       â”œâ”€â”€ utils/errors.js       # httpError(status, message, code) â€” contrato de errores
@@ -44,6 +44,8 @@ Idioma de dominio, UI, comentarios, nombres de archivos y mensajes de error: **e
 â”‚   â”œâ”€â”€ components.json           # config shadcn (style base-nova, css: src/index.css)
 â”‚   â”œâ”€â”€ vite.config.js            # alias @ â†’ ./src, proxy /api â†’ localhost:3000
 â”‚   â””â”€â”€ src/                      # ver Â§4
+â”œâ”€â”€ shared/                       # @synthos/shared: services, hooks, contexts, tokens, íconos
+â”œâ”€â”€ mobile/                       # app Expo/React Native (React Navigation + pages/)
 â”œâ”€â”€ docs/                         # (excluido de este contexto salvo ESPECIFICACIONES-BACKEND)
 â”œâ”€â”€ AGENTS.md                     # reglas del repo
 â””â”€â”€ .github/PULL_REQUEST_TEMPLATE.md
@@ -51,7 +53,7 @@ Idioma de dominio, UI, comentarios, nombres de archivos y mensajes de error: **e
 
 ## 3. Backend
 
-**Stack:** Express **5** (CommonJS, `"type": "commonjs"`), Prisma **7** con `@prisma/adapter-pg`, PostgreSQL 17, `bcrypt`, `jsonwebtoken`, `cors`, `dotenv`, `multer` (multipart), `@imagekit/nodejs` (fotos de perfil), `nodemon` (dev). `mongoose` estÃ¡ en dependencies pero **no se usa en ningÃºn lado**.
+**Stack:** Express **5** (CommonJS, `"type": "commonjs"`), Prisma **7** con `@prisma/adapter-pg`, PostgreSQL 17, `bcrypt`, `jsonwebtoken`, `cors`, `dotenv`, `multer` (multipart), `@imagekit/nodejs` (avatares y portadas de playlist), `nodemon` (dev). `mongoose` estÃ¡ en dependencies pero **no se usa en ningÃºn lado**.
 
 **Scripts:** `npm run dev` (nodemon, NODE_ENV=development), `npm start`, `vercel-build` (`prisma generate`). No hay tests automatizados.
 
@@ -88,8 +90,11 @@ GET    /api/songs?cursor=              â†’ { songs[10], nextCursor, hasMore
 GET    /api/songs/search?query=&type=songs|albums&page=&pageSize=&filter=  â†’ { items, total, page, pageSize, totalPages } (400 SEARCH_TYPE_INVALID si `type` no es `songs` ni `albums`; 400 SEARCH_FILTER_INVALID si `filter` no es all|title|artist|genre; con `type=albums` cada item es un Ã¡lbum con `artist` y `_count.songs`)
 GET    /api/songs/recommendations?expression=     â†’ { status, songs } por estado de Ã¡nimo (400 si la expresiÃ³n no es un mood vÃ¡lido)
 GET    /api/songs/:id                  â†’ song (findUniqueOrThrow)
+GET    /api/songs/:id/lyrics           â†’ { status, lyrics } | 404 SONG_NOT_FOUND / LYRICS_NOT_FOUND
+GET    /api/albums/latest?limit=       â†’ { status, items[] } (últimos `Album`, default 6, máximo 20)
 GET    /api/albums/:id                 â†’ 200 { status, album } con `artist` y `songs[]` | 400 INVALID_ID | 404 ALBUM_NOT_FOUND
 GET    /api/artists?query=&page=&pageSize=  â†’ { items, total, page, pageSize, totalPages } con `_count.albums` y `_count.songs` (orden name asc)
+GET    /api/artists/new?limit=         â†’ { items[] } (artistas nuevos según `joinDate`)
 GET    /api/artists/:id                â†’ 200 { status, artist } con `_count` y `albums[]` | 400 INVALID_ID | 404 ARTIST_NOT_FOUND
 
 GET    /api/users/search?query=&page=&pageSize=  â†’ { items, total, page, pageSize, totalPages } (auth opcional; con sesiÃ³n cada item suma isFollowing y followsMe)
@@ -101,7 +106,7 @@ GET    /api/users/:id/followers        â†’ optionalAuthenticate, ?page&page
 GET    /api/users/:id/following        â†’ igual que /followers
 POST   /api/users/:id/follow           â†’ authenticate (idempotente, 200 aunque ya siga)
 DELETE /api/users/:id/follow           â†’ authenticate (404 si no seguÃ­as)
-GET    /api/users/:id/follow-status    â†’ authenticate â†’ { viewerFollows, targetFollows, isMutual } (el frontend no lo consume hoy)
+GET    /api/users/:id/follow-status    â†’ authenticate â†’ { viewerFollows, targetFollows, isMutual } (lo consume `useFollow`)
 GET    /api/users/:id/recommendations  â†’ authenticate â†’ { status, recommendations } (dueÃ±o ve las recibidas, emisor solo las suyas; un tercero recibe [])
 POST   /api/users/:id/recommendations  â†’ authenticate, body { songId, text } â†’ 201 (400 texto/canciÃ³n, 403 sin follow mutuo, 404 usuario o canciÃ³n)
 
@@ -123,8 +128,16 @@ DELETE /api/playlists/:id/members/:userId â†’ authenticate, solo el creador
 GET    /api/playlists/invitations      â†’ authenticate â†’ { invitations } (las pendientes recibidas)
 POST   /api/playlists/invitations/:idPlaylist/accept â†’ authenticate â†’ 201 (404 si no hay pendiente)
 POST   /api/playlists/invitations/:idPlaylist/reject â†’ authenticate â†’ 200 (404 si no hay pendiente)
+POST   /api/playlists/:id/cover        â†’ authenticate, dueÃ±o, multipart campo `picture` (JPG/PNG/WEBP â‰¤2MB) â†’ 200 { status, playlist } con `coverUrl` del CDN (400 MISSING_PICTURE / INVALID_IMAGE_TYPE / IMAGE_TOO_LARGE, 403 NOT_PLAYLIST_OWNER / FAVORITES_LOCKED)
+DELETE /api/playlists/:id/cover        â†’ authenticate, dueÃ±o â†’ 200 { status, playlist } sin `coverUrl` (403 si no es dueÃ±o o es favoritos)
 
-GET    /api/rooms?query=&sort=name|rating&order=asc|desc  â†’ array crudo con columnas explÃ­citas de `room` + `host_id`, `host_username`, `avg_rating` (string), `members_count`, `songs_count`. Solo pÃºblicas y activas
+GET    /api/notifications?page=&pageSize=  â†’ authenticate â†’ { status, notifications[], page, pageSize, total, totalPages, unreadCount }
+PATCH  /api/notifications/:id/read     â†’ authenticate â†’ 200 { status, notification, unreadCount } (404 NOTIFICATION_NOT_FOUND)
+PATCH  /api/notifications/read-all     â†’ authenticate â†’ 200 { status, unreadCount: 0 }
+
+GET    /api/app/apk                    â†’ público; 302 al APK del último build Android en EAS (cache 5 min) | 404 APK_NOT_FOUND | 500 APK_DOWNLOAD_UNAVAILABLE
+
+GET    /api/rooms?query=&sort=name|rating&order=asc|desc&page=  â†’ envelope { items, total, page, pageSize: 12, totalPages } con columnas explÃ­citas de `room` + `host_id`, `host_username`, `avg_rating` (string), `members_count`, `songs_count`. Solo pÃºblicas y activas
 GET    /api/rooms/mine       â†’ authenticate; mismo shape, de la sala activa del usuario (0 o 1; incluye privadas)
 POST   /api/rooms            â†’ authenticate, { name, description?, playlistId, isPrivate } â†’ 201 { status, room } con `members[]` y `playlistSource.songs`. Acepta playlist propia **o** de una colab de la que sea miembro (D19); exige â‰¥1 canciÃ³n. `maxCapacity` siempre 10, el `code` lo genera el server.
 POST   /api/rooms/join       â†’ authenticate, { code } â†’ 201 (200 si ya era miembro); 404 cÃ³digo inexistente, 400 cerrada, 409 llena
@@ -144,7 +157,7 @@ POST   /api/rooms/:id/rating     â†’ authenticate, { rating } 1â€“5 â
 
 ### 3.2 Validaciones (`utils/validation.js`)
 
-- `getId(req)` â†’ lanza error con `code = 400` si el id no es nÃºmero â‰¥ 0.
+- `getId(req)` â†’ lanza `httpError(400, ..., "INVALID_ID")` si el id no es nÃºmero â‰¥ 0.
 - `validateQuery` (string no vacÃ­o), `validateCursor` (number | null).
 - `validateSortType` â†’ `"alphabetical" | "name" | "rating"` (el backend normaliza `alphabetical` a `name`); `validateOrderType` â†’ `"asc" | "desc"`.
 - `validateRegisterInput` â†’ email regex, username 3â€“50, password â‰¥8 con al menos una letra y un nÃºmero.
@@ -153,18 +166,21 @@ POST   /api/rooms/:id/rating     â†’ authenticate, { rating } 1â€“5 â
 
 Tablas mapeadas a snake_case (`@@map`, `@map`), claves compuestas como `@@id([a, b])`.
 
-- **User**: `email` unique, `username` unique (â‰¤50), `passwordHash`, `pictureUrl?`, `biography?`, `registrationDate`.
-- **Artist / Song** (`Song.idArtist` FK, `url` NOT NULL, `duration?`, `coverUrl?`, `releaseDate?`) / **SongArtist**, **Genre/SongGenre**, **Mood/SongMood** (ambos joins con cascade).
-- **Playlist**: `type: PlaylistType { personal | colab | favorites }`, `isPublic`, `idCreator` (cascade). `PlaylistMember` con `PlaylistRole { creator | colaborator }`: al crear una `colab` se inserta la fila del `creator` (tambiÃ©n al convertir una `personal` al invitar) y `POST /playlists/invitations/:id/accept` inserta la del `colaborator`. `PlaylistInvitation` PK `[idPlaylist, idReceiver]` + `InvitationStatus { pendiente | aceptada | rechazada }` (migraciones `20261015203304_playlist_invitation` y `..._drop_token_invitation`); las dos relaciones a `User` van con nombre (`InvitationSender`, `InvitationReceiver`). `PlaylistSong` PK `[idPlaylist, idSong]` + `position`, `addedBy?`. **Ya no existe la columna `token_invitation`**: era del flujo por link que ya no existe.
-- **Favorite**: PK `[idUser, idSong]`.
+- **User**: `email` unique, `username` unique (≤50), `passwordHash`, `pictureUrl?`, `biography?`, `registrationDate`.
+- **Artist / Album / Song**: `Album` (`idArtist` FK, `type: AlbumType { single | ep | album }`, `coverUrl?`, `releaseDate?`); `Song` (`idArtist` e `idAlbum` FK, `url` NOT NULL, `duration?`, `coverUrl?`, `releaseDate?`) / **SongArtist**, **Genre/SongGenre**, **Mood/SongMood** (joins con cascade).
+- **Playlist**: `type: PlaylistType { personal | colab | favorites }`, `isPublic`, `coverUrl?`, `idCreator` (cascade). `PlaylistMember` con `PlaylistRole { creator | colaborator }`: al crear una `colab` se inserta la fila del `creator` (también al convertir una `personal` al invitar) y `POST /playlists/invitations/:id/accept` inserta la del `colaborator`. `PlaylistInvitation` PK `[idPlaylist, idReceiver]` + `InvitationStatus { pendiente | aceptada | rechazada }` (migraciones `20261015203304_playlist_invitation` y `..._drop_token_invitation`); las dos relaciones a `User` van con nombre (`InvitationSender`, `InvitationReceiver`). `PlaylistSong` PK `[idPlaylist, idSong]` + `position`, `addedBy?`. **Ya no existe la columna `token_invitation`**: era del flujo por link que ya no existe.
+- **Favorite**: PK `[idUser, idSong]` + `position` (orden manual; `PUT /favorites/order`).
 - **Follow**: PK `[followerId, followedId]` (hay CHECK de no auto-seguirse mencionado en el frontend).
-- **Content / ContentPlayement**: tienen rutas de lectura/escritura de recomendaciones (TS-19); `ContentPlayement` es donde vive el destinatario de una recomendaciÃ³n. `SongMood` + `Mood` alimentan `GET /songs/recommendations`.
-- **Room**: `code` unique (â‰¤20), `name`, `idPlaylistSource` NOT NULL FK playlist, `isPrivate`, `maxCapacity`, `status: RoomStatus { activa | cerrada }`, `expiresAt?`. `RoomMember` con `RoomRole { host | member }`. `HostRating` PK `[idRoom, idRater, idHost]`, `rating SmallInt`.
-- **Vistas** (preview `views`): `user_genre_counts`, `user_top_genre` (usada por `searchUsers`), `HostAvgRating` â†’ mapeada a `host_avg_rating` (`AVG(host_rating.rating)` por `id_host`, creada a mano por la migraciÃ³n `20261013164336`; la usa el raw SQL de salas y el promedio del anfitriÃ³n).
+- **Content / ContentPlayement**: tienen rutas de lectura/escritura de recomendaciones (TS-19); `ContentPlayement` es donde vive el destinatario de una recomendación. `SongMood` + `Mood` alimentan `GET /songs/recommendations`.
+- **Room**: `code` unique (≤20), `name`, `description?`, `idPlaylistSource` NOT NULL FK playlist, `isPrivate`, `maxCapacity`, `status: RoomStatus { activa | cerrada }`, `expiresAt?`. `RoomMember` con `RoomRole { host | member }` y unique `idUser` (una sola sala activa por usuario). `RoomKicked` PK `[idRoom, idUser]` registra expulsiones. `HostRating` PK `[idRoom, idRater, idHost]`, `rating SmallInt`.
+- **Lyrics / KaraokeLine**: letra por canción (`idSong` unique, `text?`, `source?`, `language?`, `isSynced`) y líneas con `timestampMs`; alimentan `GET /songs/:id/lyrics`.
+- **Notification**: `NotificationType { follow | recommendation | playlist_invitation }`, `idUser` (destinatario), `idActor`, `idSong?`, `idPlaylist?`, `isRead`, `createdAt`; emite `notification:new`/`notification:read`/`notification:read-all` por `user:<id>`.
+- **ReorderEvent**: métrica de reordenamientos (`listType: PlaylistType`, `idUser`, `createdAt`); se registra solo tras un 200.
+- **Vistas** (preview `views`): `user_genre_counts`, `user_top_genre` (usada por `searchUsers`) y `HostAvgRating` → `host_avg_rating` (`AVG(host_rating.rating)` por `id_host`, creada a mano por la migración `20261013164336`; la usa el raw SQL de salas y el promedio del anfitrión). `room_avg_rating` ya no existe.
 
 **Semillas:** `prisma.config.ts` â†’ `db seed` corre `seed.js && seedRooms.js && seedUsers.js` (idempotentes). `seed.js` puebla artista/canciones/gÃ©neros/moods desde `prisma/data/songs.json` (descarta canciones sin gÃ©nero o mood). `seedRooms.js` crea 5 anfitriones + 3 raters (contraseÃ±a **`Demo1234`**), playlists fuente, salas y `host_rating` (escala 1â€“5) para que el orden por rating sea comprobable. `seedUsers.js` suma usuarios, follows, favoritos, playlists y recomendaciones.
 
-**Env:** `DATABASE_URL`, `POSTGRES_USER/PASSWORD/DB`, `PGADMIN_DEFAULT_EMAIL/PASSWORD`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `IMAGEKIT_PRIVATE_KEY` (`.env.example`; el `.env` local solo tiene las primeras + `JWT_SECRET` + `IMAGEKIT_PRIVATE_KEY`). **La clave de ImageKit es opcional en el arranque**: `services/image.service.js` instancia el cliente de forma perezosa, asÃ­ que sin la var el server levanta y solo falla la subida de fotos (500 con mensaje en espaÃ±ol). Ya no hace falta `FRONTEND_URL`: era para armar el link de invitaciÃ³n, que se eliminÃ³ con el flujo por token.
+**Env:** `DATABASE_URL`, `POSTGRES_USER/PASSWORD/DB`, `PGADMIN_DEFAULT_EMAIL/PASSWORD`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `IMAGEKIT_PRIVATE_KEY`, las `ROOM_*` (presencia, pausa, expulsión, caché y debounce; ver `ESPECIFICACIONES-BACKEND.md` §10.5), `SYNTHOS_DOWNLOAD_TOKEN` y `SYNTHOS_EAS_PROJECT_DIR` (descarga del APK). `PORT` y `NODE_ENV` tienen default en el código pero no están en `.env.example`; `FRONTEND_URL` sí se lee en `src/index.js` como CORS de Socket.IO (default `http://localhost:5173`). **La clave de ImageKit es opcional en el arranque**: `services/image.service.js` instancia el cliente de forma perezosa, así que sin la var el server levanta y solo fallan las subidas de avatar y portada (500 con mensaje en español).
 
 **Setup local:** `docker compose up -d` â†’ `npx prisma migrate dev --name x` â†’ `npx prisma db seed` â†’ `npm run dev` (pgadmin en localhost:8080, `npx prisma studio` como alternativa).
 
@@ -201,6 +217,8 @@ Tablas mapeadas a snake_case (`@@map`, `@map`), claves compuestas como `@@id([a,
 | `recommendationService.js` | `getUserRecommendations(userId)`                                                                                                                         | Traduce el payload de `/users/:id/recommendations` (recomendaciones de personas, TS-19). El alta la hace `hooks/useRecommendation.jsx` con `post`, no el service. |
 | `roomsService.js`     | `searchRooms({query,sort,order,page})`, `listMyRooms`, `createRoom`, `joinRoom`, `leaveRoom`, `getRoomById`, `closeRoom`, `kickMember`, `getPlayback`, `controlPlayback`, `voteSkip`, `rateHost`, `subscribeToRooms`, `ROOM_SORTS`, `ROOM_ORDERS` | **Ya no hay mock.** `searchRooms` devuelve el envelope `{ items, total, page, pageSize, totalPages }` con **12** salas por página. `toRoom()` traduce las columnas snake_case del listado y coalescea `avg_rating: 0` a `null` (= "Sin calificaciones", no "calificada con cero"). `toRoomDetail()` agrega `members[]`, `songs[]` (reutiliza el `toSong()` de `songsService`), `playlistName` y `viewerHasRated`. El **orden lo resuelve el servidor**: el service normaliza `sort`/`order` para no mandar requests que el backend rechaza con 400, pero no reordena. `getPlayback` traduce `playback` (`updatedAt` es hora del servidor, la posiciÃ³n se interpola con ella) y `skipVotes`. `subscribeToRooms` existe porque el grupo "Mis Salas" del Sidebar no se remonta al unirse o salir desde otra pantalla (mismo patrÃ³n que `subscribeToPlaylists`). |
 | `socketService.js`    | `connectSocket`, `disconnectSocket`, `subscribeToRoomEvent`, `joinRoomChannel`, `leaveRoomChannel`, `getSocket`                                                                                    | Un solo socket para toda la app, con el JWT en `auth.token` (por eso `api.js` exporta `getAuthToken()`). Los suscriptores se registran en un mapa y se enganchan al socket cuando existe, asÃ­ varias pantallas comparten la conexiÃ³n. Recuerda los canales unidos y **re-emite `join-room` en cada reconexiÃ³n**. Los clientes solo escuchan; el estado cambia por REST. Lo cierra `AuthContext` en el logout. |
+| `notificationsService.js` | `listNotifications`, `markNotificationRead`, `markAllNotificationsRead` | Habla con `/notifications`; el estado y la suscripción en vivo viven en `NotificationsContext`. |
+| `appService.js`       | `getApkDownloadUrl`                                                                                    | Devuelve la URL de `GET /app/apk` para un `<a href>`: no usa `fetch` porque el redirect 302 sale del origen y fallaría por CORS. |
 
 Regla: **`mocks/` ya no existe**: no queda ningÃºn mock en el repo. Toda la red pasa por `services/`.
 
@@ -274,7 +292,7 @@ Guards: `RequireAuth` (si `loading` â†’ `LoadingScreen`; si no hay user â�
 
 ### 4.8 Ãconos e imÃ¡genes
 
-- Set propio en `src/assets/*.svg` (19 archivos los importan). Se importan **como URL** y se usan `<img src={...} alt="" aria-hidden className="h-5 w-5">`. **Nunca** el sufijo `?react` (rompe: el import queda `data:image/svg+xml` y al renderizarlo como componente revienta con `InvalidCharacterError`).
+- Set propio en `shared/assets/icons/*.svg` (web los importa desde `@synthos/shared/assets/icons/*.svg`). Se importan **como URL** y se usan `<img src={...} alt="" aria-hidden className="h-5 w-5">`. **Nunca** el sufijo `?react` (rompe: el import queda `data:image/svg+xml` y al renderizarlo como componente revienta con `InvalidCharacterError`). Mobile los dibuja desde el catálogo generado `shared/src/icons/icons.js`.
 - Los SVG traen `#F4F0F9` (= `--ds-lighter`) hardcodeado: **no se recolorean**. Estado activo â†’ jugar con fondo (`Fucsia`/`Volume`/`sidebar-primary`), no con el color del Ã­cono. Para recolorear un `<img>` de SVG existe el truco `invert` (lo usa `Sidebar`).
 - `lucide-react` ya no se usa: `ui/sidebar.tsx` dibuja `panel_left_open.svg` / `panel_left_close.svg` según el estado y `ui/sheet.tsx` dibuja `close.svg`, todo del set propio.
 - `<img>` con `alt` real solo para contenido (carÃ¡tulas, avatares).
@@ -305,7 +323,7 @@ npm run dev                 # localhost:5173, proxy /api â†’ :3000
 - **Chat de salas**: la sincronizaciÃ³n de reproducciÃ³n ya usa WebSocket (`services/socketService.js` + Socket.IO), pero el chat no existe: no hay tabla `room_message` ni eventos que lo transmitan.
 - Salas: la barra de progreso es de solo lectura para los miembros (no hay endpoint para buscar dentro de la canción, la posición es del servidor). El tope de 10 lo arbitra la transacción de `joinRoom` bloqueando la sala con `FOR UPDATE`.
 - `GET /users/:id/follow-status` ya tiene consumidor: `useFollow` lo usa para resolver la relaciÃ³n y `isMutual` en un request (antes eran dos llamadas que bajaban la lista de seguidores de cada lado).
-- Backend: se borrÃ³ la columna `playlist.token_invitation` (migraciÃ³n `drop_token_invitation`) y `FRONTEND_URL` ya no se lee en ningÃºn lado.
+- Backend: se borrÃ³ la columna `playlist.token_invitation` (migraciÃ³n `drop_token_invitation`). `FRONTEND_URL` solo se lee en `src/index.js` como origen del CORS de Socket.IO (default `http://localhost:5173`).
 - Backend: en una `colab` cualquier miembro agrega y quita canciones (`POST|DELETE /playlists/:id/songs`); editar, borrar, invitar y echar son del creador (`idCreator`). `PUT /playlists/:id` conserva `addSongs`/`removeSongs` por compatibilidad y sigue siendo del creador: el frontend ya no lo usa para canciones. **Invitar convierte la playlist en `colab`**, asÃ­ que no hay miembros en playlists personales salvo la de favoritos, que no se puede invitar.
 - La rama `feat/ts14-crear-sala` (`77fe367`, sin mergear) quedÃ³ obsoleta: el bloque de salas se rehÃ­zo sobre `dev` contra el contrato real, asÃ­ que esa rama ya no sirve de base (su `joinRoom` entraba por id y no por cÃ³digo).
 - Backend: `mongoose` sin usar; `const/baseUrl.js` (`/api/v1`) sin usar y contradictorio con las rutas reales; `src/test.js` es un snippet huÃ©rfano; `db/schema.sql` es solo referencia.
@@ -325,7 +343,7 @@ npm run dev                 # localhost:5173, proxy /api â†’ :3000
 4. Breakpoints Tailwind para layouts; duplicar componentes solo cuando la interacciÃ³n cambia (Sidebar vs BottomNav).
 5. Toda red pasa por `shared/src/services/`; los componentes nunca hacen fetch.
 6. `mocks/` ya no existe: la app no tiene datos falsos, todo habla con la API.
-7. Ãconos solo de `src/assets/*.svg` importados como URL (Â§4.8).
+7. Ãconos solo de `shared/assets/icons/*.svg` importados como URL (web) o del catálogo `shared/src/icons/icons.js` (mobile) (Â§4.8).
 8. Literales de estilo solo en `tokens.css`.
 9. **Git**: sin push/ramas/tags/PRs sin autorizaciÃ³n. Commits locales permitidos. Ramas salen de `dev`, prefijo `feat/fix/docs/`, un cambio por rama, mensajes en espaÃ±ol al imperativo, stageo con rutas explÃ­citas (el `package-lock.json` de la raíz sí se versiona: es el lockfile único del monorepo), verificar `lint` + `build` antes de pushear, el PR lo abre el usuario.
 

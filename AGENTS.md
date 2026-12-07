@@ -6,8 +6,8 @@ Si un doc contradice el código, manda el código y se actualiza el doc.
 
 ## Proyecto
 
-- App de música social. Web (desktop) + APK instalable (mobile), mismo codebase.
-- Stack: React + Tailwind CSS + Vite. Mobile: Capacitor (build web envuelto, sin lógica nativa separada).
+- App de música social. Web (desktop) + APK instalable (mobile), mismo monorepo.
+- Stack: React + Tailwind CSS + Vite. Mobile: Expo + React Native (APK vía EAS), compartiendo `shared/`.
 
 ## Comandos (desde la raíz)
 

@@ -24,7 +24,7 @@ Origen: AGENTS.md original §3 y regla 7.
 | `vote`                | votar (ej. skip)                             |
 | `follow` / `unfollow` | seguir/dejar de seguir                       |
 
-Ejemplos: `roomsService.js` → `searchRooms({query,sort,order})`, `getRoomById(id)`, `createRoom(data)`, `joinRoom(code)`, `voteSkip(roomId)`.
+Ejemplos: `roomsService.js` → `searchRooms({query,sort,order})`, `getRoomById(id)`, `createRoom(data)`, `joinRoom(code)`, `voteSkip(roomId)`, `appService.js` → `getApkDownloadUrl()`.
 
 Sub-recurso de un recurso: el método va en el service del recurso padre, con el sub-recurso en el nombre. Ej.: `songsService.js` → `getSongLyrics(songId)` (`GET /api/songs/:id/lyrics`), mapeado por `toLyrics`; hook `useSongLyrics(songId)` en `shared/src/features/songs/`.
 
@@ -37,11 +37,13 @@ Sub-recurso de un recurso: el método va en el service del recurso padre, con el
 /api/playlists
 /api/playlists/:id/songs
 /api/rooms
-/api/rooms/:id/members
-/api/rooms/:id/vote-skip
+/api/rooms/:id/members/:userId
+/api/rooms/:id/skip-votes
 /api/users
 /api/users/:id/follow
-/api/recommendations
+/api/users/:id/recommendations
+/api/notifications
+/api/app/apk
 ```
 
 **Query params de búsqueda:** en minúsculas o camelCase (`query`, `page`, `pageSize`, `type`, `filter`). Los enums se validan en el controller y se devuelven con un `code` estable (`SEARCH_TYPE_INVALID`, `SEARCH_FILTER_INVALID`), nunca solo con el mensaje en español.

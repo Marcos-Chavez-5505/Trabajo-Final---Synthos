@@ -10,6 +10,7 @@ const favoriteRoutes = require("./routes/favorite.routes");
 const playlistRoutes = require("./routes/playlist.routes");
 const roomRoutes = require("./routes/room.routes");
 const notificationRoutes = require("./routes/notification.routes");
+const appRoutes = require("./routes/app.routes");
 
 const prismaErrorHandler = require("./middlewares/errorHandler");
 
@@ -29,6 +30,7 @@ app.use("/api/favorites", favoriteRoutes);
 app.use("/api/playlists", playlistRoutes);
 app.use("/api/rooms", roomRoutes);
 app.use("/api/notifications", notificationRoutes);
+app.use("/api/app", appRoutes);
 
 app.use(prismaErrorHandler);
 app.use((err, req, res, next) => {

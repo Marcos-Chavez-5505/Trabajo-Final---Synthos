@@ -12,10 +12,13 @@ La documentación del proyecto vive en `docs/` (raíz del repo). **No leer todos
 | ¿Dónde vive un archivo, cómo se estructura el repo, convenciones de carpetas o trampas conocidas? | `docs/ESTRUCTURA.md` — onboarding. §5 catálogo de endpoints (resumen), §6 convenciones y trampas, §7 índice de los demás docs |
 | ¿Cómo está el código **hoy**? (stack, endpoints vigentes, services, estado de features, deudas) | `docs/CONTEXT.md` — snapshot listo para inyectar a agentes; §3 backend, §4 frontend, §7 deudas |
 | ¿Qué **falta**, qué está migrado, qué decisión está abierta o qué se verificó contra la base real? | `docs/PENDIENTES.md` — backlog vivo numerado por tema (§5 conexión a la API con su sub-numeración) |
-| ¿Cuál es el **contrato** de un endpoint (request/response/errores/`curl`)? | `docs/ESPECIFICACIONES-BACKEND.md` — **fuente canónica de contratos**: §1–5 canciones, §6 auth, §7 usuarios/follow, §8 favoritos, §9 playlists, §10 salas |
+| ¿Cuál es el **contrato** de un endpoint (request/response/errores/`curl`)? | `docs/ESPECIFICACIONES-BACKEND.md` — **fuente canónica de contratos**: §1–5 canciones, §6 auth, §7 usuarios/follow, §8 favoritos, §9 playlists, §10 salas, §11 notificaciones, §12 descarga del APK |
 | ¿Está implementado/verificado un requerimiento? ¿qué bloquea a qué? ¿qué sigue? | `docs/REQUERIMIENTOS-BACKEND.md` — casillas con evidencia de verificación, decisiones D1–D11, §11 orden de incorporación, §12 trazabilidad TS |
 | ¿Cómo se implementó o qué se decidió en un sprint pasado? | `docs/plan/sprint-1-plan.md`, `sprint-2-plan.md` — históricos autocontenidos (regla 9: no sobrescribir) |
 | ¿Cómo implementar notificaciones (modelo, REST, WebSocket) y llevarlas a mobile? | `docs/NOTIFICACIONES-BACKEND.md` — guía de backend con modelo Prisma, eventos y adaptación a mobile |
+| ¿Cómo correr backend + frontend en Docker, migrar/sembrar en contenedor o configurar variables del compose? | `docs/DOCKER.md` — imágenes, `env_file`, perfiles `tools`, APK en contenedor y troubleshooting |
+| ¿Qué endpoints expone la API y qué scripts tiene el backend? | `Backend/README.md` — resumen de recursos, variables, Docker, migraciones y Socket.IO |
+| ¿Cómo se navega la app mobile y qué reglas tiene? | `mobile/AGENTS.md` — Expo/React Native, React Navigation, `mobile/pages/`, EAS |
 
 Precedencia en caso de conflicto: `AGENTS.md` (convenciones) → `ESPECIFICACIONES-BACKEND.md` (contratos) → el resto. Si un doc contradice el código, manda el código y actualizar el doc.
 

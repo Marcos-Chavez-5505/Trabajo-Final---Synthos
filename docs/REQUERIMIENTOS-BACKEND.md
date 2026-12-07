@@ -24,7 +24,7 @@ romperlo.
 | Pieza | Estado | Nota |
 | --- | --- | --- |
 | Esquema Prisma | **completo** | Hay modelos para `Playlist`, `PlaylistSong`, `PlaylistMember`, `PlaylistInvitation`, `Favorite`, `Follow`, `Room`, `RoomMember`, `HostRating`, `Content`, `ContentPlayement`, `Mood`. El schema llega bastante más lejos que los endpoints. |
-| Migraciones y seed | **aplicadas** | 6 migraciones (`20260930171420_init` … `20261003183946_add_room_avg_rating_view`); `prisma migrate status` → `Database schema is up to date!` (2026-10-08). 97 canciones, 35 géneros, 4 estados de ánimo. Los `CHECK` de `host_rating` (1–5) y de `follow` (no seguirse a uno mismo) están en la migración aplicada. |
+| Migraciones y seed | **aplicadas** | 22 migraciones (`20260930171420_init` … `20261206140000_restore_user_genre_views`); correr `npx prisma migrate status` para confirmar contra la base. 97 canciones, 35 géneros, 4 estados de ánimo. Los `CHECK` de `host_rating` (1–5) y de `follow` (no seguirse a uno mismo) están en las migraciones. |
 | `GET /api/songs` | listo | Cursor, con `LIMIT = 10` fijo en `song.service.js`. |
 | `GET /api/songs/search` | listo | Offset, contrato en `ESPECIFICACIONES-BACKEND.md` §2. |
 | `GET /api/songs/:id` | listo | Usa `SONG_INCLUDE` (artista, géneros, estados de ánimo) y `findUniqueOrThrow`, así que un id inexistente cae en el `404` de `errorHandler`. |
@@ -33,7 +33,7 @@ romperlo.
 | `GET /api/users/search` | listo | Offset con `{ items, total, page, pageSize, totalPages }`, busca por `username` (default) **o**, con `filter=genre`, por el género más escuchado vía las vistas `user_top_genre` / `user_genre_counts`. Los `items` salen de un `$queryRaw`, así que traen `picture_url` y `genre_name` en snake_case (el mapeo vive en `usersService`). Con sesión (auth **opcional**) cada item agrega la relación en los dos sentidos para el que busca, resuelta con dos `EXISTS` en la misma query: `isFollowing` y `followsMe` (TS-10b). |
 | Usuarios y follow | **listos** | `GET /users/me` (+ `PATCH`), `GET /users/:id` con contadores, `followers`/`following`, `POST`/`DELETE /:id/follow`. Contrato en ESPECIFICACIONES §7. |
 | Playlists y favoritos | **listos** | CRUD completo de `/api/playlists` (con las subrutas de canciones, invitación y miembros de las colaborativas) y `/api/favorites`. Contrato en ESPECIFICACIONES §8–§9. |
-| Manejo de errores | con reparos | `errorHandler` mapea códigos Prisma a español. Además, `getId` y los validadores de `validation.js` lanzan con `error.code = 400` y el catch-all de `app.js` usa `res.status(err.code \|\| 500)`. Ver los avisos de §2. |
+| Manejo de errores | **resuelto** | `errorHandler` mapea códigos Prisma a español. Los validadores y controllers lanzan `httpError(status, message, code)` (status en `error.httpStatus`, `code` estable de negocio) y el catch-all de `app.js` responde `{ status, message, code }`. Ver los avisos de §2. |
 
 ### 1.2 Lo que el frontend tiene contra la API real
 
@@ -50,7 +50,7 @@ con `register` que devuelve token, endpoints de usuarios) **ya se cerraron**. Lo
 | # | Hueco | Impacto |
 | --- | --- | --- |
 | 1 | No hay lote de canciones por id (`?ids=`) | Hidratar una playlist son N requests (REQ-SONG-1) |
-| 2 | ~~No hay endpoints de salas CRUD~~; siguen faltando chat y recomendaciones | Chat (§8) y recomendaciones (§9) |
+| 2 | ~~No hay endpoints de salas CRUD~~; ~~faltan recomendaciones~~ (ya implementadas, §9) | Solo falta el chat de salas (§8) |
 | 3 | El esquema no tiene mensajes de chat. Los votos de skip **no** necesitan esquema: quedaron en memoria (D5) | Solo el chat (§8) |
 | 4 | ~~La foto de perfil se guarda como base64 en la columna `pictureUrl`~~ | **cerrado** (TS-21): `POST /api/users/me/picture` + ImageKit. Ver `PENDIENTES.md` §7 |
 
@@ -65,18 +65,18 @@ Aplican a **todos** los endpoints nuevos. Si se cumple esto, el frontend migra s
 | --- | --- |
 | Prefijo | `/api`, sin versión. `API_BASE_URL` ya es `/api` en el frontend y el proxy de Vite apunta a `:3000`. El mount duplicado `/api/v1/auth` ya se eliminó de `app.js`. |
 | Rutas | Plurales, minúsculas, sin verbos (`/api/playlists/:id/songs`, no `/api/playlists/addSong`). Las acciones que no son CRUD van como sub-recurso: `/api/rooms/:id/skip-votes`, `/api/users/:id/follow`. |
-| Identidad | Sale de `req.user.sub` (el `jwt.sign` actual pone `{ sub: user.id, email, username }`), **nunca** del body ni de un query param. Ojo: en JWT `sub` es string, hay que castearlo a número para Prisma. |
+| Identidad | Sale de `req.user.sub` (el `jwt.sign` actual pone `{ sub: user.id, email, username }`, con `user.id` numérico), **nunca** del body ni de un query param. Algunos controllers igual envuelven el valor en `Number()` por defensa. |
 | Auth | Todo lo privado exige `authenticate`. Lo público sigue abierto. |
 | Ids | `Int` de Postgres (SERIAL). El backend debe tolerar que el cliente mande `"43886"` además de `43886`; conviene verificar que Prisma no rompa con un string en un campo `Int` en vez de asumirlo. |
-| Errores | Dos mecanismos conviven: `prismaErrorHandler` mapea códigos Prisma a español, y los validadores de `utils/validation.js` lanzan un `Error` con `error.code = 400` que el catch-all de `app.js` traduce a `res.status(err.code \|\| 500)`. El cuerpo es `{ status: "error", message, code? }`. La validación de `register` agrega `errors: [string]` (verificado 2026-10-08); los demás 400 van solo con `message`. No encontrado, `404`. Conflicto, `409`. |
+| Errores | Dos mecanismos conviven: `prismaErrorHandler` mapea códigos Prisma a español, y los validadores/controllers lanzan `httpError(status, message, code)` (`utils/errors.js`) que el catch-all de `app.js` traduce usando `error.httpStatus`. El cuerpo es `{ status: "error", message, code? }`. La validación de `register` agrega `errors: [string]`; los demás errores de validación van con su `code` estable. No encontrado, `404`. Conflicto, `409`. |
 | Avisos de errores | (a) El catch-all devuelve `err.message` crudo, así que un error interno puede filtrar texto de Prisma o de SQL al cliente; (b) el status **nunca** se saca de `err.code`: Prisma, el driver de Postgres y multer usan strings (`P2025`, `ECONNREFUSED`, `LIMIT_FILE_SIZE`) y `res.status()` con un string rompe la respuesta. **Resuelto (2026-10-14):** los errores propios se crean con `httpError(status, message, code)` (`utils/errors.js`), que deja el status en `error.httpStatus` y el `code` como identificador estable de negocio; el catch-all usa `Number.isInteger(err.httpStatus) ? err.httpStatus : 500` y responde `{ status, message, code }`; (c) `P2023` quedó mapeado a **400** (verificado: `PUT /playlists/:id` con `addSongs` no numérico ya no devuelve 500; un id numérico inexistente sigue siendo 409 por `P2003`); (d) el Frontend traduce por `code` (`utils/mapError.js`) y solo muestra el `message` si el código no lo conoce, así que **cambiar un texto ya no rompe la UI**. |
 | Códigos de error | Todo error de validación lleva un `code` estable en mayúsculas (`USERNAME_TAKEN`, `INVALID_IMAGE_TYPE`, `FOLLOW_REQUIRED`…). El `message` es para el humano y va en español; el `code` es el contrato. Antes de inventar uno nuevo: buscar si ya existe uno que describa lo mismo (`utils/errors.js` y `mapError.js` son las dos listas). |
-| Archivos / multipart | Un endpoint que recibe un archivo va en `multipart/form-data`, con el archivo en un campo nombrado (`picture` en `POST /users/me/picture`), tipo y tamaño validados por un middleware (`middlewares/upload.middleware.js`) y **los errores de multipart reemitidos con `code = 400`** para que salgan como JSON con mensaje en español. El binario no se escribe en disco: se reenvía al servicio de almacenamiento. `express.json()` conserva su límite por defecto (100 KB); subirlo globalmente "por si acaso" expone al resto de la API. Tope actual: 2 MB, porque el body de una serverless function de Vercel corta ~4,5 MB. |
+| Archivos / multipart | Un endpoint que recibe un archivo va en `multipart/form-data`, con el archivo en un campo nombrado (`picture` en `POST /users/me/picture`), tipo y tamaño validados por un middleware (`middlewares/upload.middleware.js`) y **los errores de multipart reemitidos con `status = 400` y un `code` estable** (`IMAGE_TOO_LARGE`, `INVALID_IMAGE_TYPE`…) para que salgan como JSON con mensaje en español. El binario no se escribe en disco: se reenvía al servicio de almacenamiento. `express.json()` conserva su límite por defecto (100 KB); subirlo globalmente "por si acaso" expone al resto de la API. Tope actual: 2 MB, porque el body de una serverless function de Vercel corta ~4,5 MB. |
 | Privacidad | Una playlist de otro usuario en `GET /api/playlists/:id` responde **`404`, no `403`**: un `403` confirma que el id existe. La UI depende de no filtrar existencia. Ojo: `PUT`/`DELETE /:id` sí responden `403` (chequeo de dueño aparte, ver ESPECIFICACIONES §9); conviene no agregar rutas nuevas que sigan ese 403 en lectura. |
 | Paginación | **Resuelta (cuenta D11):** `/api/songs/search` y `/api/users/search` son offset y comparten el envelope `{ items, total, page, pageSize, totalPages }` (ver `ESPECIFICACIONES-BACKEND.md` §2), así que `SearchSongs` y `SearchPeople` usan el mismo componente de páginas numeradas. `GET /api/songs` sigue siendo por cursor a propósito (cola y novedades). |
 | Fechas | ISO 8601 UTC. El esquema usa `TIMESTAMP(6)` sin timezone, así que la conversión es del lado del cliente. |
 | Nombres de campos | El frontend mapea en `services/`, así que no hace falta que el backend use nombres de UI, pero sí ser **consistente**. Ojo con este mapeo: el frontend usa `avatarUrl` y `bio`; la base tiene `picture_url` y `biography`. |
-| CORS | `app.use(cors())` abierto sirve para el dev con proxy, pero el APK (Capacitor) le pega a la API desde otro origen. En producción hay que fijar la lista. |
+| CORS | `app.use(cors())` abierto sirve para el dev con proxy, pero el APK (Expo/React Native) le pega a la API desde otro origen. Socket.IO usa `FRONTEND_URL` como origen (default `http://localhost:5173`). En producción hay que fijar la lista. |
 
 ### 2.1 Contexto que estaba en comentarios del código
 
@@ -85,7 +85,7 @@ Los comentarios de `Backend/` se eliminaron para que el código se lea sin ruido
 | Tema | Contexto |
 | --- | --- |
 | Migraciones inmutables | Prisma guarda el SHA256 de cada `migration.sql` aplicado en `_prisma_migrations.checksum`. Editar uno ya aplicado —aunque sea para borrarle un comentario— hace que `migrate dev` lo marque como modificado. Los `migration.sql` son historia: no se editan. |
-| Vistas SQL | `room_avg_rating`, `user_top_genre` y `user_genre_counts` las crea una migración a mano. Si falta alguna, `/api/rooms` y `/api/users/search` devuelven `500` (`P2010`/`42P01`) aunque `prisma migrate status` diga que el schema está al día. `room_avg_rating` además necesita `@@map("room_avg_rating")` en el bloque `view RoomAvgRating` del schema: sin eso Prisma la busca con el nombre del modelo y el query falla. |
+| Vistas SQL | `host_avg_rating`, `user_top_genre` y `user_genre_counts` las crea una migración a mano. Si falta alguna, `/api/rooms` y `/api/users/search` devuelven `500` (`P2010`/`42P01`) aunque `prisma migrate status` diga que el schema está al día. `host_avg_rating` además necesita `@@map("host_avg_rating")` en el bloque `view HostAvgRating` del schema: sin eso Prisma la busca con el nombre del modelo y el query falla. |
 | Índice único de favoritos | `20261003141706` agrega un índice único parcial que garantiza **un solo** playlist de tipo `favorites` por usuario. Esa es la garantía de "Mis Favoritos", y no se lee en el código. |
 | Orden de rutas | En `user.routes.js`, `/me` se declara **antes** que `/:id`. Al revés, la ruta dinámica se come `/me` y responde `404`. |
 | Visibilidad de `user` | Hay dos `select`: el público (sin `email` ni hash) y el del dueño de la sesión (agrega `email`, que la UI muestra en el perfil propio). El `passwordHash` no se devuelve en ninguno de los dos. |
@@ -100,7 +100,7 @@ Los comentarios de `Backend/` se eliminaron para que el código se lea sin ruido
 
 ### [x] REQ-HTTP-1 — Cliente HTTP con verbos y token
 
-`Frontend/src/services/api.js` exporta `get`, `post`, `put`, `patch` y `del`, con el token inyectado
+`shared/src/services/api.js` exporta `get`, `post`, `put`, `patch` y `del`, con el token inyectado
 desde la sesión y manejo del 401.
 
 - [x] Bearer automático. El token vive en el contexto de sesión (`setAuthToken`), no en cada service.
@@ -389,21 +389,17 @@ el chat en sí.
 
 ---
 
-## 9. Recomendaciones (P2)
+## 9. Recomendaciones (P2) — implementadas
 
 | Método | Ruta | Notas |
 | --- | --- | --- |
-| `GET` | `/api/recommendations` | Lo que me recomendaron (recibidas). |
-| `POST` | `/api/recommendations` | Recomendar una canción a una persona. |
-| `GET` | `/api/moods` | Para TS-20 (recomendación por estado de ánimo). |
+| `GET` | `/api/users/:id/recommendations` | Auth. Recibidas para el dueño, enviadas para el emisor; un tercero recibe `[]`. |
+| `POST` | `/api/users/:id/recommendations` | Auth. Body `{ songId, text }`; exige follow mutuo (`403 FOLLOW_REQUIRED`). |
+| `GET` | `/api/songs/recommendations?expression=` | Público. Canciones por estado de ánimo (`Mood`/`SongMood`), sin IA ni servicio externo. |
 
-- [ ] No hay modelo de recomendación en el esquema. `Content` podría servir para "recomendación con nota y
-      canción", pero TS-19 pide una recomendación **por persona**: hay que definir si se modela con
-      `Content` o con una tabla nueva.
-- [ ] TS-20 pide recomendación por estado de ánimo "con IA": eso es un servicio externo o un job. El
-      backend sería proxy, y hay que decidir de dónde salen las recomendaciones y cómo se cachean.
-- [ ] `Mood` y `SongMood` ya están sembrados (4 estados de ánimo), así que el filtro por estado de ánimo
-      tiene soporte de datos aunque el resto no.
+- [x] TS-19 se modela con `Content` / `ContentPlayement` (recomendación por persona + canción).
+- [x] TS-20 usa el mapeo de expresiones a los 4 estados de ánimo sembrados y filtra en la base; no hay servicio externo.
+- [ ] No hay tabla de canciones recomendadas "para mí" ni caché: el filtro por mood se resuelve por query en cada request.
 
 ---
 
@@ -477,7 +473,7 @@ sin imports, como pasó con `mocks/songs.js`) y se actualizan las casillas.
 | TS-14/15/16 Salas | **hecho** (§7 completo, con la **D5** y la **D6** de esta hoja ya resueltas) | — |
 | TS-17 Ordenar salas por calificación | **hecho** (`AVG(host_rating)` en la vista `HostAvgRating`) | — |
 | TS-18 Votar skip | **hecho** (votos en memoria, `POST /rooms/:id/skip-votes`) | — |
-| TS-19/20 Recomendaciones | §9 completo | modelo de recomendación |
+| TS-19/20 Recomendaciones | **hecho** (`/users/:id/recommendations` + `/songs/recommendations`) | — |
 
 ---
 

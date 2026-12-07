@@ -2,10 +2,10 @@
 
 > Alcance: contrato vigente de los endpoints montados en `Backend/src/app.js` (todo bajo `/api`).
 > §1–5 documentan en detalle el endpoint de canciones (el primero implementado y verificado);
-> §6–10 cubren auth, usuarios y follow, favoritos, playlists y salas.
+> §6–10 cubren auth, usuarios y follow, favoritos, playlists y salas; §11 y §12 notificaciones y la descarga del APK.
 >
-> Lo que todavía no existe (salas CRUD, chat, playlists colaborativas con rutas…) vive en
-> `REQUERIMIENTOS-BACKEND.md`.
+> Lo que todavía no existe (chat de salas, contenidos y refresh de token) se anota en
+> `PENDIENTES.md` y `REQUERIMIENTOS-BACKEND.md`.
 
 ---
 
@@ -19,7 +19,7 @@ Todo endpoint responde los errores con el mismo cuerpo:
 
 - **`code` es un identificador estable** en mayúsculas y con guion bajo (`USERNAME_TAKEN`,
   `IMAGE_TOO_LARGE`, `FOLLOW_REQUIRED`…). Es el contrato con el frontend: la UI traduce por `code`
-  (`Frontend/src/utils/mapError.js`) y **no debería depender del texto**. Cambiar la redacción de un
+  (`shared/src/utils/mapError.js`) y **no debería depender del texto**. Cambiar la redacción de un
   mensaje no rompe ninguna pantalla.
 - **`message`** es para el humano, siempre en español, y se muestra tal cual cuando el `code` no es
   conocido por la UI.
@@ -37,17 +37,19 @@ Todo endpoint responde los errores con el mismo cuerpo:
 | --- | --- | --- |
 | `GET /api/songs` | `{ songs, nextCursor, hasMore }` | `listSongs()` → `PlayerContext` (cola inicial) y `HomeDesktop` (fila novedades) |
 | `GET /api/songs/search` | `{ items, total, page, pageSize, totalPages }` | `searchSongs()` → `SearchSongs` (fila de páginas numeradas). `type=albums` → `listAlbums()` → `/albums` |
+| `GET /api/albums/latest` | `{ status, items }` (default 6, máximo 20) | `listLatestAlbums()` → fila de novedades |
 | `GET /api/albums/:id` | `{ status, album }` con `artist` y `songs[]` | `getAlbumById()` → `/albums/:id` |
 | `GET /api/artists` | `{ items, total, page, pageSize, totalPages }` con `_count.albums` y `_count.songs` | `listArtists()` → `/artistas` (catálogo paginado con `?q=`) |
+| `GET /api/artists/new` | `{ items }` (artistas nuevos por `joinDate`) | `listNewArtists()` → fila de novedades |
 | `GET /api/artists/:id` | `{ status, artist }` con `albums[]` | `getArtistById()` → `/artistas/:id` |
 | `GET /api/songs/:id` | objeto de la canción | `getSongById()` (sin consumidores por ahora) |
 | `GET /api/songs/recommendations` | `{ status, songs }` por estado de ánimo | `listSongsByMood(expression)` → `/animo` (TS-20). 400 `EXPRESSION_REQUIRED` / `INVALID_EXPRESSION` |
 | `GET /api/songs/:id/lyrics` | `{ text, source, language, isSynced, lines[] }` | `getSongLyrics()` → `useSongLyrics` → letra del reproductor expandido. 404 `SONG_NOT_FOUND` / `LYRICS_NOT_FOUND` |
 
-El frontend mapea el payload crudo a su propia forma en `Frontend/src/services/songsService.js`
+El frontend mapea el payload crudo a su propia forma en `shared/src/services/songsService.js`
 (`url` → `audioUrl`, `artist.name` → `artist`, `songGenres[].genre.name` → `genre`, `album.name` → `album`), así que el backend
 no expone campos con nombres pensados para el frontend. Los álbumes y artistas tienen sus propios
-mappers en `Frontend/src/services/albumsService.js` y `artistsService.js`.
+mappers en `shared/src/services/albumsService.js` y `artistsService.js`.
 
 `GET /api/songs` sigue con cursor a propósito: alimenta la cola inicial y la fila de novedades, que
 consumen los primeros elementos y no necesitan saltar de página.
@@ -551,8 +553,9 @@ con `pendiente | aceptada | rechazada`).
   viendo y puede invitarlas de nuevo.
 - `DELETE /:id/members/:userId` saca al participante, borra sus invitaciones y aplica la reversión a `personal` si
   el creador quedó solo.
-- La columna `Playlist.tokenInvitation` **ya no existe** (migración `drop_token_invitation`): el flujo por token y
-  `FRONTEND_URL` se eliminaron por completo.
+- La columna `Playlist.tokenInvitation` **ya no existe** (migración `drop_token_invitation`): el flujo por token de
+  invitación se eliminó por completo. `FRONTEND_URL` no se usaba para eso: quedó solo como origen del CORS de
+  Socket.IO en `src/index.js` (default `http://localhost:5173`).
 
 ### 9.2 Orden de canciones (feature "Reordenar canciones")
 
@@ -893,3 +896,59 @@ La caché de géneros se invalida al agregar o quitar canciones por
 `POST /api/playlists/:id/songs` y `DELETE /api/playlists/:id/songs/:songId` (y afecta a
 todas las salas que usan esa playlist). No se invalida si se borra una canción del
 catálogo o se renombra un género: eso se corrige al vencer `ROOM_GENRES_CACHE_TTL_MS`.
+
+---
+
+## 11. Notificaciones — `/api/notifications` (todas `JWT`)
+
+| Endpoint | Request | Response |
+|---|---|---|
+| `GET /` | `?page=&pageSize=` (default 20) | `{ status, notifications[], page, pageSize, total, totalPages, unreadCount }`, orden `createdAt desc, id desc` |
+| `PATCH /:id/read` | — | 200 `{ status, notification, unreadCount }`. Idempotente. 400 `INVALID_ID`, 404 `NOTIFICATION_NOT_FOUND` si no existe o no es del usuario |
+| `PATCH /read-all` | — | 200 `{ status, unreadCount: 0 }` |
+
+Cada notificación se serializa así (los bloques ausentes van en `null`):
+
+```json
+{
+  "id": 12,
+  "type": "follow",
+  "isRead": false,
+  "createdAt": "2026-12-07T12:00:00.000Z",
+  "actor": { "id": 3, "username": "ana", "avatarUrl": "https://..." },
+  "song": { "id": 5, "title": "Canción", "artist": "Artista", "coverUrl": "https://..." },
+  "playlist": { "id": 8, "name": "Mi playlist" }
+}
+```
+
+`type` ∈ `follow | recommendation | playlist_invitation`. El destinatario se elige con
+`idUser`; el emisor va en `idActor`.
+
+**Tiempo real:** el socket autenticado entra a `user:<id>` y recibe `notification:new`
+(payload completo), `notification:read` y `notification:read-all` (`{ unreadCount }`).
+Si el usuario no está conectado, la notificación queda en la base y se lee por REST.
+
+---
+
+## 12. Descarga del APK — `GET /api/app/apk` (público)
+
+Redirige **302** al artefacto del último build `finished` de Android en EAS
+(`artifacts.android.buildUrl`). El resultado se cachea **5 minutos** en memoria y las
+peticiones concurrentes comparten la misma consulta.
+
+| Caso | Respuesta |
+|---|---|
+| Hay build | `302` con `Location` al APK |
+| No hay builds | `404 { status: "error", message: "No hay builds disponibles.", code: "APK_NOT_FOUND" }` |
+| EAS falla o falta el token | `500 { status: "error", message: "No se pudo obtener el APK.", code: "APK_DOWNLOAD_UNAVAILABLE" }` |
+
+Variables: `SYNTHOS_DOWNLOAD_TOKEN` (access token de Expo con acceso al proyecto; se mapea a
+`EXPO_TOKEN` al invocar `eas-cli`) y `SYNTHOS_EAS_PROJECT_DIR` (default `<raíz>/mobile`, porque
+`eas build:list` resuelve el proyecto por el `app.json` del cwd).
+
+```bash
+curl -i "http://localhost:3000/api/app/apk"
+```
+
+La web no hace `fetch`: `appService.getApkDownloadUrl()` devuelve la URL para un `<a href>`,
+porque seguir el redirect fuera del origen fallaría por CORS.

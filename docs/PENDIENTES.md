@@ -11,8 +11,8 @@ reporta 3 warnings preexistentes de `components/ui/*` (`only-export-components`)
 
 ## 0. Reestructura monorepo (completada)
 
-Se completó la reestructura a monorepo con workspaces (`frontend`, `shared`, `mobile`; `backend` fuera).
-La lógica de negocio vive en `shared/` (`@synthos/shared`) y la UI web en `frontend/`. App mobile (Expo) en `mobile/` (scaffold + login).
+Se completó la reestructura a monorepo con workspaces (`Frontend`, `Backend`, `shared`, `mobile`) y un único lockfile en la raíz.
+La lógica de negocio vive en `shared/` (`@synthos/shared`) y la UI web en `Frontend/`. La app mobile (Expo/React Native, React Navigation) vive en `mobile/`.
 Ver `AGENTS.md` (estructura del monorepo y adaptadores) y `docs/plan/restructure-plan.md`.
 
 
@@ -53,7 +53,7 @@ se ejercitan a mano.
 `panel_left_open.svg` / `panel_left_close.svg` en el `SidebarTrigger` (el ícono sigue el estado
 de la sidebar) y `ui/sheet.tsx` usa `close.svg` (nuevo en `shared/assets/icons/`, agregado al
 catálogo con `npm run generate:icons -w shared`). La dependencia salió de `Frontend/package.json`
-y de los lockfiles.
+y del `package-lock.json` de la raíz.
 
 **Queda:** `Frontend/components.json` conserva `"iconLibrary": "lucide"`. Es config del CLI de
 shadcn, no se importa en runtime; si se corre `npx shadcn add`, revisar que los componentes
@@ -334,7 +334,7 @@ Lo que sigue abierto:
 
 ---
 
-## 8. Mobile desmantelado â€” se reharÃ¡ con React Native
+## 8. Mobile desmantelado en la web â€” la app mÃ³vil vive en `mobile/`
 
 **Estado (2026-10-11, actualizado con la reestructuración):** `AppLayout` ya no ramifica por breakpoint:
 renderiza siempre el layout de desktop (`SidebarProvider` + `Sidebar` + `TopBar` + contenido +
@@ -347,15 +347,16 @@ shell mobile a mano) venÃ­a quedando a medias: `BottomNav` sin Ã­conos, `Min
 del `BottomNav`, `HomeMobile` como shell, breakpoints y padding duplicados (`pb-28` en el `main` mobile).
 Se decidiÃ³ dejar de parchar esa vÃ­a en lugar de seguir sumando excepciones.
 
-**Qué queda a medias (a propósito):** la app web hoy no tiene experiencia mobile real. En un viewport
+**Qué queda a medias en la web (a propósito):** la app web hoy no tiene experiencia mobile real. En un viewport
 chico muestra el layout de desktop, sin navegación inferior ni mini reproductor. `BottomNav.jsx` sigue
 en disco sin uso (se conserva como referencia histórica); `useBreakpoint.js` se usa en el detalle de
 playlist y `use-mobile.ts` de shadcn lo consume `ui/sidebar.tsx`.
 
-**QuÃ© hacer (decisiÃ³n):** rehacer mobile, cuando se retome, con **React Native** (app nativa/APK propia),
-no con soluciones a medias dentro de la web. El layout y la interacciÃ³n de mobile son distintos de los
-de desktop y merecen su propia base, en vez de duplicar componentes y parchear breakpoints en el
-codebase de Vite. Al encarar eso, revisar si conviene borrar los archivos mobile sin uso de arriba.
+**QuÃ© se hizo (decisiÃ³n):** la app mÃ³vil se construyÃ³ aparte con **React Native + Expo** en `mobile/`
+(React Navigation, `mobile/pages/`), no con soluciones a medias dentro de la web. El layout y la
+interacciÃ³n de mobile son distintos de los de desktop y tienen su propia base, sin duplicar componentes
+ni parchear breakpoints en el codebase de Vite. La falta de experiencia mobile en la web es intencional;
+al retomarla, revisar si conviene borrar los archivos web sin uso de arriba.
 
 **Verificación:** `npm run lint` + `npm run build` en verde; confirmar que ningún módulo referencia
 `MiniPlayerBar` ni `HomeMobile`. `BottomNav` y `useBreakpoint` se mantienen a propósito.
@@ -376,7 +377,7 @@ sepa quÃ© pasÃ³.
 - Todos los controllers lanzan `httpError` en vez de armar el JSON a mano, y el catch-all de `app.js`
   responde `{ status, message, code }` (mÃ¡s `extra` si lo hay, como el `errors[]` del registro). Los 4xx ya
   no ensucian el log: solo se loguea lo que es 500 o mÃ¡s.
-- `Frontend/src/utils/mapError.js` traduce **por `code`**, con el `message` del servidor como Ãºltimo
+- `shared/src/utils/mapError.js` traduce **por `code`**, con el `message` del servidor como Ãºltimo
   recurso. Los 13 lugares que pintaban `cause.message` crudo usan `mapApiError`.
 - `P2023` quedÃ³ mapeado a 400 en `errorHandler.js` (el bug de Â§5.7).
 
